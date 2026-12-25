@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cronograma Interativo de Caligrafia (15 Semanas)</title>
+  
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Inter e JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+
+  <!-- Firebase SDK (Compat) para sincronização em nuvem -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+  <!-- Configuração do Tailwind para suportar modo escuro via classe e fontes customizadas -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: {
+              950: '#0b0d12',
+              900: '#11141c',
+              850: '#161a24',
+              800: '#1d2230',
+              700: '#2a3144',
+            },
+            paper: {
+              50: '#faf9f6',
+              100: '#f3f1ec',
+              200: '#e6e2d8',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    html {
+      scroll-behavior: smooth;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    @keyframes checkPop {
+      0% { transform: scale(0.8); }
+      50% { transform: scale(1.18); }
+      100% { transform: scale(1); }
+    }
+    .animate-check-pop {
+      animation: checkPop 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.55);
+    }
+  </style>
+</head>
+<body class="bg-paper-50 text-slate-800 dark:bg-obsidian-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- Cabeçalho Fixo Superior (Compacto para Split View) -->
+  <header class="sticky top-0 z-30 bg-paper-50/90 dark:bg-obsidian-950/90 backdrop-blur-md border-b border-paper-200 dark:border-obsidian-800">
+    <div class="max-w-4xl mx-auto px-3 sm:px-5 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <!-- Título e Referência do PDF -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 dark:bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center text-white dark:text-indigo-400 shrink-0 shadow-sm">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125" />
+            </svg>
+          </div>
+          <div class="truncate">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">Cronograma de Caligrafia</h1>
+            <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-mono truncate">
+              Caligrafia_261116_114614.pdf • 15 Semanas
+            </p>
+          </div>
+        </div>
+
+        <!-- Status de Sincronização + Botão de Tema -->
+        <div class="flex items-center gap-2 shrink-0">
+          <div id="syncBadge" title="Status da sincronização em nuvem"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-medium bg-white dark:bg-obsidian-850 border border-paper-200 dark:border-obsidian-700 text-slate-600 dark:text-slate-300 shadow-sm">
+            <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            <span id="syncText">Conectando...</span>
+          </div>
+
+          <button id="themeToggleBtn" type="button" aria-label="Alternar Tema"
+            class="p-2.5 rounded-xl bg-white dark:bg-obsidian-850 border border-paper-200 dark:border-obsidian-700 text-slate-600 dark:text-slate-300 hover:border-indigo-400 dark:hover:border-indigo-500 transition-all shadow-sm shrink-0">
+            <svg id="sunIcon" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+            </svg>
+            <svg id="moonIcon" class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra de Ações (Exportar Docs, JSON, Importar, Resetar) -->
+      <div class="flex flex-wrap items-center gap-1.5 mt-2.5 pt-2.5 border-t border-paper-200/70 dark:border-obsidian-800/80">
+        <button id="copyDocsBtn" type="button"
+          class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-all active:scale-[0.98]">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+          </svg>
+          <span>Copiar p/ Google Docs</span>
+        </button>
+
+        <button id="exportJsonBtn" type="button"
+          class="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-medium bg-white dark:bg-obsidian-850 border border-paper-200 dark:border-obsidian-700 text-slate-700 dark:text-slate-200 hover:border-slate-400 dark:hover:border-slate-500 transition-all active:scale-[0.98]">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+          </svg>
+          <span>Backup (.json)</span>
+        </button>
+
+        <label for="importJsonInput"
+          class="cursor-pointer inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-medium bg-white dark:bg-obsidian-850 border border-paper-200 dark:border-obsidian-700 text-slate-700 dark:text-slate-200 hover:border-slate-400 dark:hover:border-slate-500 transition-all active:scale-[0.98]">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+          </svg>
+          <span>Importar</span>
+          <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+        </label>
+
+        <button id="resetProgressBtn" type="button"
+          class="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl text-xs font-medium bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/50 transition-all active:scale-[0.98] ml-auto">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+          </svg>
+          <span class="hidden xs:inline">Resetar</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-5 py-4 space-y-4">
+
+    <!-- Painel de Progresso Geral e Individual -->
+    <section class="bg-white dark:bg-obsidian-900 rounded-2xl p-4 border border-paper-200 dark:border-obsidian-800 shadow-sm space-y-3.5">
+      <div>
+        <div class="flex items-baseline justify-between mb-1.5">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Progresso Geral</span>
+            <span id="totalSessionsLabel" class="text-xs font-mono text-slate-500 dark:text-slate-400">(0/120 sessões)</span>
+          </div>
+          <span id="totalPercentLabel" class="text-lg font-bold font-mono text-indigo-600 dark:text-indigo-400">0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-paper-200 dark:bg-obsidian-800 rounded-full overflow-hidden">
+          <div id="totalProgressBar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+        <div class="bg-paper-50 dark:bg-obsidian-850 rounded-xl p-3 border border-paper-200/80 dark:border-obsidian-700/70">
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="font-semibold text-indigo-700 dark:text-indigo-300 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+              Mão Direita (Dominante)
+            </span>
+            <span id="rightStatsLabel" class="font-mono text-slate-600 dark:text-slate-300 font-medium">0/60 (0%)</span>
+          </div>
+          <div class="w-full h-2 bg-paper-200 dark:bg-obsidian-800 rounded-full overflow-hidden">
+            <div id="rightProgressBar" class="h-full bg-indigo-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="bg-paper-50 dark:bg-obsidian-850 rounded-xl p-3 border border-paper-200/80 dark:border-obsidian-700/70">
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="font-semibold text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              Mão Esquerda (Não Dom.)
+            </span>
+            <span id="leftStatsLabel" class="font-mono text-slate-600 dark:text-slate-300 font-medium">0/60 (0%)</span>
+          </div>
+          <div class="w-full h-2 bg-paper-200 dark:bg-obsidian-800 rounded-full overflow-hidden">
+            <div id="leftProgressBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Barra de Navegação Rápida e Filtros -->
+    <section class="bg-white dark:bg-obsidian-900 rounded-2xl p-3.5 border border-paper-200 dark:border-obsidian-800 shadow-sm space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <button id="jumpCurrentWeekBtn" type="button"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-all active:scale-[0.98]">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-200 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
+          </span>
+          <span id="jumpCurrentWeekText">Ir para Semana Atual</span>
+        </button>
+
+        <button id="toggleAllWeeksBtn" type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-paper-100 dark:bg-obsidian-850 text-slate-600 dark:text-slate-300 hover:bg-paper-200 dark:hover:bg-obsidian-800 transition-colors">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 9h16.5m-16.5 6.75h16.5" />
+          </svg>
+          <span id="toggleAllWeeksText">Recolher Todas</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-1 border-t border-paper-200/70 dark:border-obsidian-800">
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mr-1 shrink-0">Status:</span>
+          <button type="button" data-status-filter="all" class="status-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all shrink-0 bg-indigo-600 text-white">
+            Todas
+          </button>
+          <button type="button" data-status-filter="pending" class="status-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all shrink-0 bg-paper-100 dark:bg-obsidian-850 text-slate-600 dark:text-slate-300">
+            Pendentes
+          </button>
+          <button type="button" data-status-filter="completed" class="status-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all shrink-0 bg-paper-100 dark:bg-obsidian-850 text-slate-600 dark:text-slate-300">
+            Concluídas
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mr-1 shrink-0">Ponta:</span>
+          <button type="button" data-tool-filter="all" class="tool-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all shrink-0 bg-indigo-600 text-white">
+            Todas
+          </button>
+          <button type="button" data-tool-filter="branca" class="tool-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all shrink-0 bg-paper-100 dark:bg-obsidian-850 text-slate-600 dark:text-slate-300">
+            Ponta Branca
+          </button>
+          <button type="button" data-tool-filter="preta" class="tool-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all shrink-0 bg-paper-100 dark:bg-obsidian-850 text-slate-600 dark:text-slate-300">
+            Ponta Preta
+          </button>
+          <button type="button" data-tool-filter="papel" class="tool-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all shrink-0 bg-paper-100 dark:bg-obsidian-850 text-slate-600 dark:text-slate-300">
+            Papel e Caneta
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Lista de Cards das 15 Semanas -->
+    <div id="weeksContainer" class="space-y-4"></div>
+
+    <!-- Estado Vazio -->
+    <div id="emptyState" class="hidden bg-white dark:bg-obsidian-900 rounded-2xl p-8 text-center border border-paper-200 dark:border-obsidian-800">
+      <p class="text-sm font-medium text-slate-600 dark:text-slate-300">Nenhuma semana encontrada com os filtros selecionados.</p>
+      <button id="clearFiltersBtn" type="button" class="mt-3 px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition-colors">
+        Limpar Filtros
+      </button>
+    </div>
+
+  </main>
+
+  <!-- Rodapé Discreto -->
+  <footer class="max-w-4xl w-full mx-auto px-4 py-6 text-center text-xs text-slate-500 dark:text-slate-500">
+    Cronograma de 15 Semanas (16/11/2026 a 28/02/2027) • Sincronizado em tempo real na nuvem.
+  </footer>
+
+  <!-- Modal Customizado de Confirmação (Resetar Progresso) -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-obsidian-900 border border-paper-200 dark:border-obsidian-700 rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-base font-bold">Resetar todo o progresso?</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Todas as 120 marcações e observações semanais serão apagadas em todos os dispositivos.</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button id="cancelResetBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-paper-100 dark:bg-obsidian-800 text-slate-700 dark:text-slate-300 hover:bg-paper-200 dark:hover:bg-obsidian-700 transition-colors">
+          Cancelar
+        </button>
+        <button id="confirmResetBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition-colors">
+          Sim, Resetar Tudo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notificação Toast Flutuante -->
+  <div id="toastContainer" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 translate-y-4">
+    <div id="toastBox" class="bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 px-4 py-2.5 rounded-xl shadow-xl text-xs font-medium flex items-center gap-2 border border-slate-700 dark:border-slate-300">
+      <svg class="w-4 h-4 text-emerald-400 dark:text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+      </svg>
+      <span id="toastMessage">Ação concluída!</span>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * CONFIGURAÇÃO DO FIREBASE (Sincronização em Tempo Real)
+     */
+    const firebaseConfig = {
+      apiKey: "AIzaSyDGsikoZDzzLG7DyEFfmCn08K7pcJxwXf0",
+      authDomain: "meus-projetos-5b163.firebaseapp.com",
+      projectId: "meus-projetos-5b163",
+      storageBucket: "meus-projetos-5b163.firebasestorage.app",
+      messagingSenderId: "675375874776",
+      appId: "1:675375874776:web:aadf99ab28c3ac542c8dad",
+      measurementId: "G-7W9XKTR9MS"
+    };
+
+    let db = null;
+    let cloudDocRef = null;
+    let cloudSaveTimer = null;
+
+    function setSyncStatus(status) {
+      const dot = document.getElementById("syncDot");
+      const text = document.getElementById("syncText");
+      if (!dot || !text) return;
+
+      if (status === "synced") {
+        dot.className = "w-2 h-2 rounded-full bg-emerald-500";
+        text.textContent = "Sincronizado";
+      } else if (status === "saving") {
+        dot.className = "w-2 h-2 rounded-full bg-indigo-500 animate-pulse";
+        text.textContent = "Salvando...";
+      } else if (status === "connecting") {
+        dot.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse";
+        text.textContent = "Conectando...";
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-rose-500";
+        text.textContent = "Offline (local)";
+      }
+    }
+
+    function initFirebaseSync() {
+      try {
+        firebase.initializeApp(firebaseConfig);
+        db = firebase.firestore();
+        cloudDocRef = db.collection("apps").doc("caligrafia_cronograma_v1");
+
+        cloudDocRef.onSnapshot(
+          (doc) => {
+            if (doc.exists) {
+              // Ignora eco local de escrita pendente para não interromper digitação
+              if (doc.metadata.hasPendingWrites) return;
+
+              const cloudData = doc.data();
+              state = {
+                checked: cloudData.checked || {},
+                notes: cloudData.notes || {},
+                collapsed: cloudData.collapsed || {},
+                theme: cloudData.theme || state.theme || "dark"
+              };
+
+              saveLocalOnly();
+              applyTheme(state.theme, false);
+              updateProgressStats();
+
+              // Preserva foco se o usuário estiver digitando uma observação
+              const activeEl = document.activeElement;
+              const isTypingNote = activeEl && activeEl.id && activeEl.id.startsWith("note-week-");
+              if (!isTypingNote) {
+                renderWeeks();
+              }
+              setSyncStatus("synced");
+            } else {
+              // Primeiro uso na nuvem: envia o estado local atual
+              pushStateToCloud();
+            }
+          },
+          (error) => {
+            console.error("Erro na sincronização Firestore:", error);
+            setSyncStatus("offline");
+          }
+        );
+      } catch (err) {
+        console.error("Erro ao inicializar Firebase:", err);
+        setSyncStatus("offline");
+      }
+    }
+
+    function pushStateToCloud() {
+      if (!cloudDocRef) return;
+      setSyncStatus("saving");
+      cloudDocRef
+        .set({
+          checked: state.checked,
+          notes: state.notes,
+          collapsed: state.collapsed,
+          theme: state.theme,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        })
+        .then(() => {
+          setSyncStatus("synced");
+        })
+        .catch((err) => {
+          console.error("Erro ao salvar na nuvem:", err);
+          setSyncStatus("offline");
+        });
+    }
+
+    /**
+     * ESTRUTURA DE DADOS COMPLETA DAS 15 SEMANAS (16/11/2026 a 28/02/2027)
+     */
+    const SCHEDULE_DATA = [
+      {
+        week: 1,
+        code: "Semana 01",
+        period: "16/11 a 22/11/2026",
+        startDate: "2026-11-16",
+        endDate: "2026-11-22",
+        title: "Aquecimento e Coordenação Inicial",
+        tools: ["branca"],
+        rightMeta: {
+          nib: "Ponta Branca - Lisa",
+          nibType: "branca",
+          direction: "Alternar Linha: Padrão + Reversa"
+        },
+        leftMeta: {
+          nib: "Ponta Branca - Lisa",
+          nibType: "branca",
+          direction: "Sentido Padrão: Esq → Dir",
+          extra: "Camada separada no tablet"
+        },
+        days: [
+          { day: 1, right: "Págs. 1–4: Capa e Coordenação", left: "Pág. 2: Coordenação básica" },
+          { day: 2, right: "Págs. 5–8: Ondas e Loops", left: "Pág. 3: Coordenação básica" },
+          { day: 3, right: "Págs. 9–12: Coordenação + Início Traços", left: "Pág. 4: Coordenação básica" },
+          { day: 4, right: "Págs. 13–16: Traços Contínuos", left: "Pág. 5: Coordenação básica" }
+        ]
+      },
+      {
+        week: 2,
+        code: "Semana 02",
+        period: "23/11 a 29/11/2026",
+        startDate: "2026-11-23",
+        endDate: "2026-11-29",
+        title: "Traços Contínuos, Formas e Numerais",
+        tools: ["branca"],
+        rightMeta: {
+          nib: "Ponta Branca - Lisa",
+          nibType: "branca",
+          direction: "Alternar Linha: Padrão + Reversa"
+        },
+        leftMeta: {
+          nib: "Ponta Branca - Lisa",
+          nibType: "branca",
+          direction: "Sentido Padrão: Esq → Dir"
+        },
+        days: [
+          { day: 1, right: "Págs. 17–20: Traços contínuos", left: "Pág. 6: Coordenação" },
+          { day: 2, right: "Págs. 21–24: Traços contínuos", left: "Pág. 7: Coordenação" },
+          { day: 3, right: "Págs. 25–28: Traços contínuos", left: "Pág. 8: Coordenação" },
+          { day: 4, right: "Págs. 29–33: Formas livres e Numerais 1–9", left: "Págs. 9–10: Restante coordenação" }
+        ]
+      },
+      {
+        week: 3,
+        code: "Semana 03",
+        period: "30/11 a 06/12/2026",
+        startDate: "2026-11-30",
+        endDate: "2026-12-06",
+        title: "Alfabeto de Fôrma (A ao P)",
+        tools: ["branca"],
+        rightMeta: {
+          nib: "Ponta Branca - Lisa",
+          nibType: "branca",
+          direction: "Sentido Padrão: Esq → Dir"
+        },
+        leftMeta: {
+          nib: "Ponta Branca - Lisa",
+          nibType: "branca",
+          direction: "Sentido Padrão: Esq → Dir"
+        },
+        days: [
+          { day: 1, right: "Págs. 34–37: Fôrma A–D", left: "Págs. 15–16: Traços simples" },
+          { day: 2, right: "Págs. 38–41: Fôrma E–H", left: "Págs. 17–18: Traços simples" },
+          { day: 3, right: "Págs. 42–45: Fôrma I–L", left: "Págs. 19–20: Traços simples" },
+          { day: 4, right: "Págs. 46–49: Fôrma M–P", left: "Págs. 21–22: Traços simples" }
+        ]
+      },
+      {
+        week: 4,
+        code: "Semana 04",
+        period: "07/12 a 13/12/2026",
+        startDate: "2026-12-07",
+        endDate: "2026-12-13",
+        title: "Fôrma (Q ao Z) e Início Cursivo Isolado (A ao D)",
+        tools: ["branca"],
+        rightMeta: {
+          nib: "Ponta Branca - Lisa",
+          nibType: "branca",
+          direction: "Sentido Padrão: Esq → Dir"
+        },
+        leftMeta: {
+          nib: "Ponta Branca - Lisa",
+          nibType: "branca",
+          direction: "Sentido Padrão: Esq → Dir"
+        },
+        days: [
+          { day: 1, right: "Págs. 50–54: Fôrma Q–U", left: "Págs. 23–24: Traços e curvas" },
+          { day: 2, right: "Págs. 55–59: Fôrma V–Z", left: "Págs. 25–26: Traços e curvas" },
+          { day: 3, right: "Págs. 60–63: Cursivo Aa–Bb", left: "Págs. 27–28: Traços e curvas" },
+          { day: 4, right: "Págs. 64–67: Cursivo Cc–Dd", left: "Págs. 29–30: Traços e curvas" }
+        ]
+      },
+      {
+        week: 5,
+        code: "Semana 05",
+        period: "14/12 a 20/12/2026",
+        startDate: "2026-12-14",
+        endDate: "2026-12-20",
+        title: "Alfabeto Cursivo Isolado (E ao M)",
+        tools: ["branca"],
+        rightMeta: {
+          nib: "Ponta Branca - Lisa",
+          nibType: "branca",
+          direction: "Sentido Padrão: Esq → Dir"
+        },
+        leftMeta: {
+          nib: "Ponta Branca - Lisa",
+          nibType: "branca",
+          direction: "Sentido Padrão: Esq → Dir"
+        },
+        days: [
+          { day: 1, right: "Págs. 68–71: Cursivo Ee–Ff", left: "Págs. 31–33: Formas e Numerais" },
+          { day: 2, right: "Págs. 72–76: Cursivo Gg–Ii", left: "Págs. 34–35: Fôrma A–B" },
+          { day: 3, right: "Págs. 77–80: Cursivo Jj–Kk", left: "Págs. 36–37: Fôrma C–D" },
+          { day: 4, right: "Págs. 81–85: Cursivo Ll–Mm", left: "Pág. 38: Fôrma E" }
+        ]
+      },
+      {
+        week: 6,
+        code: "Semana 06",
+        period: "21/12 a 27/12/2026",
+        startDate: "2026-12-21",
+        endDate: "2026-12-27",
+        title: "Alfabeto Cursivo Isolado (N ao U)",
+        tools: ["branca"],
+        rightMeta: {
+          nib: "Ponta Branca - Lisa",
+          nibType: "branca",
+          direction: "Sentido Padrão: Esq → Dir"
+        },
+        leftMeta: {
+          nib: "Ponta Branca - Lisa",
+          nibType: "branca",
+          direction: "Sentido Padrão: Esq → Dir"
+        },
+        days: [
+          { day: 1, right: "Págs. 86–89: Cursivo Nn–Oo", left: "Págs. 39–40: Fôrma F–G" },
+          { day: 2, right: "Págs. 90–93: Cursivo Pp–Qq", left: "Págs. 41–42: Fôrma H–I" },
+          { day: 3, right: "Págs. 94–97: Cursivo Rr–Ss", left: "Págs. 43–44: Fôrma J–K" },
+          { day: 4, right: "Págs. 98–101: Cursivo Tt–Uu", left: "Págs. 45–46: Fôrma L–M" }
+        ]
+      },
+      {
+        week: 7,
+        code: "Semana 07",
+        period: "28/12 a 03/01/2027",
+        startDate: "2026-12-28",
+        endDate: "2027-01-03",
+        title: "Fim do Alfabeto + Troca para Ponta Preta (Palavras A–F)",
+        tools: ["branca", "preta"],
+        rightMeta: {
+          nib: "Troca: Branca → Ponta Preta",
+          nibType: "preta",
+          direction: "Sentido Padrão: Esq → Dir"
+        },
+        leftMeta: {
+          nib: "Ponta Branca - Lisa",
+          nibType: "branca",
+          direction: "Sentido Padrão: Esq → Dir"
+        },
+        days: [
+          { day: 1, right: "Págs. 102–105: Cursivo Vv–Ww (Ponta Branca)", left: "Págs. 47–48: Fôrma N–O" },
+          { day: 2, right: "Págs. 106–109: Cursivo Xx–Zz (Ponta Branca)", left: "Págs. 49–50: Fôrma P–Q" },
+          { day: 3, right: "Págs. 110–112: Trocar p/ Ponta Preta — Palavras A–C", left: "Págs. 51–52: Fôrma R–S" },
+          { day: 4, right: "Págs. 113–115: Palavras D–F (Ponta Preta)", left: "Págs. 53–54: Fôrma T–U" }
+        ]
+      },
+      {
+        week: 8,
+        code: "Semana 08",
+        period: "04/01 a 10/01/2027",
+        startDate: "2027-01-04",
+        endDate: "2027-01-10",
+        title: "Conexão de Letras em Palavras (G ao R)",
+        tools: ["preta", "branca"],
+        rightMeta: {
+          nib: "Ponta Preta - Borracha",
+          nibType: "preta",
+          direction: "Sentido Padrão: Esq → Dir"
+        },
+        leftMeta: {
+          nib: "Ponta Branca - Lisa",
+          nibType: "branca",
+          direction: "Iniciar Reverso se firme"
+        },
+        days: [
+          { day: 1, right: "Págs. 116–118: Palavras G–I", left: "Págs. 55–57: Fôrma V–X" },
+          { day: 2, right: "Págs. 119–121: Palavras J–L", left: "Págs. 58–59: Fôrma Y–Z" },
+          { day: 3, right: "Págs. 122–124: Palavras M–O", left: "Pág. 2: Coordenação (Alternar linha padrão/reversa)" },
+          { day: 4, right: "Págs. 125–127: Palavras P–R", left: "Págs. 3–4: Coordenação (Alternar linha padrão/reversa)" }
+        ]
+      },
+      {
+        week: 9,
+        code: "Semana 09",
+        period: "11/01 a 17/01/2027",
+        startDate: "2027-01-11",
+        endDate: "2027-01-17",
+        title: "Palavras (S ao Z) e Início de Frases Cursivas (A ao D)",
+        tools: ["preta", "branca"],
+        rightMeta: {
+          nib: "Ponta Preta - Borracha",
+          nibType: "preta",
+          direction: "Sentido Padrão: Esq → Dir"
+        },
+        leftMeta: {
+          nib: "Ponta Branca - Lisa",
+          nibType: "branca",
+          direction: "Alternar Linha: Padrão + Reversa"
+        },
+        days: [
+          { day: 1, right: "Págs. 128–131: Palavras S–V", left: "Págs. 5–6: Coordenação (Padrão/Reversa)" },
+          { day: 2, right: "Págs. 132–135: Palavras W–Z", left: "Págs. 7–8: Coordenação (Padrão/Reversa)" },
+          { day: 3, right: "Págs. 136–137: Frases A–B", left: "Pág. 9: Coordenação (Padrão/Reversa)" },
+          { day: 4, right: "Págs. 138–139: Frases C–D", left: "Pág. 10: Coordenação (Padrão/Reversa)" }
+        ]
+      },
+      {
+        week: 10,
+        code: "Semana 10",
+        period: "18/01 a 24/01/2027",
+        startDate: "2027-01-18",
+        endDate: "2027-01-24",
+        title: "Frases Cursivas Curtas (E ao P)",
+        tools: ["preta", "branca"],
+        rightMeta: {
+          nib: "Ponta Preta - Borracha",
+          nibType: "preta",
+          direction: "Sentido Padrão: Esq → Dir"
+        },
+        leftMeta: {
+          nib: "Ponta Branca - Lisa",
+          nibType: "branca",
+          direction: "Sentido Padrão — 2º Ciclo Proporção"
+        },
+        days: [
+          { day: 1, right: "Págs. 140–142: Frases E–G", left: "Págs. 34–35: Fôrma A–B (Proporção)" },
+          { day: 2, right: "Págs. 143–145: Frases H–J", left: "Págs. 36–37: Fôrma C–D (Proporção)" },
+          { day: 3, right: "Págs. 146–148: Frases K–M", left: "Págs. 38–39: Fôrma E–F (Proporção)" },
+          { day: 4, right: "Págs. 149–151: Frases N–P", left: "Págs. 40–41: Fôrma G–H (Proporção)" }
+        ]
+      },
+      {
+        week: 11,
+        code: "Semana 11",
+        period: "25/01 a 31/01/2027",
+        startDate: "2027-01-25",
+        endDate: "2027-01-31",
+        title: "Frases Cursivas Curtas (Q ao Z)",
+        tools: ["preta", "branca"],
+        rightMeta: {
+          nib: "Ponta Preta - Borracha",
+          nibType: "preta",
+          direction: "Sentido Padrão: Esq → Dir"
+        },
+        leftMeta: {
+          nib: "Ponta Branca - Lisa",
+          nibType: "branca",
+          direction: "Sentido Padrão — 2º Ciclo Proporção"
+        },
+        days: [
+          { day: 1, right: "Págs. 152–154: Frases Q–S", left: "Págs. 42–43: Fôrma I–J (Proporção)" },
+          { day: 2, right: "Págs. 155–157: Frases T–V", left: "Págs. 44–45: Fôrma K–L (Proporção)" },
+          { day: 3, right: "Págs. 158–159: Frases W–X", left: "Págs. 46–47: Fôrma M–N (Proporção)" },
+          { day: 4, right: "Págs. 160–161: Frases Y–Z", left: "Págs. 48–49: Fôrma O–P (Proporção)" }
+        ]
+      },
+      {
+        week: 12,
+        code: "Semana 12",
+        period: "01/02 a 07/02/2027",
+        startDate: "2027-02-01",
+        endDate: "2027-02-07",
+        title: "Transcrição de Textos Longos no Papel (Parte 1)",
+        tools: ["papel", "branca"],
+        rightMeta: {
+          nib: "Papel e Caneta",
+          nibType: "papel",
+          direction: "Sentido Padrão: Esq → Dir"
+        },
+        leftMeta: {
+          nib: "Ponta Branca - Lisa",
+          nibType: "branca",
+          direction: "Sentido Padrão — 2º Ciclo Proporção"
+        },
+        days: [
+          { day: 1, right: "Págs. 162–163: Textos de Livros", left: "Págs. 50–51: Fôrma Q–R (Proporção)" },
+          { day: 2, right: "Págs. 164–165: Textos de Livros", left: "Págs. 52–54: Fôrma S–U (Proporção)" },
+          { day: 3, right: "Págs. 166–167: Textos de Livros", left: "Págs. 55–57: Fôrma V–X (Proporção)" },
+          { day: 4, right: "Pág. 168: Textos de Livros", left: "Págs. 58–59: Fôrma Y–Z (Proporção)" }
+        ]
+      },
+      {
+        week: 13,
+        code: "Semana 13",
+        period: "08/02 a 14/02/2027",
+        startDate: "2027-02-08",
+        endDate: "2027-02-14",
+        title: "Transcrição de Textos Longos no Papel (Parte 2)",
+        tools: ["papel", "preta"],
+        rightMeta: {
+          nib: "Papel e Caneta",
+          nibType: "papel",
+          direction: "Sentido Padrão: Esq → Dir"
+        },
+        leftMeta: {
+          nib: "Ponta Preta ou Papel",
+          nibType: "preta",
+          direction: "Sentido Padrão: Esq → Dir"
+        },
+        days: [
+          { day: 1, right: "Págs. 169–170: Textos de Livros", left: "Pág. 31: Formas livres" },
+          { day: 2, right: "Págs. 171–172: Textos de Livros", left: "Pág. 32: Formas livres" },
+          { day: 3, right: "Págs. 173–174: Textos de Livros", left: "Pág. 33: Numerais 1–9" },
+          { day: 4, right: "Págs. 175–176: Fim dos textos guiados", left: "Pág. 177: Palavras curtas em fôrma" }
+        ]
+      },
+      {
+        week: 14,
+        code: "Semana 14",
+        period: "15/02 a 21/02/2027",
+        startDate: "2027-02-15",
+        endDate: "2027-02-21",
+        title: "Manutenção e Prática Livre Pautada",
+        tools: ["papel", "preta"],
+        rightMeta: {
+          nib: "Papel ou Tablet",
+          nibType: "papel",
+          direction: "Sentido Padrão: Esq → Dir"
+        },
+        leftMeta: {
+          nib: "Ponta Preta ou Papel",
+          nibType: "preta",
+          direction: "Sentido Padrão: Esq → Dir"
+        },
+        days: [
+          { day: 1, right: "Págs. 177–178: Resumos/Trechos livres", left: "Pág. 178: Datas e números" },
+          { day: 2, right: "Págs. 179–180: Resumos/Trechos livres", left: "Pág. 178: Palavras isoladas em fôrma" },
+          { day: 3, right: "Págs. 181–182: Resumos/Trechos livres", left: "Pág. 178: Assinatura/Rubrica" },
+          { day: 4, right: "Págs. 183–184: Resumos/Trechos livres", left: "Pág. 178: Revisão livre" }
+        ]
+      },
+      {
+        week: 15,
+        code: "Semana 15",
+        period: "22/02 a 28/02/2027",
+        startDate: "2027-02-22",
+        endDate: "2027-02-28",
+        title: "Avaliação Final e Consolidação",
+        tools: ["papel"],
+        rightMeta: {
+          nib: "Papel e Caneta",
+          nibType: "papel",
+          direction: "Sentido Padrão: Esq → Dir"
+        },
+        leftMeta: {
+          nib: "Papel e Caneta",
+          nibType: "papel",
+          direction: "Teste Final no Papel"
+        },
+        days: [
+          { day: 1, right: "Págs. 185–186: Transcrição em ritmo natural", left: "Pág. 179: Traços contínuos no papel" },
+          { day: 2, right: "Págs. 187–188: Transcrição em ritmo natural", left: "Pág. 179: Alfabeto de fôrma A–M" },
+          { day: 3, right: "Pág. 189: Transcrição em ritmo natural", left: "Pág. 179: Alfabeto de fôrma N–Z" },
+          { day: 4, right: "Pág. 190: Comparativo final pré-16/11 vs pós-28/02", left: "Pág. 179: Numerais e palavras curtas" }
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = "caligrafia_cronograma_v1";
+
+    let state = {
+      checked: {},
+      notes: {},
+      collapsed: {},
+      theme: "dark"
+    };
+
+    let currentStatusFilter = "all";
+    let currentToolFilter = "all";
+    let allCollapsed = false;
+    let toastTimeout = null;
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadState();
+      applyTheme(state.theme, false);
+      renderWeeks();
+      updateProgressStats();
+      setupEventListeners();
+      initFirebaseSync();
+    });
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            checked: parsed.checked || {},
+            notes: parsed.notes || {},
+            collapsed: parsed.collapsed || {},
+            theme: parsed.theme || "dark"
+          };
+        }
+      } catch (err) {
+        console.error("Erro ao carregar progresso salvo:", err);
+      }
+    }
+
+    function saveLocalOnly() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.error("Erro ao salvar progresso local:", err);
+      }
+    }
+
+    function saveState(debounceMs = 0) {
+      saveLocalOnly();
+      if (cloudSaveTimer) clearTimeout(cloudSaveTimer);
+      if (debounceMs > 0) {
+        setSyncStatus("saving");
+        cloudSaveTimer = setTimeout(() => pushStateToCloud(), debounceMs);
+      } else {
+        pushStateToCloud();
+      }
+    }
+
+    function applyTheme(theme, shouldSave = true) {
+      const htmlEl = document.documentElement;
+      if (theme === "dark") {
+        htmlEl.classList.add("dark");
+      } else {
+        htmlEl.classList.remove("dark");
+      }
+      state.theme = theme;
+      if (shouldSave) saveState();
+    }
+
+    function getCurrentWeekNumber() {
+      const now = new Date();
+      const todayStr = [
+        now.getFullYear(),
+        String(now.getMonth() + 1).padStart(2, "0"),
+        String(now.getDate()).padStart(2, "0")
+      ].join("-");
+
+      for (const item of SCHEDULE_DATA) {
+        if (todayStr >= item.startDate && todayStr <= item.endDate) {
+          return item.week;
+        }
+      }
+      if (todayStr < SCHEDULE_DATA[0].startDate) return 1;
+      return 15;
+    }
+
+    function getNibBadgeClasses(nibType) {
+      switch (nibType) {
+        case "branca":
+          return "bg-sky-100 text-sky-800 border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800/70";
+        case "preta":
+          return "bg-purple-100 text-purple-800 border-purple-200 dark:bg-purple-950/60 dark:text-purple-300 dark:border-purple-800/70";
+        case "papel":
+          return "bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/70";
+        default:
+          return "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700";
+      }
+    }
+
+    function getWeekCompletionCount(weekNum) {
+      let count = 0;
+      for (let d = 1; d <= 4; d++) {
+        if (state.checked[`w${weekNum}_d${d}_r`]) count++;
+        if (state.checked[`w${weekNum}_d${d}_l`]) count++;
+      }
+      return count;
+    }
+
+    function updateProgressStats() {
+      let rightDone = 0;
+      let leftDone = 0;
+
+      SCHEDULE_DATA.forEach(w => {
+        for (let d = 1; d <= 4; d++) {
+          if (state.checked[`w${w.week}_d${d}_r`]) rightDone++;
+          if (state.checked[`w${w.week}_d${d}_l`]) leftDone++;
+        }
+      });
+
+      const totalDone = rightDone + leftDone;
+      const totalPct = Math.round((totalDone / 120) * 100);
+      const rightPct = Math.round((rightDone / 60) * 100);
+      const leftPct = Math.round((leftDone / 60) * 100);
+
+      document.getElementById("totalSessionsLabel").textContent = `(${totalDone}/120 sessões)`;
+      document.getElementById("totalPercentLabel").textContent = `${totalPct}%`;
+      document.getElementById("totalProgressBar").style.width = `${totalPct}%`;
+
+      document.getElementById("rightStatsLabel").textContent = `${rightDone}/60 (${rightPct}%)`;
+      document.getElementById("rightProgressBar").style.width = `${rightPct}%`;
+
+      document.getElementById("leftStatsLabel").textContent = `${leftDone}/60 (${leftPct}%)`;
+      document.getElementById("leftProgressBar").style.width = `${leftPct}%`;
+    }
+
+    function renderWeeks() {
+      const container = document.getElementById("weeksContainer");
+      const emptyState = document.getElementById("emptyState");
+      const currentWeek = getCurrentWeekNumber();
+
+      document.getElementById("jumpCurrentWeekText").textContent = `Ir para Semana ${String(currentWeek).padStart(2, "0")} (Atual)`;
+
+      container.innerHTML = "";
+      let visibleCount = 0;
+
+      SCHEDULE_DATA.forEach(weekObj => {
+        const doneCount = getWeekCompletionCount(weekObj.week);
+        const isWeekComplete = doneCount === 8;
+
+        if (currentStatusFilter === "completed" && !isWeekComplete) return;
+        if (currentStatusFilter === "pending" && isWeekComplete) return;
+        if (currentToolFilter !== "all" && !weekObj.tools.includes(currentToolFilter)) return;
+
+        visibleCount++;
+        const isCurrent = weekObj.week === currentWeek;
+        const isCollapsed = !!state.collapsed[weekObj.week];
+        const noteText = state.notes[weekObj.week] || "";
+
+        const card = document.createElement("article");
+        card.id = `week-card-${weekObj.week}`;
+        card.className = `rounded-2xl border transition-all duration-200 overflow-hidden shadow-sm ${
+          isCurrent
+            ? "bg-white dark:bg-obsidian-900 border-indigo-400 dark:border-indigo-500/70 ring-1 ring-indigo-500/20"
+            : "bg-white dark:bg-obsidian-900 border-paper-200 dark:border-obsidian-800"
+        }`;
+
+        const headerHtml = `
+          <div class="p-3.5 sm:p-4 flex items-start justify-between gap-3 cursor-pointer select-none hover:bg-paper-50/70 dark:hover:bg-obsidian-850/60 transition-colors"
+               onclick="toggleWeekCollapse(${weekObj.week})">
+            <div class="space-y-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold font-mono uppercase bg-indigo-100 text-indigo-800 dark:bg-indigo-500/20 dark:text-indigo-300">
+                  ${weekObj.code}
+                </span>
+                <span class="text-xs font-mono text-slate-500 dark:text-slate-400">
+                  ${weekObj.period}
+                </span>
+                ${isCurrent ? `
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300 border border-emerald-300/60 dark:border-emerald-500/30">
+                    Semana Atual
+                  </span>
+                ` : ""}
+                ${isWeekComplete ? `
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-emerald-600 text-white">
+                    Concluída ✓
+                  </span>
+                ` : ""}
+              </div>
+              <h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 leading-snug">
+                ${weekObj.title}
+              </h2>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold ${
+                isWeekComplete
+                  ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300"
+                  : "bg-paper-100 text-slate-600 dark:bg-obsidian-800 dark:text-slate-300"
+              }">
+                ${doneCount}/8
+              </span>
+              <button type="button" aria-label="Expandir ou recolher semana" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                <svg class="w-4 h-4 transform transition-transform duration-200 ${isCollapsed ? "-rotate-90" : "rotate-0"}" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        `;
+
+        const bodyHtml = `
+          <div class="${isCollapsed ? "hidden" : "block"} px-3.5 sm:px-4 pb-4 pt-1 border-t border-paper-200/70 dark:border-obsidian-800/80 space-y-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
+              <div class="p-2.5 rounded-xl bg-paper-50 dark:bg-obsidian-850/90 border border-paper-200/70 dark:border-obsidian-800 space-y-1.5">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                  Mão Direita (Dominante)
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-medium border ${getNibBadgeClasses(weekObj.rightMeta.nibType)}">
+                    ${weekObj.rightMeta.nib}
+                  </span>
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200 dark:bg-obsidian-800 dark:text-slate-300 dark:border-obsidian-700">
+                    ${weekObj.rightMeta.direction}
+                  </span>
+                </div>
+              </div>
+
+              <div class="p-2.5 rounded-xl bg-paper-50 dark:bg-obsidian-850/90 border border-paper-200/70 dark:border-obsidian-800 space-y-1.5">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                  Mão Esquerda (Não Dominante)
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-medium border ${getNibBadgeClasses(weekObj.leftMeta.nibType)}">
+                    ${weekObj.leftMeta.nib}
+                  </span>
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200 dark:bg-obsidian-800 dark:text-slate-300 dark:border-obsidian-700">
+                    ${weekObj.leftMeta.direction}
+                  </span>
+                  ${weekObj.leftMeta.extra ? `
+                    <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-teal-100 text-teal-800 border border-teal-200 dark:bg-teal-950/60 dark:text-teal-300 dark:border-teal-800/70">
+                      ${weekObj.leftMeta.extra}
+                    </span>
+                  ` : ""}
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              ${weekObj.days.map(d => {
+                const rKey = `w${weekObj.week}_d${d.day}_r`;
+                const lKey = `w${weekObj.week}_d${d.day}_l`;
+                const rChecked = !!state.checked[rKey];
+                const lChecked = !!state.checked[lKey];
+                const dayBothDone = rChecked && lChecked;
+
+                return `
+                  <div class="rounded-xl p-3 border transition-colors ${
+                    dayBothDone
+                      ? "bg-emerald-50/40 dark:bg-emerald-950/15 border-emerald-200/80 dark:border-emerald-900/40"
+                      : "bg-paper-50/70 dark:bg-obsidian-850/60 border-paper-200 dark:border-obsidian-800"
+                  }">
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                        Sessão • Dia 0${d.day}
+                      </span>
+                      <button type="button" onclick="toggleWholeDay(${weekObj.week}, ${d.day})"
+                        class="text-[11px] font-medium text-indigo-600 dark:text-indigo-400 hover:underline px-1.5 py-0.5 rounded">
+                        ${dayBothDone ? "Desmarcar dia" : "Concluir dia"}
+                      </button>
+                    </div>
+
+                    <div class="space-y-2">
+                      <label for="${rKey}" class="flex items-start gap-2.5 p-2 rounded-lg cursor-pointer select-none bg-white dark:bg-obsidian-900 border border-paper-200/90 dark:border-obsidian-700/80 hover:border-indigo-400 dark:hover:border-indigo-500/70 transition-all active:scale-[0.99]">
+                        <input id="${rKey}" type="checkbox" class="sr-only" ${rChecked ? "checked" : ""}
+                          onchange="toggleTask('${rKey}', this)" />
+                        <span class="mt-0.5 w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 transition-colors ${
+                          rChecked
+                            ? "bg-indigo-600 border-indigo-600 text-white animate-check-pop"
+                            : "border-slate-300 dark:border-slate-600 bg-transparent"
+                        }">
+                          ${rChecked ? `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>` : ""}
+                        </span>
+                        <div class="text-xs leading-relaxed min-w-0">
+                          <span class="font-bold text-indigo-600 dark:text-indigo-400 block text-[10px] uppercase tracking-wider">Mão Direita</span>
+                          <span class="${rChecked ? "line-through text-slate-400 dark:text-slate-500" : "text-slate-800 dark:text-slate-200 font-medium"}">
+                            ${d.right}
+                          </span>
+                        </div>
+                      </label>
+
+                      <label for="${lKey}" class="flex items-start gap-2.5 p-2 rounded-lg cursor-pointer select-none bg-white dark:bg-obsidian-900 border border-paper-200/90 dark:border-obsidian-700/80 hover:border-emerald-400 dark:hover:border-emerald-500/70 transition-all active:scale-[0.99]">
+                        <input id="${lKey}" type="checkbox" class="sr-only" ${lChecked ? "checked" : ""}
+                          onchange="toggleTask('${lKey}', this)" />
+                        <span class="mt-0.5 w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 transition-colors ${
+                          lChecked
+                            ? "bg-emerald-600 border-emerald-600 text-white animate-check-pop"
+                            : "border-slate-300 dark:border-slate-600 bg-transparent"
+                        }">
+                          ${lChecked ? `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>` : ""}
+                        </span>
+                        <div class="text-xs leading-relaxed min-w-0">
+                          <span class="font-bold text-emerald-600 dark:text-emerald-400 block text-[10px] uppercase tracking-wider">Mão Esquerda</span>
+                          <span class="${lChecked ? "line-through text-slate-400 dark:text-slate-500" : "text-slate-800 dark:text-slate-200 font-medium"}">
+                            ${d.left}
+                          </span>
+                        </div>
+                      </label>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+
+            <div class="pt-1">
+              <label for="note-week-${weekObj.week}" class="sr-only">Observações da ${weekObj.code}</label>
+              <div class="relative flex items-center">
+                <svg class="w-3.5 h-3.5 text-slate-400 absolute left-3 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
+                </svg>
+                <input id="note-week-${weekObj.week}" type="text"
+                  value="${escapeHtml(noteText)}"
+                  oninput="updateWeekNote(${weekObj.week}, this.value)"
+                  placeholder="Observações rápidas da ${weekObj.code} (ex: letras para revisar, tensão no pulso...)"
+                  class="w-full pl-8 pr-3 py-2 text-xs rounded-xl bg-paper-50 dark:bg-obsidian-850 border border-paper-200 dark:border-obsidian-800 text-slate-700 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition-colors" />
+              </div>
+            </div>
+          </div>
+        `;
+
+        card.innerHTML = headerHtml + bodyHtml;
+        container.appendChild(card);
+      });
+
+      if (visibleCount === 0) {
+        emptyState.classList.remove("hidden");
+      } else {
+        emptyState.classList.add("hidden");
+      }
+    }
+
+    function toggleTask(key, checkboxEl) {
+      state.checked[key] = checkboxEl.checked;
+      saveState();
+      updateProgressStats();
+      renderWeeks();
+    }
+
+    function toggleWholeDay(weekNum, dayNum) {
+      const rKey = `w${weekNum}_d${dayNum}_r`;
+      const lKey = `w${weekNum}_d${dayNum}_l`;
+      const targetState = !(state.checked[rKey] && state.checked[lKey]);
+      state.checked[rKey] = targetState;
+      state.checked[lKey] = targetState;
+      saveState();
+      updateProgressStats();
+      renderWeeks();
+    }
+
+    function toggleWeekCollapse(weekNum) {
+      state.collapsed[weekNum] = !state.collapsed[weekNum];
+      saveState();
+      renderWeeks();
+    }
+
+    function updateWeekNote(weekNum, value) {
+      state.notes[weekNum] = value;
+      saveState(500);
+    }
+
+    function setupEventListeners() {
+      document.getElementById("themeToggleBtn").addEventListener("click", () => {
+        const nextTheme = state.theme === "dark" ? "light" : "dark";
+        applyTheme(nextTheme, true);
+      });
+
+      document.getElementById("jumpCurrentWeekBtn").addEventListener("click", () => {
+        currentStatusFilter = "all";
+        currentToolFilter = "all";
+        updateFilterButtonsUI();
+
+        const currentWeek = getCurrentWeekNumber();
+        state.collapsed[currentWeek] = false;
+        saveState();
+        renderWeeks();
+
+        const targetEl = document.getElementById(`week-card-${currentWeek}`);
+        if (targetEl) {
+          targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+          showToast(`Focando na Semana ${String(currentWeek).padStart(2, "0")}`);
+        }
+      });
+
+      document.getElementById("toggleAllWeeksBtn").addEventListener("click", () => {
+        allCollapsed = !allCollapsed;
+        SCHEDULE_DATA.forEach(w => {
+          state.collapsed[w.week] = allCollapsed;
+        });
+        document.getElementById("toggleAllWeeksText").textContent = allCollapsed ? "Expandir Todas" : "Recolher Todas";
+        saveState();
+        renderWeeks();
+      });
+
+      document.querySelectorAll(".status-filter-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          currentStatusFilter = btn.getAttribute("data-status-filter");
+          updateFilterButtonsUI();
+          renderWeeks();
+        });
+      });
+
+      document.querySelectorAll(".tool-filter-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          currentToolFilter = btn.getAttribute("data-tool-filter");
+          updateFilterButtonsUI();
+          renderWeeks();
+        });
+      });
+
+      document.getElementById("clearFiltersBtn").addEventListener("click", () => {
+        currentStatusFilter = "all";
+        currentToolFilter = "all";
+        updateFilterButtonsUI();
+        renderWeeks();
+      });
+
+      document.getElementById("copyDocsBtn").addEventListener("click", copyChecklistForGoogleDocs);
+      document.getElementById("exportJsonBtn").addEventListener("click", exportBackupJson);
+      document.getElementById("importJsonInput").addEventListener("change", importBackupJson);
+
+      const resetModal = document.getElementById("resetModal");
+      document.getElementById("resetProgressBtn").addEventListener("click", () => {
+        resetModal.classList.remove("hidden");
+        resetModal.classList.add("flex");
+      });
+
+      document.getElementById("cancelResetBtn").addEventListener("click", () => {
+        resetModal.classList.add("hidden");
+        resetModal.classList.remove("flex");
+      });
+
+      document.getElementById("confirmResetBtn").addEventListener("click", () => {
+        state.checked = {};
+        state.notes = {};
+        saveState();
+        updateProgressStats();
+        renderWeeks();
+        resetModal.classList.add("hidden");
+        resetModal.classList.remove("flex");
+        showToast("Progresso resetado com sucesso.");
+      });
+    }
+
+    function updateFilterButtonsUI() {
+      document.querySelectorAll(".status-filter-btn").forEach(btn => {
+        const isActive = btn.getAttribute("data-status-filter") === currentStatusFilter;
+        btn.className = `status-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all shrink-0 ${
+          isActive
+            ? "bg-indigo-600 text-white shadow-sm"
+            : "bg-paper-100 dark:bg-obsidian-850 text-slate-600 dark:text-slate-300 hover:bg-paper-200 dark:hover:bg-obsidian-800"
+        }`;
+      });
+
+      document.querySelectorAll(".tool-filter-btn").forEach(btn => {
+        const isActive = btn.getAttribute("data-tool-filter") === currentToolFilter;
+        btn.className = `tool-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all shrink-0 ${
+          isActive
+            ? "bg-indigo-600 text-white shadow-sm"
+            : "bg-paper-100 dark:bg-obsidian-850 text-slate-600 dark:text-slate-300 hover:bg-paper-200 dark:hover:bg-obsidian-800"
+        }`;
+      });
+    }
+
+    function copyChecklistForGoogleDocs() {
+      const lines = [];
+      lines.push("CRONOGRAMA DE CALIGRAFIA (16/11/2026 a 28/02/2027)");
+      lines.push("Arquivo Base: Caligrafia_261116_114614.pdf (341 páginas)");
+      lines.push("Dica Google Docs: Selecione os itens abaixo e pressione Ctrl+Shift+9 para transformar em Checklist interativo.");
+      lines.push("");
+
+      SCHEDULE_DATA.forEach(w => {
+        lines.push(`${w.code.toUpperCase()} (${w.period}) — ${w.title}`);
+        lines.push(`• Protocolo Mão Direita: ${w.rightMeta.nib} | ${w.rightMeta.direction}`);
+        lines.push(`• Protocolo Mão Esquerda: ${w.leftMeta.nib} | ${w.leftMeta.direction}`);
+        w.days.forEach(d => {
+          const rStatus = state.checked[`w${w.week}_d${d.day}_r`] ? "[x]" : "[ ]";
+          const lStatus = state.checked[`w${w.week}_d${d.day}_l`] ? "[x]" : "[ ]";
+          lines.push(`${rStatus} Dia ${d.day} (Mão Direita): ${d.right}`);
+          lines.push(`${lStatus} Dia ${d.day} (Mão Esquerda): ${d.left}`);
+        });
+        if (state.notes[w.week] && state.notes[w.week].trim() !== "") {
+          lines.push(`Observações: ${state.notes[w.week].trim()}`);
+        }
+        lines.push("");
+      });
+
+      const formattedText = lines.join("\n");
+
+      const tempTextArea = document.createElement("textarea");
+      tempTextArea.value = formattedText;
+      tempTextArea.style.position = "fixed";
+      tempTextArea.style.left = "-9999px";
+      tempTextArea.style.top = "0";
+      document.body.appendChild(tempTextArea);
+      tempTextArea.focus();
+      tempTextArea.select();
+
+      try {
+        const successful = document.execCommand("copy");
+        if (successful) {
+          showToast("Checklist copiado! Cole no Google Docs e use Ctrl+Shift+9.");
+        } else {
+          showToast("Não foi possível copiar automaticamente.");
+        }
+      } catch (err) {
+        console.error("Erro ao copiar:", err);
+        showToast("Erro ao acessar a área de transferência.");
+      }
+
+      document.body.removeChild(tempTextArea);
+    }
+
+    function exportBackupJson() {
+      const backupPayload = {
+        app: "Cronograma Interativo de Caligrafia",
+        exportedAt: new Date().toISOString(),
+        data: state
+      };
+
+      const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const dateStamp = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `backup_caligrafia_${dateStamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast("Backup (.json) baixado com sucesso!");
+    }
+
+    function importBackupJson(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const importedState = parsed.data ? parsed.data : parsed;
+
+          if (importedState && typeof importedState.checked === "object") {
+            state = {
+              checked: importedState.checked || {},
+              notes: importedState.notes || {},
+              collapsed: importedState.collapsed || {},
+              theme: importedState.theme || state.theme
+            };
+            saveState();
+            applyTheme(state.theme, false);
+            updateProgressStats();
+            renderWeeks();
+            showToast("Backup restaurado e sincronizado na nuvem!");
+          } else {
+            showToast("Arquivo de backup inválido.");
+          }
+        } catch (err) {
+          console.error("Erro ao importar JSON:", err);
+          showToast("Erro ao ler o arquivo JSON.");
+        }
+        event.target.value = "";
+      };
+      reader.readAsText(file);
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById("toastContainer");
+      const messageEl = document.getElementById("toastMessage");
+      messageEl.textContent = msg;
+
+      container.classList.remove("opacity-0", "translate-y-4");
+      container.classList.add("opacity-100", "translate-y-0");
+
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        container.classList.remove("opacity-100", "translate-y-0");
+        container.classList.add("opacity-0", "translate-y-4");
+      }, 3200);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+  </script>
+</body>
+</html>
