@@ -936,6 +936,26 @@
       line-height: 1.45;
     }
 
+    .saga-anchor {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--xmen-yellow-soft);
+      border: 1px solid var(--xmen-yellow-border);
+      color: #fde047;
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .saga-anchor svg {
+      flex-shrink: 0;
+      color: var(--xmen-yellow);
+    }
+
     /* 3-State Segmented Status Control */
     .status-pills {
       display: inline-flex;
@@ -1626,7 +1646,7 @@
         <section class="filter-panel" aria-label="Busca e Filtros">
           <div class="search-box">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input id="searchInput" type="text" class="search-input" placeholder="Buscar por título, sub-arco, ano, Era dos X-Men ou suas anotações..." />
+            <input id="searchInput" type="text" class="search-input" placeholder="Buscar por título, Era ou edição do X-Men.txt (ex: Era 14, Wolverine Origins #15, #539)..." />
             <button id="clearSearchBtn" type="button" class="search-clear hidden" aria-label="Limpar busca">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
             </button>
@@ -1704,6 +1724,10 @@
         <div class="form-group">
           <label for="newSagaIssues">Total de Edições</label>
           <input id="newSagaIssues" type="number" min="0" value="12" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label for="newSagaAnchor">Ponto de leitura no X-Men.txt (opcional)</label>
+          <input id="newSagaAnchor" type="text" class="form-control" placeholder="Ex: Era 14 · Após Wolverine Origins #15" />
         </div>
         <div class="form-group">
           <label for="newSagaDesc">Descrição / Contexto</label>
@@ -1803,80 +1827,82 @@
 
       /* =====================================================================
          DATASET EMBUTIDO (7 FASES, 51 SAGAS PARALELAS AOS X-MEN | 1961–2026)
+         Referências exatas mapeadas sobre o X-Men_2.txt via tag {📍 ...}
       ===================================================================== */
       const DEFAULT_MARVEL_TXT = `Fase 0: Fundação e Clássicos Iniciais (1961–1974) [X-Men: Antes e Durante a Era 1]
 
-○ Marvels (1994) (minissérie: 4 ed. — cobre 1939–1973) [Fora dos X-Men] — O melhor resumo ilustrado da Era de Ouro e Prata da Marvel (Tocha original, Namor, Quarteto, Vingadores, X-Men e Galactus) pelos olhos de um fotógrafo comum.
-★ The Galactus Trilogy (1966) (Fantastic Four #48–50: 3 ed.) [Fora dos X-Men] — Apresenta Galactus e o Surfista Prateado; funda a escala cósmica da editora.
-★ Kree-Skrull War (1971) (Avengers #89–97: 9 ed.) [Fora dos X-Men] — Cria toda a geopolítica alienígena (Krees, Skrulls, Inumanos) que volta em Invasão Secreta e Empyre.
-○ The Night Gwen Stacy Died (1973) (Amazing Spider-Man #121–122: 2 ed.) [Fora dos X-Men] — O ponto de virada dramático da Era de Bronze.
-○ Avengers/Defenders War (1973) (8 ed.) [Fora dos X-Men] — Primeiro grande crossover de equipes da Marvel envolvendo Loki, Dormammu e o Olho do Mal.
-★ Thanos War (1973) (12 ed.) [Fora dos X-Men] — Primeira grande saga de Thanos (com Capitão Marvel e Vingadores); dá peso real antes de Manopla do Infinito.
+○ Marvels (1994) (minissérie: 4 ed. — cobre 1939–1973) [Fora dos X-Men] {📍 Era 1 · Antes de X-Men #1 (ou como resumo após Captain America #175)} — O melhor resumo ilustrado da Era de Ouro e Prata da Marvel (Tocha original, Namor, Quarteto, Vingadores, X-Men e Galactus) pelos olhos de um fotógrafo comum.
+★ The Galactus Trilogy (1966) (Fantastic Four #48–50: 3 ed.) [Fora dos X-Men] {📍 Era 1 · Após X-Men #19} — Apresenta Galactus e o Surfista Prateado; funda a escala cósmica da editora.
+★ Kree-Skrull War (1971) (Avengers #89–97: 9 ed.) [Fora dos X-Men] {📍 Era 1 · Após Amazing Adventures #16 (antes de Avengers #102)} — Cria toda a geopolítica alienígena (Krees, Skrulls, Inumanos) que volta em Invasão Secreta e Empyre.
+○ The Night Gwen Stacy Died (1973) (Amazing Spider-Man #121–122: 2 ed.) [Fora dos X-Men] {📍 Era 1 · Após Avengers #111 (antes de Captain America #169)} — O ponto de virada dramático da Era de Bronze.
+○ Avengers/Defenders War (1973) (8 ed.) [Fora dos X-Men] {📍 Era 1 · Após Avengers #111 (antes de Captain America #169)} — Primeiro grande crossover de equipes da Marvel envolvendo Loki, Dormammu e o Olho do Mal.
+★ Thanos War (1973) (12 ed.) [Fora dos X-Men] {📍 Era 1 · Após Captain America #175 (antes de iniciar a Era 2 com Incredible Hulk #180)} — Primeira grande saga de Thanos (com Capitão Marvel e Vingadores); dá peso real antes de Manopla do Infinito.
 
 Fase 1: A Consolidação Clássica (1975–1991) [X-Men: Eras 2 a 5]
 
-○ Kraven's Last Hunt (1987) (7 ed.) [Fora dos X-Men] — Obra-prima curta e sombria do Homem-Aranha.
-○ Acts of Vengeance (1989–1990) (70 ed. — leitura seletiva) [Expandir] — Loki convence os grandes vilões a trocarem de heróis; no seu guia dos X-Men entram só as edições mutantes.
+○ Kraven's Last Hunt (1987) (7 ed.) [Fora dos X-Men] {📍 Era 4 · Após Uncanny X-Men #223} — Obra-prima curta e sombria do Homem-Aranha.
+○ Acts of Vengeance (1989–1990) (70 ed. — leitura seletiva) [Expandir] {📍 Era 5 · Após Uncanny X-Men #255 (em paralelo a UXM #256–258 e X-Factor #49–50)} — Loki convence os grandes vilões a trocarem de heróis; no seu guia dos X-Men entram só as edições mutantes.
 
 Fase 2: Núcleos Cósmico, Urbano e Sobrenatural dos Anos 90 (1992–2003) [X-Men: Eras 6 a 12]
 
-★ Operation: Galactic Storm (1992) (22 ed.) [Fora dos X-Men] — Grande guerra cósmica dos Vingadores envolvendo os Impérios Kree e Shi'ar (conecta diretamente com a mitologia espacial dos X-Men).
-○ Rise of the Midnight Sons (1992) (6 ed.) → Siege of Darkness (1993) (18 ed.) [Fora dos X-Men] — Apresenta o lado sobrenatural da Marvel (Motoqueiro Fantasma, Blade, Morbius, Doutor Estranho).
-○ Maximum Carnage (1993) (14 ed.) [Fora dos X-Men] — Clássico crossover urbano de Homem-Aranha, Venom e Carnificina.
-○ Blood and Thunder (1993) (13 ed.) [Fora dos X-Men] — Saga cósmica de Thor, Surfista Prateado e Adam Warlock.
-○ Earth X (1999) (minissérie: 14 ed.) & Marvel 1602 (2003) (minissérie: 8 ed.) [Fora dos X-Men] — Dois universos alternativos de altíssimo nível (o equivalente Marvel a Reino do Amanhã).
+★ Operation: Galactic Storm (1992) (22 ed.) [Fora dos X-Men] {📍 Era 6 · Após Uncanny X-Men #287 (antes de Avengers #350)} — Grande guerra cósmica dos Vingadores envolvendo os Impérios Kree e Shi'ar (conecta diretamente com a mitologia espacial dos X-Men).
+○ Rise of the Midnight Sons (1992) (6 ed.) → Siege of Darkness (1993) (18 ed.) [Fora dos X-Men] {📍 Era 6 · Após Avengers #351 (Siege of Darkness: Era 7 · após Uncanny X-Men #308)} — Apresenta o lado sobrenatural da Marvel (Motoqueiro Fantasma, Blade, Morbius, Doutor Estranho).
+○ Maximum Carnage (1993) (14 ed.) [Fora dos X-Men] {📍 Era 6 · Após Spectacular Spider-Man #199 (logo após Uncanny X-Men #300)} — Clássico crossover urbano de Homem-Aranha, Venom e Carnificina.
+○ Blood and Thunder (1993) (13 ed.) [Fora dos X-Men] {📍 Era 6 · Após Infinity Crusade #6 (ou início da Era 7)} — Saga cósmica de Thor, Surfista Prateado e Adam Warlock.
+○ Earth X (1999) (minissérie: 14 ed.) & Marvel 1602 (2003) (minissérie: 8 ed.) [Fora dos X-Men] {📍 Eras 10–12 · Universos alternativos (leitura livre após a Era 10)} — Dois universos alternativos de altíssimo nível (o equivalente Marvel a Reino do Amanhã).
 
 Fase 3: A Grande Novela dos Vingadores e o Cósmico Moderno (2004–2008) [X-Men: Eras 13 e 14]
 
-★ Avengers Disassembled (2004) (LoCG: 33 ed.) [Expandir] — O guia dos X-Men só traz 4 edições (Avengers #500–503); ler expandido mostra o colapso dos Vingadores que leva direto a Dinastia M.
-○ Iron Man: Extremis (2005) (6 ed.) [Fora dos X-Men] — Redefine o Homem de Ferro moderno e prepara sua mentalidade para Guerra Civil.
-○ House of M (2005) (LoCG: 51 ed.) [Expandir — opcional] — O núcleo + mutantes já estão no X-Men.txt; expanda só se quiser ver a realidade alternativa do Aranha, Homem de Ferro e Quarteto.
-★ Annihilation (2005–2006) (LoCG: 29 ed.) [Fora dos X-Men] — Refundação brilhante do universo cósmico da Marvel (Nova, Surfista, Ronan, Aniquilador e Thanos).
-★ Planet Hulk (2006) (23 ed.) [Fora dos X-Men] — Os Illuminati exilam o Hulk no espaço; prelúdio obrigatório para Hulk Contra o Mundo.
-★ Civil War (2006–2007) (LoCG: 109 ed. — focar no núcleo + Front Line/Aranha/Capitão/Homem de Ferro) [Expandir] — O guia dos X-Men traz apenas a minissérie principal e os tie-ins mutantes.
-★ World War Hulk (2007) (52 ed.) [Fora dos X-Men] — Atenção: o X-Men.txt só inclui a minissérie paralela WWH: X-Men #1–3 e pula o evento principal inteiro.
-○ One More Day (2007) (4 ed.) [Fora dos X-Men] — Arco curtíssimo e polêmico que redefine o status do Homem-Aranha pós-Guerra Civil.
-★ Annihilation: Conquest (2007–2008) (LoCG: 29 ed.) [Fora dos X-Men] — Continuação direta de Aniquilação que forma os Guardiões da Galáxia modernos.
+★ Avengers Disassembled (2004) (LoCG: 33 ed.) [Expandir] {📍 Era 13 · Após Excalibur #8 (expandindo Avengers #500–503)} — O guia dos X-Men só traz 4 edições (Avengers #500–503); ler expandido mostra o colapso dos Vingadores que leva direto a Dinastia M.
+○ Iron Man: Extremis (2005) (6 ed.) [Fora dos X-Men] {📍 Era 13 · Após New Avengers #10 (ou início da Era 14, antes de Civil War #1)} — Redefine o Homem de Ferro moderno e prepara sua mentalidade para Guerra Civil.
+○ House of M (2005) (LoCG: 51 ed.) [Expandir — opcional] {📍 Era 13 · Após Excalibur #14 (em paralelo a House of M #1–8)} — O núcleo + mutantes já estão no X-Men.txt; expanda só se quiser ver a realidade alternativa do Aranha, Homem de Ferro e Quarteto.
+★ Annihilation (2005–2006) (LoCG: 29 ed.) [Fora dos X-Men] {📍 Era 14 · Após Wolverine Origins #15 (em paralelo a Civil War #1–7)} — Refundação brilhante do universo cósmico da Marvel (Nova, Surfista, Ronan, Aniquilador e Thanos).
+★ Planet Hulk (2006) (23 ed.) [Fora dos X-Men] {📍 Era 14 · Após New Avengers: Illuminati #1 (antes de World War Hulk)} — Os Illuminati exilam o Hulk no espaço; prelúdio obrigatório para Hulk Contra o Mundo.
+★ Civil War (2006–2007) (LoCG: 109 ed. — focar no núcleo + Front Line/Aranha/Capitão/Homem de Ferro) [Expandir] {📍 Era 14 · Após Wolverine Origins #15 e New Avengers: Illuminati #1 (em paralelo a Civil War #1–7)} — O guia dos X-Men traz apenas a minissérie principal e os tie-ins mutantes.
+★ World War Hulk (2007) (52 ed.) [Fora dos X-Men] {📍 Era 14 · Após Cable & Deadpool #41 (junto de World War Hulk: X-Men #1–3)} — Atenção: o X-Men.txt só inclui a minissérie paralela WWH: X-Men #1–3 e pula o evento principal inteiro.
+○ One More Day (2007) (4 ed.) [Fora dos X-Men] {📍 Era 14 · Após Wolverine #65 (fim da Era 14, antes da Era 15)} — Arco curtíssimo e polêmico que redefine o status do Homem-Aranha pós-Guerra Civil.
+★ Annihilation: Conquest (2007–2008) (LoCG: 29 ed.) [Fora dos X-Men] {📍 Era 14 · Após X-Men: Messiah Complex #1 / Wolverine #65 (antes de War of Kings na Era 15)} — Continuação direta de Aniquilação que forma os Guardiões da Galáxia modernos.
 
 Fase 4: Invasão, Reinado Sombrio e Fechamento Cósmico (2008–2011) [X-Men: Eras 15 a 17]
 
-★ Secret Invasion (2008) (126 ed. — focar no núcleo + Vingadores/Nick Fury) [Expandir] — O guia dos X-Men cobre o esqueleto central, mas expandir mostra o peso real dos Skrulls no resto da Marvel.
-★ War of Kings (2009) (54 ed.) → Realm of Kings (2010) (24 ed.) → The Thanos Imperative (2010) (10 ed.) [Expandir / Fora dos X-Men] — O X-Men.txt pega só o recorte mutante de War of Kings e pula totalmente os dois atos finais que encerram a saga cósmica iniciada em Aniquilação.
-○ Dark Reign (2008–2010) (arcos-chave fora de Dark Avengers/Utopia) → Siege (2010) (44 ed.) [Expandir — opcional] — Seu guia dos X-Men já traz Dark Avengers inteiro e o núcleo de Siege; vale expandir apenas se quiser ver o lado de Thor, Capitão América e Norman Osborn com a Cabala.
-○ Shadowland (2010) (31 ed.) [Fora dos X-Men] — Grande evento urbano centrado no Demolidor corrompido pelo Tentáculo.
-○ Chaos War (2010–2011) (LoCG: 19 ed.) [Fora dos X-Men] — O X-Men.txt só tem 2 tie-ins; a trama principal envolve Hércules, Thor e Hulk contra o Rei do Caos.
-○ Fear Itself (2011) (LoCG: 126 ed.) [Expandir — opcional] — O núcleo principal já está no X-Men.txt; expanda só se quiser os tie-ins de Thor e Vingadores.
+★ Secret Invasion (2008) (126 ed. — focar no núcleo + Vingadores/Nick Fury) [Expandir] {📍 Era 15 · Após New Avengers: Illuminati #5 (em paralelo a Secret Invasion #1–8)} — O guia dos X-Men cobre o esqueleto central, mas expandir mostra o peso real dos Skrulls no resto da Marvel.
+★ War of Kings (2009) (54 ed.) → Realm of Kings (2010) (24 ed.) → The Thanos Imperative (2010) (10 ed.) [Expandir / Fora dos X-Men] {📍 Era 15 · Após War of Kings: Warriors – Lilandra #1 (fechar Realm e Thanos na Era 16, após Siege)} — O X-Men.txt pega só o recorte mutante de War of Kings e pula totalmente os dois atos finais que encerram a saga cósmica iniciada em Aniquilação.
+○ Dark Reign (2008–2010) (arcos-chave fora de Dark Avengers/Utopia) → Siege (2010) (44 ed.) [Expandir — opcional] {📍 Eras 15–16 · Após Uncanny X-Men #505 (Era 15) até Siege #4 / Dark Avengers #16 (Era 16)} — Seu guia dos X-Men já traz Dark Avengers inteiro e o núcleo de Siege; vale expandir apenas se quiser ver o lado de Thor, Capitão América e Norman Osborn com a Cabala.
+○ Shadowland (2010) (31 ed.) [Fora dos X-Men] {📍 Era 17 · Após Uncanny X-Men: The Heroic Age #1 (início da Era 17)} — Grande evento urbano centrado no Demolidor corrompido pelo Tentáculo.
+○ Chaos War (2010–2011) (LoCG: 19 ed.) [Fora dos X-Men] {📍 Era 17 · Após Uncanny X-Force #4 (junto de Chaos War: X-Men #1–2)} — O X-Men.txt só tem 2 tie-ins; a trama principal envolve Hércules, Thor e Hulk contra o Rei do Caos.
+○ Fear Itself (2011) (LoCG: 126 ed.) [Expandir — opcional] {📍 Era 17 · Após Uncanny X-Men #539 (em paralelo a Fear Itself #1–7)} — O núcleo principal já está no X-Men.txt; expanda só se quiser os tie-ins de Thor e Vingadores.
 
 Fase 5: A Era Hickman, Aranhaverso e Império Secreto (2012–2019) [X-Men: Eras 18 a 24]
 
-○ Dying Wish (2012) (ASM #698–700: 3 ed.) → Goblin Nation / Superior Spider-Man (2013–2014) (11 ed.) [Fora dos X-Men] — Arco do Doutor Octopus no corpo do Homem-Aranha.
-★ Infinity (2013) (LoCG: 56 ed. — junto de Avengers/New Avengers de Jonathan Hickman) [Expandir] — O X-Men.txt pula várias edições intermediárias de Avengers e New Avengers que constroem o clímax das Incursões.
-★ Original Sin (2014) (67 ed.) [Fora dos X-Men] — Totalmente fora do X-Men.txt (o que está na Era 15 é outro arco de 2008). Revela segredos de Nick Fury, do Vigia e muda o destino de Thor e dos Vingadores.
-○ Spider-Verse (2014) (32 ed.) [Fora dos X-Men] — Primeiro megaevento multiversal dos Aranhas.
-★ Secret Wars (2015) (229 ed. — focar no núcleo + tie-ins fora dos X-Men) [Expandir] — Seu guia dos X-Men traz #0–9 e as zonas mutantes; aqui vale puxar o que quiser do resto do Mundo Bélico.
-★ Avengers: Standoff! (2016) (LoCG: 18 ed.) [Fora dos X-Men] — Prelúdio direto que cria o Capitão América da HIDRA e prepara Império Secreto (que já vem bem completo na Era 23 do seu guia).
-○ Doctor Strange: Damnation (2018) (LoCG: 15 ed.) [Fora dos X-Men] — Evento mágico enxuto com Doutor Estranho, Mephisto e Filhos da Meia-Noite.
-○ Infinity Countdown (2018) (LoCG: 18 ed.) → Infinity Wars (2018) (LoCG: 32 ed.) [Fora dos X-Men] — O retorno moderno das Joias do Infinito.
-○ Spider-Geddon (2018) (26 ed.) [Fora dos X-Men] — Continuação direta de Spider-Verse.
-○ War of the Realms (2019) (63 ed.) [Expandir — opcional] — O núcleo já está na Era 24 do X-Men.txt; expanda só se quiser a visão completa de Thor e dos Vingadores.
-★ Absolute Carnage (2019) (LoCG: 42 ed.) [Fora dos X-Men] — Ponte obrigatória para King in Black (que aparece na Era 26 dos X-Men).
+○ Dying Wish (2012) (ASM #698–700: 3 ed.) → Goblin Nation / Superior Spider-Man (2013–2014) (11 ed.) [Fora dos X-Men] {📍 Era 19 · Após X-Men Legacy #18 (antes de Superior Spider-Man Team-Up Special #1; Goblin Nation no início da Era 20)} — Arco do Doutor Octopus no corpo do Homem-Aranha.
+★ Infinity (2013) (LoCG: 56 ed. — junto de Avengers/New Avengers de Jonathan Hickman) [Expandir] {📍 Era 19 · Após Astonishing X-Men #68 (em paralelo a Infinity #1–6 e Avengers/New Avengers)} — O X-Men.txt pula várias edições intermediárias de Avengers e New Avengers que constroem o clímax das Incursões.
+★ Original Sin (2014) (67 ed.) [Fora dos X-Men] {📍 Era 20 · Após Wolverine and the X-Men #9 (antes de Death of Wolverine #1 e da Era 21)} — Totalmente fora do X-Men.txt (o que está na Era 15 é outro arco de 2008). Revela segredos de Nick Fury, do Vigia e muda o destino de Thor e dos Vingadores.
+○ Spider-Verse (2014) (32 ed.) [Fora dos X-Men] {📍 Era 21 · Após Axis #9 (antes de Avengers #35 / Secret Wars #0)} — Primeiro megaevento multiversal dos Aranhas.
+★ Secret Wars (2015) (229 ed. — focar no núcleo + tie-ins fora dos X-Men) [Expandir] {📍 Interlúdio: Secret Wars · Após Secret Wars #1 (em paralelo a Secret Wars #2–9)} — Seu guia dos X-Men traz #0–9 e as zonas mutantes; aqui vale puxar o que quiser do resto do Mundo Bélico.
+★ Avengers: Standoff! (2016) (LoCG: 18 ed.) [Fora dos X-Men] {📍 Era 22 · Após All-New Wolverine #7 (antes de Civil War II #0; prepara Steve Rogers #1 na Era 23)} — Prelúdio direto que cria o Capitão América da HIDRA e prepara Império Secreto (que já vem bem completo na Era 23 do seu guia).
+○ Doctor Strange: Damnation (2018) (LoCG: 15 ed.) [Fora dos X-Men] {📍 Era 23 · Após Secret Empire #Omega (durante a segunda metade da Era 23)} — Evento mágico enxuto com Doutor Estranho, Mephisto e Filhos da Meia-Noite.
+○ Infinity Countdown (2018) (LoCG: 18 ed.) → Infinity Wars (2018) (LoCG: 32 ed.) [Fora dos X-Men] {📍 Era 24 · Após Uncanny X-Men #10 (antes de Wolverine: Infinity Watch #1)} — O retorno moderno das Joias do Infinito.
+○ Spider-Geddon (2018) (26 ed.) [Fora dos X-Men] {📍 Era 24 · Após Return of Wolverine #5 (antes de War of the Realms #1)} — Continuação direta de Spider-Verse.
+○ War of the Realms (2019) (63 ed.) [Expandir — opcional] {📍 Era 24 · Após Uncanny X-Men #15 e Thor #11 (em paralelo a War of the Realms #1–6)} — O núcleo já está na Era 24 do X-Men.txt; expanda só se quiser a visão completa de Thor e dos Vingadores.
+★ Absolute Carnage (2019) (LoCG: 42 ed.) [Fora dos X-Men] {📍 Era 25 · Após X-Men #16 / fim de Dawn of X (antes de King in Black #1 na Era 26)} — Ponte obrigatória para King in Black (que aparece na Era 26 dos X-Men).
 
 Fase 6: A Marvel Moderna — Era Krakoa até 2026 (2020–2026) [X-Men: Eras 25 a 29+]
 
-★ Empyre (2020) (LoCG: 37 ed.) [Fora dos X-Men] — Atenção: o X-Men.txt só traz os 4 tie-ins mutantes e pula o evento principal (a união dos Impérios Kree e Skrull sob Hulkling contra os Cotati).
-★ King in Black (2020–2021) (LoCG: 68 ed.) [Expandir] — O guia dos X-Men traz #1–5 + Venom #35; expandir dá o contexto completo da guerra de Knull em Nova York.
-○ Heroes Reborn (2021) (LoCG: 18 ed.) [Fora dos X-Men] — Realidade alterada onde os Vingadores nunca existiram e o Esquadrão Supremo domina.
-★ Devil's Reign (2021–2022) (LoCG: 25 ed.) [Fora dos X-Men] — Atenção: o X-Men.txt só traz os 3 tie-ins mutantes e pula o evento central (Rei do Crime prefeito caçando os heróis urbanos de Nova York).
-○ Avengers Assemble (2022–2023) (LoCG: 10 ed.) [Fora dos X-Men] — Clímax enxuto da longa fase dos Vingadores de Jason Aaron.
-○ Gang War (2023–2024) (LoCG: 38 ed.) [Fora dos X-Men] — Guerra de gangues no submundo de Nova York (Homem-Aranha, Luke Cage, Demolidor, Miles Morales).
-○ Blood Hunt (2024) (LoCG: 59 ed.) [Expandir — opcional] — O núcleo + Pantera Negra/Drácula já estão na Era 29 do X-Men.txt; expanda só se quiser o lado de Blade, Doutor Estranho e Miles Morales.
-★ Venom War (2024) (37 ed.) [Fora dos X-Men] — Grande evento simbionte envolvendo Eddie e Dylan Brock.
-★ One World Under Doom (2025) (72 ed.) [Expandir] — O núcleo (#1–9 + Quarteto Fantástico) já está na Era 29; expandir traz a reação de Vingadores, Aranha e resto do mundo ao governo do Doutor Destino.
-★ Queen in Black (2026) (17 ed.) [Fora dos X-Men] — Novo evento cósmico/simbionte com Hela, Knull e Venom.
-★ Avengers: Armageddon (2026) (LoCG: 30 ed.) [Fora dos X-Men] — Megaevento atual reunindo Vingadores, Quarteto Fantástico e Hulk Vermelho.
-○ DNX (2026) (LoCG: 19 ed.) [Pós-Era 29] — Crossover X-Men e Quarteto Fantástico que ainda vai entrar na futura Era 30 do site dos X-Men.`;
+★ Empyre (2020) (LoCG: 37 ed.) [Fora dos X-Men] {📍 Era 25 · Após X-Men #9 (junto de Empyre: X-Men #1–4)} — Atenção: o X-Men.txt só traz os 4 tie-ins mutantes e pula o evento principal (a união dos Impérios Kree e Skrull sob Hulkling contra os Cotati).
+★ King in Black (2020–2021) (LoCG: 68 ed.) [Expandir] {📍 Era 26 · Após S.W.O.R.D #1 (em paralelo a King in Black #1–5)} — O guia dos X-Men traz #1–5 + Venom #35; expandir dá o contexto completo da guerra de Knull em Nova York.
+○ Heroes Reborn (2021) (LoCG: 18 ed.) [Fora dos X-Men] {📍 Era 26 · Após S.W.O.R.D #5 (entre King in Black e Hellfire Gala #1)} — Realidade alterada onde os Vingadores nunca existiram e o Esquadrão Supremo domina.
+★ Devil's Reign (2021–2022) (LoCG: 25 ed.) [Fora dos X-Men] {📍 Era 26 · Após X-Men Unlimited: Infinity Comics #28 (junto de Devil's Reign: X-Men #1–3)} — Atenção: o X-Men.txt só traz os 3 tie-ins mutantes e pula o evento central (Rei do Crime prefeito caçando os heróis urbanos de Nova York).
+○ Avengers Assemble (2022–2023) (LoCG: 10 ed.) [Fora dos X-Men] {📍 Era 27 · Após Judgement Day: Omega (antes da Era 28)} — Clímax enxuto da longa fase dos Vingadores de Jason Aaron.
+○ Gang War (2023–2024) (LoCG: 38 ed.) [Fora dos X-Men] {📍 Era 28 · Após Invincible Iron Man #14 (antes de Fall of the House of X #1)} — Guerra de gangues no submundo de Nova York (Homem-Aranha, Luke Cage, Demolidor, Miles Morales).
+○ Blood Hunt (2024) (LoCG: 59 ed.) [Expandir — opcional] {📍 Era 29 · Após Uncanny X-Men #35/700 (início da Era 29, em paralelo a Blood Hunt #1–5)} — O núcleo + Pantera Negra/Drácula já estão na Era 29 do X-Men.txt; expanda só se quiser o lado de Blade, Doutor Estranho e Miles Morales.
+★ Venom War (2024) (37 ed.) [Fora dos X-Men] {📍 Era 29 · Após Blood Hunt #5 / Uncanny X-Men #5 (antes de One World Under Doom #1)} — Grande evento simbionte envolvendo Eddie e Dylan Brock.
+★ One World Under Doom (2025) (72 ed.) [Expandir] {📍 Era 29 · Após Exceptional X-Men #10 (em paralelo a One World Under Doom #1–9)} — O núcleo (#1–9 + Quarteto Fantástico) já está na Era 29; expandir traz a reação de Vingadores, Aranha e resto do mundo ao governo do Doutor Destino.
+★ Queen in Black (2026) (17 ed.) [Fora dos X-Men] {📍 Pós-Era 29 · Após Uncanny X-Men #22 (fim da Era 29)} — Novo evento cósmico/simbionte com Hela, Knull e Venom.
+★ Avengers: Armageddon (2026) (LoCG: 30 ed.) [Fora dos X-Men] {📍 Pós-Era 29 · Após Uncanny X-Men #22 (fim da Era 29)} — Megaevento atual reunindo Vingadores, Quarteto Fantástico e Hulk Vermelho.
+○ DNX (2026) (LoCG: 19 ed.) [Pós-Era 29] {📍 Pós-Era 29 · Após Uncanny X-Men #22 (futura Era 30)} — Crossover X-Men e Quarteto Fantástico que ainda vai entrar na futura Era 30 do site dos X-Men.`;
 
       const STORAGE_KEY = 'marvel_sagas_tracker_v1';
+      const DATA_VERSION = 2;
       const FORMAT_OPTIONS = ['LoCG Completo', 'Núcleo / Minissérie', 'Encadernado', 'Marvel Unlimited', 'Outro'];
 
       /* =====================================================================
@@ -1905,12 +1931,18 @@ Fase 6: A Marvel Moderna — Era Krakoa até 2026 (2020–2026) [X-Men: Eras 25 
       ===================================================================== */
 
       function splitTitleAndDesc(line) {
-        let depth = 0;
+        let parenDepth = 0;
+        let bracketDepth = 0;
+        let braceDepth = 0;
         for (let i = 0; i < line.length; i++) {
           const ch = line[i];
-          if (ch === '(') depth++;
-          else if (ch === ')') depth = Math.max(0, depth - 1);
-          else if (depth === 0 && line.slice(i, i + 3) === ' — ') {
+          if (ch === '(') parenDepth++;
+          else if (ch === ')') parenDepth = Math.max(0, parenDepth - 1);
+          else if (ch === '[') bracketDepth++;
+          else if (ch === ']') bracketDepth = Math.max(0, bracketDepth - 1);
+          else if (ch === '{') braceDepth++;
+          else if (ch === '}') braceDepth = Math.max(0, braceDepth - 1);
+          else if (parenDepth === 0 && bracketDepth === 0 && braceDepth === 0 && line.slice(i, i + 3) === ' — ') {
             return [line.slice(0, i).trim(), line.slice(i + 3).trim()];
           }
         }
@@ -1926,10 +1958,20 @@ Fase 6: A Marvel Moderna — Era Krakoa até 2026 (2020–2026) [X-Men: Eras 25 
         if (edMatch) {
           return parseInt(edMatch[1], 10);
         }
-        if (/\b(especial|graphic novel|one-shot)\b/i.test(text)) {
+        if (/\b(especial|graphic novel|one-shot|#\d+)\b/i.test(text)) {
           return 1;
         }
         return 0;
+      }
+
+      function parseAnchorTag(text) {
+        const match = text.match(/\s*\{([^}]+)\}\s*$/);
+        if (!match) {
+          return { rest: text.trim(), xmenAnchor: '' };
+        }
+        const xmenAnchor = match[1].replace(/^📍\s*/, '').trim();
+        const rest = text.slice(0, match.index).trim();
+        return { rest, xmenAnchor };
       }
 
       function parseRelationTag(titleWithTag) {
@@ -2058,7 +2100,8 @@ Fase 6: A Marvel Moderna — Era Krakoa até 2026 (2020–2026) [X-Men: Eras 25 
           const tier = line.startsWith('★') ? 'core' : 'bonus';
           const withoutLead = line.slice(1).trim();
           const [rawTitlePart, descPart] = splitTitleAndDesc(withoutLead);
-          const { cleanTitle, relLabel, relType } = parseRelationTag(rawTitlePart);
+          const { rest: titleWithoutAnchor, xmenAnchor } = parseAnchorTag(rawTitlePart);
+          const { cleanTitle, relLabel, relType } = parseRelationTag(titleWithoutAnchor);
 
           const subArcs = extractSubArcs(cleanTitle, tier);
           const hasCore = tier === 'core' || subArcs.some(s => s.tier === 'core');
@@ -2078,6 +2121,7 @@ Fase 6: A Marvel Moderna — Era Krakoa até 2026 (2020–2026) [X-Men: Eras 25 
             normKey,
             phaseId: currentPhase.id,
             phaseSync: currentPhase.xmenSync,
+            xmenAnchor,
             order: globalOrder,
             tier,
             hasCore,
@@ -2162,7 +2206,7 @@ Fase 6: A Marvel Moderna — Era Krakoa até 2026 (2020–2026) [X-Men: Eras 25 
       function saveLocalOnly() {
         try {
           const payload = {
-            version: 1,
+            version: DATA_VERSION,
             rawTxt: state.rawTxt,
             customSagas: state.customSagas,
             progress: state.progress,
@@ -2178,7 +2222,7 @@ Fase 6: A Marvel Moderna — Era Krakoa até 2026 (2020–2026) [X-Men: Eras 25 
         if (!cloudDocRef) return;
         setSyncStatus('saving');
         const cleanPayload = JSON.parse(JSON.stringify({
-          version: 1,
+          version: DATA_VERSION,
           rawTxt: state.rawTxt,
           customSagas: state.customSagas,
           progress: state.progress,
@@ -2209,11 +2253,19 @@ Fase 6: A Marvel Moderna — Era Krakoa até 2026 (2020–2026) [X-Men: Eras 25 
       }
 
       function loadState() {
+        let needsMigrationSave = false;
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
-            if (parsed.rawTxt) state.rawTxt = parsed.rawTxt;
+            if (parsed.rawTxt) {
+              if ((parsed.version || 1) < DATA_VERSION && !parsed.rawTxt.includes('{📍')) {
+                state.rawTxt = DEFAULT_MARVEL_TXT;
+                needsMigrationSave = true;
+              } else {
+                state.rawTxt = parsed.rawTxt;
+              }
+            }
             if (Array.isArray(parsed.customSagas)) state.customSagas = parsed.customSagas;
             if (parsed.progress && typeof parsed.progress === 'object') state.progress = parsed.progress;
             if (parsed.activePhaseId) state.ui.activePhaseId = parsed.activePhaseId;
@@ -2222,6 +2274,7 @@ Fase 6: A Marvel Moderna — Era Krakoa até 2026 (2020–2026) [X-Men: Eras 25 
           console.error('Erro ao carregar dados salvos:', err);
         }
         rebuildPhases();
+        if (needsMigrationSave) saveLocalOnly();
       }
 
       function initFirebaseSync() {
@@ -2236,7 +2289,16 @@ Fase 6: A Marvel Moderna — Era Krakoa até 2026 (2020–2026) [X-Men: Eras 25 
                 if (doc.metadata.hasPendingWrites) return;
 
                 const data = doc.data();
-                if (data.rawTxt) state.rawTxt = data.rawTxt;
+                let needsCloudUpgrade = false;
+
+                if (data.rawTxt) {
+                  if ((data.version || 1) < DATA_VERSION && !data.rawTxt.includes('{📍')) {
+                    state.rawTxt = DEFAULT_MARVEL_TXT;
+                    needsCloudUpgrade = true;
+                  } else {
+                    state.rawTxt = data.rawTxt;
+                  }
+                }
                 state.customSagas = Array.isArray(data.customSagas) ? data.customSagas : [];
                 state.progress = (data.progress && typeof data.progress === 'object') ? data.progress : {};
 
@@ -2258,7 +2320,12 @@ Fase 6: A Marvel Moderna — Era Krakoa até 2026 (2020–2026) [X-Men: Eras 25 
                 } else {
                   renderAll();
                 }
-                setSyncStatus('synced');
+
+                if (needsCloudUpgrade) {
+                  pushStateToCloud();
+                } else {
+                  setSyncStatus('synced');
+                }
               } else {
                 // Primeiro uso na nuvem: envia o estado local atual
                 pushStateToCloud();
@@ -2501,6 +2568,7 @@ Fase 6: A Marvel Moderna — Era Krakoa até 2026 (2020–2026) [X-Men: Eras 25 
             saga.description,
             saga.relLabel || '',
             saga.phaseSync || '',
+            saga.xmenAnchor || '',
             p.notes || '',
             p.format || '',
             ...saga.subArcs.map(sa => sa.title),
@@ -2645,6 +2713,12 @@ Fase 6: A Marvel Moderna — Era Krakoa até 2026 (2020–2026) [X-Men: Eras 25 
               </div>
               <div class="saga-title">${escapeHtml(saga.title)}</div>
               ${saga.description ? `<p class="saga-desc">${escapeHtml(saga.description)}</p>` : ''}
+              ${saga.xmenAnchor ? `
+                <div class="saga-anchor" title="Ponto recomendado de leitura em relação ao seu X-Men.txt">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                  <span>Quando ler (X-Men.txt): ${escapeHtml(saga.xmenAnchor)}</span>
+                </div>
+              ` : ''}
             </div>
 
             <div class="status-pills" role="group" aria-label="Status da saga">
@@ -3001,7 +3075,7 @@ Fase 6: A Marvel Moderna — Era Krakoa até 2026 (2020–2026) [X-Men: Eras 25 
       function exportBackupJson() {
         const payload = {
           app: 'Marvel Universe — Tracker de Sagas',
-          version: 1,
+          version: DATA_VERSION,
           exportedAt: new Date().toISOString(),
           rawTxt: state.rawTxt,
           customSagas: state.customSagas,
@@ -3022,11 +3096,11 @@ Fase 6: A Marvel Moderna — Era Krakoa até 2026 (2020–2026) [X-Men: Eras 25 
 
       function handleImportJson(text) {
         try {
-          const data = JSON.parse(text);
-          if (!data || typeof data.progress !== 'object') {
-            throw new Error('Formato inválido');
+          if (data.rawTxt) {
+            state.rawTxt = ((data.version || 1) < DATA_VERSION && !data.rawTxt.includes('{📍'))
+              ? DEFAULT_MARVEL_TXT
+              : data.rawTxt;
           }
-          if (data.rawTxt) state.rawTxt = data.rawTxt;
           state.customSagas = Array.isArray(data.customSagas) ? data.customSagas : [];
           state.progress = data.progress;
           if (data.activePhaseId) state.ui.activePhaseId = data.activePhaseId;
@@ -3114,7 +3188,7 @@ Fase 6: A Marvel Moderna — Era Krakoa até 2026 (2020–2026) [X-Men: Eras 25 
         document.getElementById('btnRestoreDefaultTxt').addEventListener('click', () => {
           openConfirm(
             'Restaurar lista Marvel padrão?',
-            'Isso recarregará as 7 fases e 51 sagas originais embutidas, preservando seu progresso nas sagas correspondentes.',
+            'Isso recarregará as 7 fases e 51 sagas originais embutidas com todas as referências de edição do X-Men.txt, preservando seu progresso.',
             'Restaurar padrão',
             () => handleImportTxt(DEFAULT_MARVEL_TXT, 'Marvel.txt Padrão')
           );
@@ -3173,6 +3247,7 @@ Fase 6: A Marvel Moderna — Era Krakoa até 2026 (2020–2026) [X-Men: Eras 25 
           const tier = document.getElementById('newSagaTier').value;
           const relLabel = document.getElementById('newSagaRelation').value;
           const totalIssues = Math.max(0, parseInt(document.getElementById('newSagaIssues').value, 10) || 0);
+          const xmenAnchor = document.getElementById('newSagaAnchor').value.trim();
           const description = document.getElementById('newSagaDesc').value.trim();
 
           if (!title) return;
@@ -3186,6 +3261,7 @@ Fase 6: A Marvel Moderna — Era Krakoa até 2026 (2020–2026) [X-Men: Eras 25 
             normKey,
             phaseId,
             phaseSync: '',
+            xmenAnchor,
             order: 9999,
             tier,
             hasCore: tier === 'core',
