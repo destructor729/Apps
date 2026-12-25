@@ -1,0 +1,2637 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Central da Maratona Gamer — Backlog &amp; Guia de Compras</title>
+
+  <!-- Favicon SVG embutido (controle gamer no mesmo estilo do cabeçalho) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23059669'/%3E%3Cstop offset='100%25' stop-color='%230e7490'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cg transform='translate(10,10) scale(1.83)' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12h4m-2-2v4m7-3h.01M17 13h.01M7.5 6h9A4.5 4.5 0 0121 10.5v2.25A5.25 5.25 0 0115.75 18h-.68a2.25 2.25 0 01-1.76-.84l-.93-1.17a.75.75 0 00-1.17 0l-.93 1.17a2.25 2.25 0 01-1.76.84h-.68A5.25 5.25 0 013 12.75V10.5A4.5 4.5 0 017.5 6z'/%3E%3C/g%3E%3C/svg%3E" />
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Firebase SDK (Compat) para sincronização em nuvem -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            xbox: {
+              DEFAULT: '#107C10',
+              light: '#16a34a',
+              glow: '#22c55e',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Configurações base de rolagem suave e fundo gamer escuro */
+    html {
+      scroll-behavior: smooth;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: #070b14;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 15% -10%, rgba(16, 124, 16, 0.16), transparent),
+        radial-gradient(ellipse 60% 45% at 88% -5%, rgba(6, 182, 212, 0.12), transparent),
+        radial-gradient(ellipse 50% 40% at 50% 100%, rgba(99, 102, 241, 0.08), transparent);
+      background-attachment: fixed;
+    }
+
+    /* Barra de rolagem discreta */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b1120;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+
+    /* Animação sutil para modais e painéis */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .animate-modal {
+      animation: fadeSlideUp 0.2s ease-out forwards;
+    }
+
+    @keyframes toastIn {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-toast {
+      animation: toastIn 0.25s ease-out forwards;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 0.6;
+    }
+  </style>
+</head>
+<body class="text-slate-100 min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200 overflow-x-hidden">
+
+  <!-- Input oculto para importação de backup JSON -->
+  <input type="file" id="importFileInput" accept=".json,application/json" class="hidden" />
+
+  <!-- CONTAINER PRINCIPAL -->
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 pb-20">
+
+    <!-- ==================== CABEÇALHO ==================== -->
+    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-5 border-b border-slate-800/80">
+      <div class="flex items-start sm:items-center gap-3.5">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-600 via-emerald-700 to-cyan-700 flex items-center justify-center shadow-lg shadow-emerald-950/60 border border-emerald-400/25 shrink-0">
+          <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 12h4m-2-2v4m7-3h.01M17 13h.01M7.5 6h9A4.5 4.5 0 0121 10.5v2.25A5.25 5.25 0 0115.75 18h-.68a2.25 2.25 0 01-1.76-.84l-.93-1.17a.75.75 0 00-1.17 0l-.93 1.17a2.25 2.25 0 01-1.76.84h-.68A5.25 5.25 0 013 12.75V10.5A4.5 4.5 0 017.5 6z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white leading-tight">
+            Central da Maratona Gamer
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+            Backlog em Ordem Lógica, Rodízio de 2 Slots &amp; Guia de Compras
+          </p>
+        </div>
+      </div>
+
+      <!-- Status de Sincronização + Ações de Backup no topo direito -->
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="autosaveIndicator" title="Status da sincronização em nuvem" class="inline-flex items-center gap-1.5 text-xs text-slate-300 bg-slate-900/70 border border-slate-800 rounded-xl px-3 py-2">
+          <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          Conectando...
+        </span>
+        <button id="headerExportBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700/80 transition cursor-pointer">
+          <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+          </svg>
+          Exportar (.json)
+        </button>
+        <button id="headerImportBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700/80 transition cursor-pointer">
+          <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M16 8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+          Importar (.json)
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== PAINEL DE ESTATÍSTICAS ==================== -->
+    <section aria-label="Estatísticas gerais" class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mt-5">
+      <!-- Stat 1: Progresso Lista 1 -->
+      <div class="rounded-2xl bg-slate-900/85 border border-slate-800/90 p-4 shadow-lg shadow-black/20">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Progresso Lista 1</span>
+          <span id="statProgressPct" class="text-xs font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 px-2 py-0.5 rounded-lg tabular-nums">0%</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="statCompletedCount" class="text-2xl sm:text-3xl font-extrabold text-white tabular-nums">0</span>
+          <span id="statTotalStoryCount" class="text-sm text-slate-400 tabular-nums">/ 58 zerados</span>
+        </div>
+        <div class="mt-3 w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+          <div id="statProgressBar" class="h-full bg-gradient-to-r from-[#107C10] via-emerald-500 to-cyan-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Stat 2: Guia de Compras -->
+      <div class="rounded-2xl bg-slate-900/85 border border-slate-800/90 p-4 shadow-lg shadow-black/20">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Lista de Compras</span>
+          <span id="statRemainingBuyBadge" class="text-xs font-bold text-amber-300 bg-amber-500/10 border border-amber-500/25 px-2 py-0.5 rounded-lg tabular-nums">Faltam 13</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="statBoughtCount" class="text-2xl sm:text-3xl font-extrabold text-white tabular-nums">0</span>
+          <span class="text-sm text-slate-400 tabular-nums">/ 13 comprados</span>
+        </div>
+        <div class="mt-3 flex items-center justify-between text-xs text-slate-400">
+          <span>Investido registrado:</span>
+          <span id="statTotalSpentTop" class="font-semibold text-amber-300 tabular-nums">R$ 0,00</span>
+        </div>
+      </div>
+
+      <!-- Stat 3: Total de Horas -->
+      <div class="rounded-2xl bg-slate-900/85 border border-slate-800/90 p-4 shadow-lg shadow-black/20">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Horas Registradas</span>
+          <span class="text-xs font-bold text-cyan-300 bg-cyan-500/10 border border-cyan-500/25 px-2 py-0.5 rounded-lg">Total</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="statTotalHours" class="text-2xl sm:text-3xl font-extrabold text-white tabular-nums">0h</span>
+          <span class="text-sm text-slate-400">jogadas</span>
+        </div>
+        <div class="mt-3 flex items-center justify-between text-xs text-slate-400">
+          <span id="statHoursBreakdown" class="tabular-nums">História: 0h • Infinitos: 0h</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAINEL "JOGANDO AGORA" (2 SLOTS FIXOS) ==================== -->
+    <section aria-label="Jogando Agora — 2 Slots" class="mt-5">
+      <div class="flex items-center justify-between mb-2.5">
+        <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          Jogando Agora — Estratégia de 2 Slots Instalados
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div id="slot1Container" class="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/30 border border-emerald-500/30 p-4 sm:p-5 shadow-xl shadow-black/30 flex flex-col justify-between gap-4"></div>
+        <div id="slot2Container" class="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-cyan-950/30 border border-cyan-500/30 p-4 sm:p-5 shadow-xl shadow-black/30 flex flex-col justify-between gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== NAVEGAÇÃO POR 4 ABAS ==================== -->
+    <nav aria-label="Abas principais" class="mt-7 sticky top-2 z-30">
+      <div class="bg-slate-950/90 backdrop-blur-md border border-slate-800/90 rounded-2xl p-1.5 shadow-xl shadow-black/40 grid grid-cols-2 lg:grid-cols-4 gap-1.5">
+        <button data-tab="historia" type="button" class="tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer">
+          <span>🗺️</span>
+          <span class="truncate">Lista 1 — História</span>
+          <span id="tabBadgeStory" class="hidden sm:inline-block text-[11px] px-1.5 py-0.5 rounded-md bg-slate-800 text-slate-300 tabular-nums">58</span>
+        </button>
+        <button data-tab="infinitos" type="button" class="tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer">
+          <span>🔄</span>
+          <span class="truncate">Lista 2 — Infinitos</span>
+        </button>
+        <button data-tab="compras" type="button" class="tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer">
+          <span>🛒</span>
+          <span class="truncate">Lista 3 — Compras</span>
+          <span id="tabBadgeBuy" class="hidden sm:inline-block text-[11px] px-1.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 tabular-nums">13</span>
+        </button>
+        <button data-tab="dicas" type="button" class="tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer">
+          <span>💡</span>
+          <span class="truncate">Dicas PT-BR &amp; Save</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- ==================== CONTEÚDO DAS ABAS ==================== -->
+    <main class="mt-6">
+
+      <!-- ==================== ABA 1: LISTA 1 — HISTÓRIA ==================== -->
+      <section id="panel-historia" class="tab-panel space-y-5">
+        <div class="rounded-2xl bg-slate-900/85 border border-slate-800/90 p-4 space-y-3.5">
+          <div class="flex flex-col md:flex-row gap-3">
+            <div class="relative flex-1">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+              </svg>
+              <input id="storySearch" type="text" placeholder="Buscar por nome, franquia, ano ou dica..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700/80 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition" />
+            </div>
+
+            <button id="openAddExtraBtn" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-950/50 transition shrink-0 cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              Adicionar Jogo Extra
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <div>
+              <label for="filterStatus" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Status</label>
+              <select id="filterStatus" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700/80 text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-emerald-500">
+                <option value="all">Todos os status</option>
+                <option value="pendente">Pendente</option>
+                <option value="jogando">Jogando</option>
+                <option value="zerado">Zerado</option>
+                <option value="pausado">Pausado</option>
+              </select>
+            </div>
+            <div>
+              <label for="filterPlatform" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Plataforma</label>
+              <select id="filterPlatform" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700/80 text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-emerald-500">
+                <option value="all">Todas (Xbox &amp; PC)</option>
+                <option value="Xbox">Xbox</option>
+                <option value="PC">PC</option>
+              </select>
+            </div>
+            <div>
+              <label for="filterTag" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Tag / Posse</label>
+              <select id="filterTag" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700/80 text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-emerald-500">
+                <option value="all">Todas as tags</option>
+                <option value="owned">Já Tenho (ou Comprado)</option>
+                <option value="toBuy">🛒 Comprar (Pendentes)</option>
+                <option value="added">➕ Adicionado</option>
+              </select>
+            </div>
+            <div>
+              <label for="filterPhase" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Fase</label>
+              <select id="filterPhase" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700/80 text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-emerald-500">
+                <option value="all">Todas as Fases (1 a 5)</option>
+                <option value="1">Fase 1 (2001–2011)</option>
+                <option value="2">Fase 2 (2011–2014)</option>
+                <option value="3">Fase 3 (2014–2017)</option>
+                <option value="4">Fase 4 (2017–2021)</option>
+                <option value="5">Fase 5 (2022–2026)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-slate-400">
+            <span id="storyFilterSummary">Exibindo 58 jogos</span>
+            <div class="flex items-center gap-3">
+              <button id="toggleAllPhasesBtn" type="button" class="text-slate-300 hover:text-white underline decoration-slate-600 underline-offset-4 cursor-pointer">Recolher todas as fases</button>
+              <button id="clearStoryFiltersBtn" type="button" class="hidden text-amber-300 hover:text-amber-200 font-semibold cursor-pointer">Limpar filtros</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="storyPhasesContainer" class="space-y-4"></div>
+      </section>
+
+      <!-- ==================== ABA 2: LISTA 2 — INFINITOS & RESPIRO ==================== -->
+      <section id="panel-infinitos" class="tab-panel hidden space-y-6">
+        <div class="rounded-2xl bg-slate-900/85 border border-slate-800/90 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-white">🔄 Jogos "Infinitos", Abertos e de Respiro</h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+              Lista independente para manter 1 jogo instalado em paralelo no <strong>Slot 2</strong>, sem pressa e no seu ritmo.
+            </p>
+          </div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-300 bg-cyan-500/10 border border-cyan-500/25 px-3 py-1.5 rounded-xl shrink-0">
+            8 Jogos de Rodízio
+          </span>
+        </div>
+
+        <div id="infiniteGamesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+        <div class="rounded-2xl bg-gradient-to-r from-indigo-950/60 via-slate-900 to-purple-950/50 border border-indigo-500/30 p-5 shadow-lg">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-base font-bold text-white flex items-center gap-2">
+                <span>🎮</span> Extras para Multiplayer Local (Sofá / 2 controles)
+              </h3>
+              <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+                Jogos da sua maratona que possuem ótimo modo versus local para jogar com dois controles no mesmo aparelho. Clique em qualquer título para localizar na Lista 1:
+              </p>
+            </div>
+          </div>
+          <div id="localMultiBadges" class="flex flex-wrap gap-2 mt-3"></div>
+        </div>
+      </section>
+
+      <!-- ==================== ABA 3: LISTA 3 — GUIA DE COMPRAS ==================== -->
+      <section id="panel-compras" class="tab-panel hidden space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div class="rounded-2xl bg-slate-900/90 border border-emerald-500/25 p-4">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Status da Lista</p>
+            <p id="buySummaryProgress" class="text-2xl font-extrabold text-emerald-400 mt-1 tabular-nums">0 / 13 Comprados</p>
+            <p class="text-xs text-slate-400 mt-1">Sincronizado automaticamente com Lista 1 e Lista 2</p>
+          </div>
+          <div class="rounded-2xl bg-slate-900/90 border border-amber-500/25 p-4">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Restantes</p>
+            <p id="buySummaryMissing" class="text-2xl font-extrabold text-amber-300 mt-1 tabular-nums">Faltam 13 jogos</p>
+            <p class="text-xs text-slate-400 mt-1">Critério: completar DLCs de história, evitar skins extras</p>
+          </div>
+          <div class="rounded-2xl bg-slate-900/90 border border-cyan-500/25 p-4">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Gasto Registrado</p>
+            <p id="buySummarySpent" class="text-2xl font-extrabold text-cyan-300 mt-1 tabular-nums">R$ 0,00</p>
+            <p class="text-xs text-slate-400 mt-1">Calculado conforme você preenche o preço pago</p>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-slate-900/85 border border-slate-800/90 p-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div id="buyFilterButtons" class="flex flex-wrap gap-2">
+            <button data-buy-filter="all" type="button" class="buy-filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">Todos (13)</button>
+            <button data-buy-filter="pending" type="button" class="buy-filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">🛒 Pendentes</button>
+            <button data-buy-filter="bought" type="button" class="buy-filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">✅ Já Comprados</button>
+            <button data-buy-filter="PC" type="button" class="buy-filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">PC</button>
+            <button data-buy-filter="Xbox" type="button" class="buy-filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">Xbox</button>
+          </div>
+          <span id="buyFilterCount" class="text-xs text-slate-400">Exibindo 13 itens</span>
+        </div>
+
+        <div id="shoppingListContainer" class="space-y-3"></div>
+      </section>
+
+      <!-- ==================== ABA 4: DICAS PT-BR, PROTOCOLO DE SAVE & BACKUP ==================== -->
+      <section id="panel-dicas" class="tab-panel hidden space-y-6">
+
+        <!-- CARD 1: GUIA RÁPIDO DE IDIOMA PT-BR -->
+        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-5 sm:p-6 shadow-lg space-y-4">
+          <div class="flex items-center gap-3 border-b border-slate-800 pb-3.5">
+            <span class="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-xl">🇧🇷</span>
+            <div>
+              <h2 class="text-lg font-bold text-white">Guia Rápido de Idioma PT-BR</h2>
+              <p class="text-xs sm:text-sm text-slate-400">Cuidados práticos para os poucos jogos sem suporte oficial e confirmação dos clássicos.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="rounded-xl bg-slate-950/80 border border-cyan-500/25 p-4 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-bold text-cyan-300 text-sm sm:text-base">GTA IV (PC — Rockstar Games Launcher)</h3>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Mod PT-BR</span>
+              </div>
+              <ol class="list-decimal list-inside text-xs sm:text-sm text-slate-300 space-y-1.5 leading-relaxed">
+                <li>Instale primeiro o <strong>FusionFix</strong> (cria uma pasta <code class="px-1.5 py-0.5 rounded bg-slate-800 text-cyan-200 text-xs">update</code> separada e impede o Rockstar Launcher de restaurar o inglês ao verificar os arquivos).</li>
+                <li>Depois aplique a tradução PT-BR da <strong>MixMods / TraduMix</strong> (compatível com a <em>Complete Edition</em> + as 2 DLCs).</li>
+                <li><strong>Dica de ouro:</strong> se a legenda não aparecer de primeira, verifique se existe um arquivo <code class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-200 text-xs">american.gxt</code> duplicado dentro de <code class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-200 text-xs break-all">GTAIV\update\common\text</code> e remova-o.</li>
+              </ol>
+            </div>
+
+            <div class="rounded-xl bg-slate-950/80 border border-amber-500/25 p-4 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-bold text-amber-300 text-sm sm:text-base">The Witcher 1 (PC — Enhanced Edition)</h3>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30">Livros + Mod</span>
+              </div>
+              <ul class="list-disc list-inside text-xs sm:text-sm text-slate-300 space-y-1.5 leading-relaxed">
+                <li><strong>Atenção aos spoilers:</strong> os jogos funcionam como continuação após o último livro (<em>A Senhora do Lago</em>). Termine a leitura antes de iniciar!</li>
+                <li>Instale a tradução PT-BR de fã <strong>antes de criar o seu save</strong>, pois alguns textos ficam gravados no arquivo de progresso e podem continuar em inglês se aplicados depois.</li>
+              </ul>
+            </div>
+
+            <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-4 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-bold text-slate-200 text-sm sm:text-base">NBA 2K (Esportes — Slot 2)</h3>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-slate-800 text-slate-300">Aviso</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Enquanto <em>FIFA / EA FC</em> é dublado e legendado há anos, a franquia <strong>NBA 2K</strong> passou gerações sem português — o suporte oficial a menus e legendas em PT-BR estreou apenas no <strong>NBA 2K27</strong>.
+              </p>
+            </div>
+
+            <div class="rounded-xl bg-slate-950/80 border border-emerald-500/25 p-4 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-bold text-emerald-300 text-sm sm:text-base">Clássicos &amp; Restante da Lista Confirmados</h3>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">✅ Oficial</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Pode ficar tranquilo: <strong>The Witcher 2 (PC)</strong>, <strong>Return to Arkham (Asylum &amp; City)</strong>, <strong>Arkham Origins</strong> (dublado), <strong>AC: Ezio Collection</strong>, <strong>GTA Trilogy</strong>, <strong>Far Cry 3</strong>, <strong>AC III</strong>, <strong>Hytale</strong> e todo o restante dos jogos modernos já possuem suporte oficial a PT-BR.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD 2: PROTOCOLO INTERATIVO DE RESGATE DE SAVE ANTIGO -->
+        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-5 sm:p-6 shadow-lg space-y-5">
+          <div class="flex items-center gap-3 border-b border-slate-800 pb-3.5">
+            <span class="w-10 h-10 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-xl">🧭</span>
+            <div>
+              <h2 class="text-lg font-bold text-white">Protocolo de Resgate de Save Antigo</h2>
+              <p class="text-xs sm:text-sm text-slate-400">Para decidir sem arrependimento entre continuar um save parado há meses ou recomeçar do zero.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="rounded-xl bg-rose-950/20 border border-rose-500/25 p-4">
+              <h3 class="font-bold text-rose-300 text-sm sm:text-base flex items-center gap-2 mb-2">
+                <span>🔄</span> Quando REINICIAR do Zero (Sem Dó)
+              </h3>
+              <ul class="space-y-1.5 text-xs sm:text-sm text-slate-300">
+                <li>• <strong>Poucas horas:</strong> até 5h–8h jogadas (ou menos de 20% da campanha).</li>
+                <li>• <strong>Jogos curtos (5h–12h):</strong> <em>Battlefield</em>, <em>MK</em>, <em>Injustice</em>, <em>Hellblade</em>, <em>A Lenda do Herói</em>, <em>Maneater</em>.</li>
+                <li>• <strong>Investigação / Memória muscular:</strong> <em>Enigma do Medo</em> (pistas perdidas travam o ritmo) e <em>Mortal Shell</em> (sem minimapa e timing rígido).</li>
+                <li>• <em>The Witcher 1/2</em> ou <em>Cyberpunk</em> se estiver no começo e sem lembrar das escolhas.</li>
+              </ul>
+            </div>
+
+            <div class="rounded-xl bg-emerald-950/20 border border-emerald-500/25 p-4">
+              <h3 class="font-bold text-emerald-300 text-sm sm:text-base flex items-center gap-2 mb-2">
+                <span>▶️</span> Quando CONTINUAR o Save Antigo
+              </h3>
+              <ul class="space-y-1.5 text-xs sm:text-sm text-slate-300">
+                <li>• <strong>Mundos abertos episódicos:</strong> <em>GTA</em> (diálogos no carro resumem tudo) e <em>Far Cry</em> (regiões/vilões independentes).</li>
+                <li>• <strong>AC RPGs (Origins, Odyssey, Valhalla):</strong> divididos em arcos regionais fechados — não jogue fora saves de 20h–40h!</li>
+                <li>• <strong>Naruto Ninja Storm:</strong> você já conhece a história pelo anime/mangá.</li>
+                <li>• <strong>Batman Arkham / Shadow of Mordor &amp; War</strong> já avançados (basta 10 min de treino de combo na rua).</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-slate-950/90 border border-indigo-500/30 p-4 sm:p-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="text-sm sm:text-base font-bold text-indigo-300">⏱️ Ferramenta Interativa: Teste dos 30 Minutos</h3>
+                <p class="text-xs text-slate-400">Antes de deletar um save de 15h+, execute estes 4 passos em ordem:</p>
+              </div>
+              <button id="resetProtocolBtn" type="button" class="self-start sm:self-auto px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">
+                Resetar Teste
+              </button>
+            </div>
+
+            <div id="protocolStepsList" class="space-y-2.5"></div>
+
+            <div id="protocolVerdictBanner" class="hidden mt-4 rounded-xl bg-emerald-500/15 border border-emerald-500/35 p-3.5 text-xs sm:text-sm text-emerald-200">
+              ✅ <strong>Teste concluído!</strong> Se a engrenagem girou e você se empolgou, siga firme no save antigo. Se continuou desconectado do personagem ou da build, apague sem culpa e comece do zero — o objetivo é se divertir, não cumprir tabela!
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD 3: GERENCIAR DADOS & BACKUP -->
+        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-5 sm:p-6 shadow-lg space-y-4">
+          <div class="flex items-center gap-3 border-b border-slate-800 pb-3.5">
+            <span class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-xl">💾</span>
+            <div>
+              <h2 class="text-lg font-bold text-white">Gerenciar Dados &amp; Backup</h2>
+              <p class="text-xs sm:text-sm text-slate-400">Seus dados são sincronizados em tempo real na nuvem e mantidos em cache local (<code class="text-slate-300">localStorage</code>). Você ainda pode exportar cópias <code class="text-slate-300">.json</code> quando quiser.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <button id="tabExportBtn" type="button" class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-cyan-600/20 hover:bg-cyan-600/30 border border-cyan-500/40 text-cyan-200 font-semibold text-sm transition cursor-pointer">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+              </svg>
+              Exportar Backup (.json)
+            </button>
+
+            <button id="tabImportBtn" type="button" class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-200 font-semibold text-sm transition cursor-pointer">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M16 8l-4-4m0 0L8 8m4-4v12" />
+              </svg>
+              Importar Backup (.json)
+            </button>
+
+            <button id="openFactoryResetBtn" type="button" class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-rose-600/15 hover:bg-rose-600/25 border border-rose-500/40 text-rose-300 font-semibold text-sm transition cursor-pointer">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
+              Restaurar Padrão de Fábrica
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== MODAL: DETALHES & PROGRESSO PESSOAL (LISTA 1) ==================== -->
+  <div id="detailsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+    <div class="animate-modal w-full max-w-2xl bg-slate-900 border border-slate-700/90 rounded-2xl shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 bg-slate-950/90 border-b border-slate-800 flex items-start justify-between gap-3">
+        <div>
+          <div id="modalBadgesRow" class="flex flex-wrap items-center gap-1.5 mb-1.5"></div>
+          <h3 id="modalGameTitle" class="text-lg sm:text-xl font-extrabold text-white leading-snug">Título do Jogo</h3>
+          <p id="modalGameSub" class="text-xs sm:text-sm text-slate-400 mt-0.5"></p>
+        </div>
+        <button id="closeDetailsModal" type="button" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer" aria-label="Fechar">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 overflow-y-auto">
+        <div id="modalFixedTipBox" class="rounded-xl bg-cyan-950/35 border border-cyan-500/25 p-3.5 text-xs sm:text-sm text-cyan-100">
+          <span class="font-bold text-cyan-300">💡 Dica da Maratona: </span>
+          <span id="modalFixedTipText"></span>
+        </div>
+
+        <div id="modalBuyGuideBox" class="hidden rounded-xl bg-amber-950/30 border border-amber-500/30 p-3.5 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-300">🛒 Recomendação de Versão / Bundle</span>
+            <button id="modalToggleBoughtBtn" type="button" class="px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer"></button>
+          </div>
+          <p id="modalBuyVersion" class="text-sm font-bold text-white"></p>
+          <p id="modalBuyDetails" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="modalStatusSelect" class="block text-xs font-semibold text-slate-400 mb-1">Status</label>
+            <select id="modalStatusSelect" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 focus:outline-none focus:border-emerald-500">
+              <option value="pendente">Pendente</option>
+              <option value="jogando">Jogando</option>
+              <option value="zerado">Zerado</option>
+              <option value="pausado">Pausado</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="modalHoursInput" class="block text-xs font-semibold text-slate-400 mb-1">Horas Jogadas</label>
+            <div class="flex items-center gap-1.5">
+              <input id="modalHoursInput" type="number" min="0" step="0.5" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 tabular-nums focus:outline-none focus:border-emerald-500" />
+              <button id="modalAdd1h" type="button" class="px-2.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-emerald-300 border border-slate-700 cursor-pointer">+1h</button>
+              <button id="modalAdd5h" type="button" class="px-2.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-emerald-300 border border-slate-700 cursor-pointer">+5h</button>
+            </div>
+          </div>
+
+          <div>
+            <label for="modalSaveState" class="block text-xs font-semibold text-slate-400 mb-1">Estado do Save</label>
+            <select id="modalSaveState" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 focus:outline-none focus:border-emerald-500">
+              <option value="nao_iniciado">Não iniciado</option>
+              <option value="save_novo">Save Novo</option>
+              <option value="resgatar_antigo">Resgatar Save Antigo</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 mb-1.5">Nota Pessoal</label>
+          <div class="flex items-center gap-2">
+            <div id="modalStarsContainer" class="flex items-center gap-1"></div>
+            <button id="modalClearStarsBtn" type="button" class="ml-2 text-xs text-slate-400 hover:text-slate-200 underline cursor-pointer">Limpar nota</button>
+          </div>
+        </div>
+
+        <div>
+          <label for="modalWhereStopped" class="block text-xs font-semibold text-slate-400 mb-1">Onde parei / Missão atual</label>
+          <input id="modalWhereStopped" type="text" placeholder="Ex.: Capítulo 3 — Missão 'A Batalha de Kaer Morhen'" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+        </div>
+
+        <div>
+          <label for="modalNotes" class="block text-xs font-semibold text-slate-400 mb-1">Anotações livres</label>
+          <textarea id="modalNotes" rows="3" placeholder="Build, mods instalados, impressões da história, conquistas pendentes..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500 resize-y"></textarea>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 bg-slate-950/90 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <button id="modalPinSlot1Btn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/35 transition cursor-pointer">
+            📌 Fixar no Slot 1
+          </button>
+          <button id="modalDeleteExtraBtn" type="button" class="hidden px-3 py-2 rounded-xl text-xs font-semibold bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/35 transition cursor-pointer">
+            Excluir Extra
+          </button>
+        </div>
+        <button id="modalSaveCloseBtn" type="button" class="px-5 py-2 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-950/50 transition cursor-pointer">
+          Salvar &amp; Fechar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADICIONAR JOGO EXTRA ==================== -->
+  <div id="addExtraModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+    <div class="animate-modal w-full max-w-lg bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden my-auto">
+      <div class="px-5 py-4 bg-slate-950/90 border-b border-slate-800 flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white">➕ Adicionar Jogo Extra à Lista 1</h3>
+        <button id="closeAddExtraModal" type="button" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer" aria-label="Fechar">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form id="addExtraForm" class="p-5 space-y-3.5">
+        <div>
+          <label for="extraTitle" class="block text-xs font-semibold text-slate-400 mb-1">Nome do Jogo *</label>
+          <input id="extraTitle" type="text" required placeholder="Ex.: Red Dead Redemption 2" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label for="extraYear" class="block text-xs font-semibold text-slate-400 mb-1">Ano</label>
+            <input id="extraYear" type="number" min="1980" max="2035" value="2026" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label for="extraPlatform" class="block text-xs font-semibold text-slate-400 mb-1">Plataforma</label>
+            <select id="extraPlatform" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500">
+              <option value="Xbox">Xbox</option>
+              <option value="PC">PC</option>
+            </select>
+          </div>
+          <div>
+            <label for="extraPhase" class="block text-xs font-semibold text-slate-400 mb-1">Fase</label>
+            <select id="extraPhase" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500">
+              <option value="1">Fase 1</option>
+              <option value="2">Fase 2</option>
+              <option value="3">Fase 3</option>
+              <option value="4">Fase 4</option>
+              <option value="5" selected>Fase 5</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="extraDesc" class="block text-xs font-semibold text-slate-400 mb-1">Gênero / Descrição Curta</label>
+          <input id="extraDesc" type="text" placeholder="Ex.: Mundo aberto faroeste cinematográfico" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div>
+          <label for="extraTip" class="block text-xs font-semibold text-slate-400 mb-1">Dica / Observação (Opcional)</label>
+          <input id="extraTip" type="text" placeholder="Ex.: Legendado em PT-BR" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500" />
+        </div>
+        <label class="flex items-center gap-2.5 pt-1 cursor-pointer select-none">
+          <input id="extraToBuy" type="checkbox" class="w-4 h-4 rounded accent-amber-500" />
+          <span class="text-sm text-slate-200">Marcar com tag <strong>🛒 COMPRAR</strong> (ainda vou adquirir)</span>
+        </label>
+        <div class="pt-2 flex justify-end gap-2">
+          <button id="cancelAddExtraBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer">Adicionar à Lista</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONFIRMAÇÃO DUPLA DE RESET ==================== -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="animate-modal w-full max-w-md bg-slate-900 border border-rose-500/40 rounded-2xl shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-rose-950/40 border-b border-rose-500/25 flex items-center justify-between">
+        <h3 class="text-base font-bold text-rose-200 flex items-center gap-2">
+          <span>⚠️</span> Restaurar Padrão de Fábrica
+        </h3>
+        <button id="closeResetModal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white cursor-pointer">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <p class="text-sm text-slate-300 leading-relaxed">
+          Esta ação vai <strong>apagar todo o seu progresso em todos os dispositivos</strong> (jogos zerados, horas, notas, anotações, preços pagos e jogos extras) e restaurar as listas originais.
+        </p>
+        <p class="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/25 rounded-xl p-3">
+          💡 Recomendamos clicar em <strong>Exportar Backup (.json)</strong> antes caso queira guardar uma cópia.
+        </p>
+
+        <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer select-none">
+          <input id="resetStep1Check" type="checkbox" class="mt-0.5 w-4 h-4 rounded accent-rose-500" />
+          <span class="text-xs sm:text-sm text-slate-200"><strong>Confirmação 1/2:</strong> Entendo que todos os dados salvos serão apagados na nuvem e localmente.</span>
+        </label>
+
+        <div id="resetStep2Box" class="hidden space-y-1.5">
+          <label for="resetStep2Input" class="block text-xs font-semibold text-rose-300">
+            Confirmação 2/2: Digite <span class="font-mono bg-slate-800 px-1.5 py-0.5 rounded text-white">RESETAR</span> para liberar o botão:
+          </label>
+          <input id="resetStep2Input" type="text" autocomplete="off" placeholder="Digite RESETAR" class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-rose-500/40 text-sm text-white uppercase focus:outline-none focus:border-rose-400" />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="cancelResetBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer">Cancelar</button>
+          <button id="confirmResetBtn" type="button" disabled class="px-4 py-2 rounded-xl text-sm font-bold bg-rose-600 disabled:bg-slate-800 disabled:text-slate-500 hover:bg-rose-500 text-white transition cursor-pointer disabled:cursor-not-allowed">
+            Confirmar Reset Definitivo
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CONTAINER DE TOASTS ==================== -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <!-- ==================== SCRIPT PRINCIPAL DA APLICAÇÃO ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'central_maratona_gamer_v1';
+
+      /* =========================================================================
+       * CONFIGURAÇÃO DO FIREBASE (Sincronização em Tempo Real)
+       * ========================================================================= */
+      const firebaseConfig = {
+        apiKey: "AIzaSyDGsikoZDzzLG7DyEFfmCn08K7pcJxwXf0",
+        authDomain: "meus-projetos-5b163.firebaseapp.com",
+        projectId: "meus-projetos-5b163",
+        storageBucket: "meus-projetos-5b163.firebasestorage.app",
+        messagingSenderId: "675375874776",
+        appId: "1:675375874776:web:aadf99ab28c3ac542c8dad",
+        measurementId: "G-7W9XKTR9MS"
+      };
+
+      let db = null;
+      let cloudDocRef = null;
+      let cloudSaveTimer = null;
+
+      function setSyncStatus(status) {
+        const el = document.getElementById('autosaveIndicator');
+        if (!el) return;
+
+        if (status === 'synced') {
+          el.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Sincronizado';
+        } else if (status === 'saving') {
+          el.innerHTML = '<span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span> Salvando...';
+        } else if (status === 'connecting') {
+          el.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span> Conectando...';
+        } else {
+          el.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-400"></span> Offline (local)';
+        }
+      }
+
+      /* =========================================================================
+       * METADADOS DAS 5 FASES
+       * ========================================================================= */
+      const PHASES = [
+        { id: 1, title: 'FASE 1: Os Clássicos e o Início das Sagas', period: '2001–2011', subtitle: 'Controles mais antigos primeiro + início cronológico da saga Arkham e trilogia do Ezio' },
+        { id: 2, title: 'FASE 2: Virada de Geração e Grandes Sagas', period: '2011–2014', subtitle: 'Salto de jogabilidade, entrada de Far Cry, campanhas curtas e grandes mundos abertos' },
+        { id: 3, title: 'FASE 3: A Era de Ouro do Xbox One / PS4', period: '2014–2017', subtitle: 'Fechamento de sagas icônicas (Batman, Witcher, Naruto, Injustice, Terra-Média)' },
+        { id: 4, title: 'FASE 4: A Era dos RPGs Gigantes e Mundos Modernos', period: '2017–2021', subtitle: 'Trilogia RPG de Assassin’s Creed, Cyberpunk e contrastes de ritmo com jogos curtos' },
+        { id: 5, title: 'FASE 5: Nova Geração e Lançamentos Recentes', period: '2022–2026', subtitle: 'Visuais atuais, encerramento de sagas e o Grand Finale com GTA VI' },
+      ];
+
+      /* =========================================================================
+       * DADOS EXATOS DOS 58 JOGOS DA LISTA 1 (HISTÓRIA)
+       * ========================================================================= */
+      const DEFAULT_STORY_GAMES = [
+        // FASE 1
+        { id: 's-01', order: 1, phase: 1, title: 'GTA III (Trilogy)', year: 2001, platform: 'Xbox', desc: 'Mundo aberto clássico', tip: 'Remaster Trilogy já possui legendas em PT-BR.', toBuy: false, added: false },
+        { id: 's-02', order: 2, phase: 1, title: 'Naruto: Ultimate Ninja Storm', year: 2008, platform: 'Xbox', desc: 'Luta/Anime', tip: 'Ótimo também para multiplayer local (2 controles).', toBuy: false, added: false },
+        { id: 's-03', order: 3, phase: 1, title: 'GTA: Vice City (Trilogy)', year: 2002, platform: 'Xbox', desc: 'Mundo aberto anos 80', tip: 'Remaster Trilogy já possui legendas em PT-BR.', toBuy: false, added: false },
+        { id: 's-04', order: 4, phase: 1, title: 'The Witcher', year: 2007, platform: 'PC', desc: 'RPG medieval', tip: 'Terminar os livros antes (os jogos continuam após A Senhora do Lago). Aplicar tradução PT-BR na Enhanced Edition ANTES de criar o save.', toBuy: false, added: false },
+        { id: 's-05', order: 5, phase: 1, title: 'Batman: Arkham Origins', year: 2013, platform: 'PC', desc: 'Início cronológico da saga Arkham', tip: 'Comprar Base + DLC Cold, Cold Heart (NÃO comprar Blackgate Deluxe). Dublado e legendado em PT-BR.', toBuy: true, added: true },
+        { id: 's-06', order: 6, phase: 1, title: 'GTA: San Andreas (Trilogy)', year: 2004, platform: 'Xbox', desc: 'Mundo aberto clássico', tip: 'Remaster Trilogy já possui legendas em PT-BR.', toBuy: false, added: false },
+        { id: 's-07', order: 7, phase: 1, title: 'Assassin’s Creed II (AC Ezio)', year: 2009, platform: 'Xbox', desc: 'Ação/Parkour histórico', tip: 'Na Ezio Collection possui menus e legendas oficiais em PT-BR.', toBuy: false, added: false },
+        { id: 's-08', order: 8, phase: 1, title: 'Batman: Arkham Asylum (Return to Arkham)', year: 2009, platform: 'Xbox', desc: 'Continuação cronológica do Origins', tip: 'Return to Arkham já inclui menus e legendas oficiais em PT-BR.', toBuy: false, added: false },
+        { id: 's-09', order: 9, phase: 1, title: 'Naruto: Ultimate Ninja Storm 2', year: 2010, platform: 'Xbox', desc: 'Luta/Anime', tip: 'Início do Shippuden; ótimo também para multiplayer local.', toBuy: false, added: false },
+        { id: 's-10', order: 10, phase: 1, title: 'Assassin’s Creed: Brotherhood (AC Ezio)', year: 2010, platform: 'Xbox', desc: 'Continuação direta do Ezio', tip: 'Menus e legendas oficiais em PT-BR na Ezio Collection.', toBuy: false, added: false },
+        { id: 's-11', order: 11, phase: 1, title: 'Batman: Arkham City (Return to Arkham)', year: 2011, platform: 'Xbox', desc: 'Continuação direta do Asylum', tip: 'Menus e legendas oficiais em PT-BR no Return to Arkham.', toBuy: false, added: false },
+        { id: 's-12', order: 12, phase: 1, title: 'GTA IV', year: 2008, platform: 'PC', desc: 'Mundo aberto urbano (+ 2 DLCs de história)', tip: 'Comprar The Complete Edition no PC (key Rockstar Games Launcher). Instalar FusionFix + tradução PT-BR (MixMods/TraduMix) para o launcher não sobrescrever o idioma.', toBuy: true, added: false },
+        { id: 's-13', order: 13, phase: 1, title: 'Assassin’s Creed: Revelations (AC Ezio)', year: 2011, platform: 'Xbox', desc: 'Encerra a trilogia do Ezio', tip: 'Menus e legendas oficiais em PT-BR na Ezio Collection.', toBuy: false, added: false },
+
+        // FASE 2
+        { id: 's-14', order: 14, phase: 2, title: 'The Witcher 2: Assassins of Kings', year: 2011, platform: 'PC', desc: 'RPG focado em escolhas', tip: 'Possui menus e legendas oficiais em PT-BR na Enhanced Edition.', toBuy: false, added: false },
+        { id: 's-15', order: 15, phase: 2, title: 'Injustice: Gods Among Us', year: 2013, platform: 'PC', desc: 'Luta com modo história curto', tip: 'Excelente também para multiplayer local no sofá.', toBuy: false, added: false },
+        { id: 's-16', order: 16, phase: 2, title: 'Far Cry 3', year: 2012, platform: 'Xbox', desc: 'FPS em mundo aberto', tip: 'Possui menus e legendas em PT-BR.', toBuy: false, added: false },
+        { id: 's-17', order: 17, phase: 2, title: 'Assassin’s Creed III', year: 2012, platform: 'Xbox', desc: 'Fecha o arco original do tempo presente', tip: 'Versão Remastered inclui o spin-off AC Liberation e PT-BR.', toBuy: false, added: false },
+        { id: 's-18', order: 18, phase: 2, title: 'Battlefield 4', year: 2013, platform: 'Xbox', desc: 'Campanha single player militar curta', tip: 'Foco apenas na campanha solo (~6h).', toBuy: false, added: false },
+        { id: 's-19', order: 19, phase: 2, title: 'Naruto: Ultimate Ninja Storm 3', year: 2013, platform: 'Xbox', desc: 'Luta/Anime', tip: 'Ótimo também para multiplayer local.', toBuy: false, added: false },
+        { id: 's-20', order: 20, phase: 2, title: 'GTA V', year: 2013, platform: 'Xbox', desc: 'Mundo aberto moderno', tip: 'Menus e legendas oficiais em PT-BR.', toBuy: false, added: false },
+        { id: 's-21', order: 21, phase: 2, title: 'Terra-Média: Shadow of Mordor', year: 2014, platform: 'Xbox', desc: 'Ação/Fantasia', tip: 'Combate inspirado na série Batman Arkham; dublado e legendado em PT-BR.', toBuy: false, added: false },
+        { id: 's-22', order: 22, phase: 2, title: 'Assassin’s Creed IV: Black Flag', year: 2013, platform: 'Xbox', desc: 'Ação/Piratas', tip: 'Dublado e legendado em PT-BR.', toBuy: false, added: false },
+        { id: 's-23', order: 23, phase: 2, title: 'Far Cry 4', year: 2014, platform: 'Xbox', desc: 'FPS em mundo aberto no Himalaia', tip: 'Dublado e legendado em PT-BR.', toBuy: false, added: false },
+        { id: 's-24', order: 24, phase: 2, title: 'Assassin’s Creed Rogue', year: 2014, platform: 'Xbox', desc: 'Campanha naval curta que liga direto no Unity', tip: 'O final conecta diretamente no início de AC Unity.', toBuy: false, added: false },
+
+        // FASE 3
+        { id: 's-25', order: 25, phase: 3, title: 'Mortal Kombat XL', year: 2015, platform: 'Xbox', desc: 'Luta com campanha curta', tip: 'Ótimo para multiplayer local (2 controles).', toBuy: false, added: false },
+        { id: 's-26', order: 26, phase: 3, title: 'Assassin’s Creed Unity', year: 2014, platform: 'Xbox', desc: 'Começa exatamente onde Rogue termina', tip: 'Dublado e legendado em PT-BR.', toBuy: false, added: false },
+        { id: 's-27', order: 27, phase: 3, title: 'Batman: Arkham Knight', year: 2015, platform: 'Xbox', desc: 'Encerra a saga principal de Batman Arkham', tip: 'Dublado e legendado em PT-BR.', toBuy: false, added: false },
+        { id: 's-28', order: 28, phase: 3, title: 'A Lenda do Herói', year: 2016, platform: 'PC', desc: 'Plataforma 2D musical (respiro curto)', tip: 'Jogo brasileiro bem-humorado (~7h).', toBuy: false, added: false },
+        { id: 's-29', order: 29, phase: 3, title: 'The Witcher 3: Wild Hunt', year: 2015, platform: 'Xbox', desc: 'RPG épico (+ expansões Hearts of Stone e Blood and Wine)', tip: 'Jogue com as duas expansões de história; dublado em PT-BR.', toBuy: false, added: false },
+        { id: 's-30', order: 30, phase: 3, title: 'Battlefield 1', year: 2016, platform: 'Xbox', desc: 'Campanha single player de 1ª Guerra', tip: 'Foco apenas nas Histórias de Guerra single player (~6h).', toBuy: false, added: false },
+        { id: 's-31', order: 31, phase: 3, title: 'Naruto: Ultimate Ninja Storm 4', year: 2016, platform: 'Xbox', desc: 'Fecha Naruto + DLC Road to Boruto', tip: 'A DLC Road to Boruto já substitui Storm Connections com vantagem.', toBuy: false, added: false },
+        { id: 's-32', order: 32, phase: 3, title: 'Assassin’s Creed Syndicate', year: 2015, platform: 'Xbox', desc: 'Último AC da fórmula clássica', tip: 'Dublado e legendado em PT-BR.', toBuy: false, added: false },
+        { id: 's-33', order: 33, phase: 3, title: 'Far Cry Primal', year: 2016, platform: 'Xbox', desc: 'Aventura pré-histórica em mundo aberto', tip: 'Menus e legendas em PT-BR.', toBuy: false, added: false },
+        { id: 's-34', order: 34, phase: 3, title: 'Injustice 2', year: 2017, platform: 'Xbox', desc: 'Luta cinematográfica (encerra Injustice)', tip: 'Dublado em PT-BR; excelente para multiplayer local.', toBuy: false, added: false },
+        { id: 's-35', order: 35, phase: 3, title: 'Hellblade: Senua’s Sacrifice', year: 2017, platform: 'Xbox', desc: 'Ação/Terror psicológico narrativo curto (~8h)', tip: 'Jogue de fone de ouvido para o áudio binaural; legendas em PT-BR.', toBuy: false, added: false },
+        { id: 's-36', order: 36, phase: 3, title: 'Terra-Média: Shadow of War', year: 2017, platform: 'Xbox', desc: 'Encerra a duologia de Mordor', tip: 'Dublado e legendado em PT-BR.', toBuy: false, added: false },
+
+        // FASE 4
+        { id: 's-37', order: 37, phase: 4, title: 'Assassin’s Creed Origins', year: 2017, platform: 'Xbox', desc: 'Início da fase RPG de AC (Egito)', tip: 'Dublado e legendado em PT-BR.', toBuy: false, added: false },
+        { id: 's-38', order: 38, phase: 4, title: 'Battlefield V', year: 2018, platform: 'Xbox', desc: 'Campanha single player de 2ª Guerra', tip: 'Foco apenas na campanha solo (~6h).', toBuy: false, added: false },
+        { id: 's-39', order: 39, phase: 4, title: 'Far Cry 5', year: 2018, platform: 'Xbox', desc: 'FPS em mundo aberto (Montana)', tip: 'Jogue antes de Far Cry New Dawn.', toBuy: false, added: false },
+        { id: 's-40', order: 40, phase: 4, title: 'Mortal Kombat 11', year: 2019, platform: 'Xbox', desc: 'Continuação direta do MK XL (+ DLC Aftermath)', tip: 'A DLC Aftermath liga diretamente em MK 1; ótimo para versus local.', toBuy: false, added: false },
+        { id: 's-41', order: 41, phase: 4, title: 'Far Cry New Dawn', year: 2019, platform: 'Xbox', desc: 'Sequência direta do FC 5', tip: 'Campanha mais curta que aproveita o gancho imediato do final de FC 5.', toBuy: false, added: false },
+        { id: 's-42', order: 42, phase: 4, title: 'Maneater', year: 2020, platform: 'Xbox', desc: 'Ação/RPG curto e descontraído (~10h)', tip: 'Perfeito como respiro leve entre RPGs longos.', toBuy: false, added: false },
+        { id: 's-43', order: 43, phase: 4, title: 'Assassin’s Creed Odyssey', year: 2018, platform: 'Xbox', desc: 'RPG gigante na Grécia Antiga', tip: 'Comprar Edição Gold (inclui Legado da Primeira Lâmina e O Destino de Atlântida). Evitar Ultimate e Mythology Pack.', toBuy: true, added: false },
+        { id: 's-44', order: 44, phase: 4, title: 'Mortal Shell', year: 2020, platform: 'Xbox', desc: 'Soulslike curto e atmosférico (~12–15h)', tip: 'Legendado em PT-BR; excelente contraste após Odyssey.', toBuy: false, added: false },
+        { id: 's-45', order: 45, phase: 4, title: 'Cyberpunk 2077', year: 2020, platform: 'Xbox', desc: 'RPG/FPS futurista', tip: 'Muito recomendado jogar com a expansão Phantom Liberty. Dublado em PT-BR.', toBuy: false, added: false },
+        { id: 's-46', order: 46, phase: 4, title: 'Scarlet Nexus', year: 2021, platform: 'Xbox', desc: 'JRPG de ação estilo anime', tip: 'Menus e legendas em PT-BR.', toBuy: false, added: false },
+        { id: 's-47', order: 47, phase: 4, title: 'Assassin’s Creed Valhalla', year: 2020, platform: 'Xbox', desc: 'RPG gigante Viking', tip: 'Comprar Edição Complete (única com todas as 3 expansões de história). Evitar Edição Ragnarök e Deluxe.', toBuy: true, added: false },
+        { id: 's-48', order: 48, phase: 4, title: 'Far Cry 6', year: 2021, platform: 'Xbox', desc: 'FPS em mundo aberto tropical', tip: 'Edição Standard resolve para a campanha principal (DLCs são roguelite/arcade).', toBuy: true, added: false },
+
+        // FASE 5
+        { id: 's-49', order: 49, phase: 5, title: 'Mortal Kombat 1', year: 2023, platform: 'Xbox', desc: 'Continuação direta após MK 11', tip: 'Comprar Definitive Edition (inclui expansão de história Reina o Kaos + lutadores). Ótimo para versus local.', toBuy: true, added: true },
+        { id: 's-50', order: 50, phase: 5, title: 'Gotham Knights', year: 2022, platform: 'Xbox', desc: 'Ação/RPG da Bat-Família', tip: 'Universo separado da trilogia Batman Arkham; dublado em PT-BR.', toBuy: false, added: false },
+        { id: 's-51', order: 51, phase: 5, title: 'Assassin’s Creed Mirage', year: 2023, platform: 'Xbox', desc: 'Continua Basim (Valhalla), menor e furtivo', tip: 'Comprar Edição Standard (expansão Vale da Memória foi atualização gratuita).', toBuy: true, added: false },
+        { id: 's-52', order: 52, phase: 5, title: 'Enigma do Medo', year: 2024, platform: 'PC', desc: 'Investigação e suspense paranormal brasileiro', tip: 'Se ficar muito tempo sem jogar, melhor reiniciar para não perder as pistas.', toBuy: false, added: false },
+        { id: 's-53', order: 53, phase: 5, title: 'Hogwarts Legacy', year: 2023, platform: 'Xbox', desc: 'RPG em mundo aberto', tip: 'Dublado e legendado em PT-BR.', toBuy: false, added: false },
+        { id: 's-54', order: 54, phase: 5, title: "Senua's Saga: Hellblade II", year: 2024, platform: 'Xbox', desc: 'Sequência direta do Hellblade (~8h)', tip: 'Comprar Edição Standard (ou jogar via Game Pass). Jogue de fone!', toBuy: true, added: true },
+        { id: 's-55', order: 55, phase: 5, title: 'Assassin’s Creed Shadows', year: 2025, platform: 'Xbox', desc: 'Capítulo principal atual de AC (Japão Feudal)', tip: 'Comprar Edição Premium (inclui expansão As Garras de Awaji) ou Standard + expansão à parte. Evitar Deluxe Digital.', toBuy: true, added: true },
+        { id: 's-56', order: 56, phase: 5, title: 'Battlefield 6', year: 2025, platform: 'Xbox', desc: 'Campanha single player militar moderna', tip: 'Comprar Edição Standard (Phantom Edition é só skins/Passe multiplayer).', toBuy: true, added: true },
+        { id: 's-57', order: 57, phase: 5, title: 'Mortal Shell II', year: 2026, platform: 'Xbox', desc: 'Sequência Soulslike mais ágil', tip: 'Comprar Edição Standard (Devout Edition só tem skins; update Rotten Autumn foi gratuito).', toBuy: true, added: false },
+        { id: 's-58', order: 58, phase: 5, title: 'GTA VI', year: 2026, platform: 'Xbox', desc: 'O encerramento épico da lista', tip: 'Comprar Edição Standard (Ultimate foca em veículos/extras iniciais sem DLC de história).', toBuy: true, added: false },
+      ];
+
+      /* =========================================================================
+       * DADOS EXATOS DA LISTA 2 (8 JOGOS INFINITOS / RESPIRO)
+       * ========================================================================= */
+      const DEFAULT_INFINITE_GAMES = [
+        {
+          id: 'inf-stardew',
+          title: 'Stardew Valley',
+          platform: 'Xbox',
+          category: 'Relax / Rotina',
+          note: 'Perfeito para equilibrar jogos sombrios ou muito intensos.',
+          toBuy: false,
+          added: false,
+          goals: [
+            { id: 'g-sv-1', text: 'Completar Centro Comunitário / "Zerar" arco principal (Ano 2–3)', done: false }
+          ]
+        },
+        {
+          id: 'inf-hades',
+          title: 'Hades',
+          platform: 'Xbox',
+          category: 'Roguelike com História',
+          note: 'Runs rápidas de 20–40 min. Usar em 2 momentos distintos para não enjoar.',
+          toBuy: false,
+          added: false,
+          goals: [
+            { id: 'g-h1-1', text: 'Momento 1: Zerar no Modo Normal (final verdadeiro)', done: false },
+            { id: 'g-h1-2', text: 'Momento 2: Tentar Modo Difícil / Calor (sem pressão)', done: false }
+          ]
+        },
+        {
+          id: 'inf-hades2',
+          title: 'Hades II',
+          platform: 'Xbox',
+          category: 'Roguelike com História',
+          note: 'Sequência direta para iniciar após encerrar Hades 1. Versão única completa (também no Game Pass / Play Anywhere).',
+          toBuy: true,
+          added: true,
+          goals: [
+            { id: 'g-h2-1', text: 'Zerar história principal', done: false }
+          ]
+        },
+        {
+          id: 'inf-minecraft',
+          title: 'Minecraft',
+          platform: 'PC',
+          category: 'Sandbox / Construção e Aventura',
+          note: 'Liberdade pura para construir e relaxar entre campanhas intensas.',
+          toBuy: false,
+          added: false,
+          goals: [
+            { id: 'g-mc-1', text: 'Livre / Derrotar o Dragão do Fim', done: false }
+          ]
+        },
+        {
+          id: 'inf-hytale',
+          title: 'Hytale',
+          platform: 'PC',
+          category: 'Sandbox / Construção e Aventura',
+          note: 'Possui suporte nativo a Português (Brasil).',
+          toBuy: false,
+          added: false,
+          goals: []
+        },
+        {
+          id: 'inf-palworld',
+          title: 'Palworld',
+          platform: 'Xbox',
+          category: 'Sobrevivência / Coleta',
+          note: 'Já concluído na 1.0 (~120h) — deixar descansando por pelo menos ~6 meses antes de retornar.',
+          toBuy: false,
+          added: false,
+          goals: []
+        },
+        {
+          id: 'inf-nba2k',
+          title: 'NBA 2K',
+          platform: 'Xbox',
+          category: 'Esportes / Partidas Rápidas',
+          note: 'NBA 2K27 é o primeiro da franquia com interface/legendas oficiais em PT-BR.',
+          toBuy: false,
+          added: false,
+          goals: []
+        },
+        {
+          id: 'inf-fifa',
+          title: 'FIFA / EA FC',
+          platform: 'Xbox',
+          category: 'Esportes / Partidas Rápidas',
+          note: 'Partidas rápidas para limpar a mente entre mundos abertos longos.',
+          toBuy: false,
+          added: false,
+          goals: []
+        }
+      ];
+
+      /* =========================================================================
+       * DADOS EXATOS DA LISTA 3 (13 JOGOS DO GUIA DE COMPRAS)
+       * ========================================================================= */
+      const DEFAULT_SHOPPING_GUIDE = [
+        {
+          id: 'buy-01',
+          targetType: 'story',
+          targetId: 's-05',
+          title: 'Batman: Arkham Origins',
+          platform: 'PC',
+          added: true,
+          locationLabel: 'Lista 1 (#05)',
+          recommendedVersion: 'Base + DLC Cold, Cold Heart (ou Season Pass se barato)',
+          details: 'NÃO compre Blackgate Deluxe (é outro jogo, spin-off 2.5D). Cold, Cold Heart é a única DLC de história relevante.'
+        },
+        {
+          id: 'buy-02',
+          targetType: 'story',
+          targetId: 's-12',
+          title: 'GTA IV',
+          platform: 'PC',
+          added: false,
+          locationLabel: 'Lista 1 (#12)',
+          recommendedVersion: 'The Complete Edition (Key do Rockstar Games Launcher)',
+          details: 'Já vem com o jogo base + as 2 expansões de história (The Lost and Damned e The Ballad of Gay Tony), costuma ser a opção mais barata e permite usar FusionFix + tradução PT-BR sem o launcher sobrescrever os arquivos.'
+        },
+        {
+          id: 'buy-03',
+          targetType: 'story',
+          targetId: 's-43',
+          title: 'AC Odyssey',
+          platform: 'Xbox',
+          added: false,
+          locationLabel: 'Lista 1 (#43)',
+          recommendedVersion: 'Edição Gold',
+          details: 'Inclui o Season Pass com as 2 expansões de história (Legado da Primeira Lâmina e O Destino de Atlântida). Evite a Ultimate (só skins) e o Mythology Pack (jogos base sem DLCs e repete Origins).'
+        },
+        {
+          id: 'buy-04',
+          targetType: 'story',
+          targetId: 's-47',
+          title: 'AC Valhalla',
+          platform: 'Xbox',
+          added: false,
+          locationLabel: 'Lista 1 (#47)',
+          recommendedVersion: 'Edição Complete',
+          details: 'Única edição com todas as 3 expansões de história (Ira dos Druidas, Cerco de Paris e Aurora do Ragnarök). Evite a Edição Ragnarök (faltam as 2 primeiras DLCs) e a Deluxe (só cosméticos).'
+        },
+        {
+          id: 'buy-05',
+          targetType: 'story',
+          targetId: 's-48',
+          title: 'Far Cry 6',
+          platform: 'Xbox',
+          added: false,
+          locationLabel: 'Lista 1 (#48)',
+          recommendedVersion: 'Standard (ou Gold/GOTY só se quase no mesmo preço)',
+          details: 'A Deluxe só traz skins. As DLCs da Gold e GOTY têm formato roguelite/arcade (não são campanhas tradicionais). Para a história principal, a Standard resolve.'
+        },
+        {
+          id: 'buy-06',
+          targetType: 'story',
+          targetId: 's-49',
+          title: 'Mortal Kombat 1',
+          platform: 'Xbox',
+          added: true,
+          locationLabel: 'Lista 1 (#49)',
+          recommendedVersion: 'Definitive Edition',
+          details: 'Inclui a expansão de história Reina o Kaos (Khaos Reigns) e os dois pacotes de lutadores (ótimo para o versus local).'
+        },
+        {
+          id: 'buy-07',
+          targetType: 'story',
+          targetId: 's-51',
+          title: 'AC Mirage',
+          platform: 'Xbox',
+          added: false,
+          locationLabel: 'Lista 1 (#51)',
+          recommendedVersion: 'Edição Standard',
+          details: 'A expansão de história (Vale da Memória) foi atualização gratuita. Deluxe e Mestre Assassino só adicionam skins e cosméticos.'
+        },
+        {
+          id: 'buy-08',
+          targetType: 'story',
+          targetId: 's-54',
+          title: "Senua's Saga: Hellblade II",
+          platform: 'Xbox',
+          added: true,
+          locationLabel: 'Lista 1 (#54)',
+          recommendedVersion: 'Edição Standard',
+          details: 'Não tem DLC de história. A Deluxe só embute o primeiro Hellblade (que você já tem) e trilha sonora. (Também disponível no Game Pass).'
+        },
+        {
+          id: 'buy-09',
+          targetType: 'story',
+          targetId: 's-55',
+          title: 'AC Shadows',
+          platform: 'Xbox',
+          added: true,
+          locationLabel: 'Lista 1 (#55)',
+          recommendedVersion: 'Edição Premium (ou Standard + Expansão à parte)',
+          details: 'A Premium inclui a expansão de história As Garras de Awaji. Evite a Deluxe Digital (só skins e pontos de maestria).'
+        },
+        {
+          id: 'buy-10',
+          targetType: 'story',
+          targetId: 's-56',
+          title: 'Battlefield 6',
+          platform: 'Xbox',
+          added: true,
+          locationLabel: 'Lista 1 (#56)',
+          recommendedVersion: 'Edição Standard',
+          details: 'A Phantom Edition só entrega skins e Passe de Batalha para o multiplayer online. Para jogar a campanha, vá de Standard.'
+        },
+        {
+          id: 'buy-11',
+          targetType: 'story',
+          targetId: 's-57',
+          title: 'Mortal Shell II',
+          platform: 'Xbox',
+          added: false,
+          locationLabel: 'Lista 1 (#57)',
+          recommendedVersion: 'Edição Standard',
+          details: 'A Edição Devoto (Devout Edition) só adiciona skins Obsidiana. O conteúdo extra (Rotten Autumn) foi gratuito.'
+        },
+        {
+          id: 'buy-12',
+          targetType: 'story',
+          targetId: 's-58',
+          title: 'GTA VI',
+          platform: 'Xbox',
+          added: false,
+          locationLabel: 'Lista 1 (#58)',
+          recommendedVersion: 'Edição Standard',
+          details: 'A Ultimate Edition foca em veículos, roupas e extras iniciais, sem expansão de história.'
+        },
+        {
+          id: 'buy-13',
+          targetType: 'infinite',
+          targetId: 'inf-hades2',
+          title: 'Hades II',
+          platform: 'Xbox',
+          added: true,
+          locationLabel: 'Lista 2 (Slot 2)',
+          recommendedVersion: 'Edição Standard',
+          details: 'Versão única e completa, sem DLCs pagas (também disponível no Game Pass / Play Anywhere).'
+        }
+      ];
+
+      /* =========================================================================
+       * ITENS DE MULTIPLAYER LOCAL E PROTOCOLO DOS 30 MINUTOS
+       * ========================================================================= */
+      const LOCAL_MULTIPLAYER_GAMES = [
+        { label: 'Mortal Kombat XL', search: 'Mortal Kombat XL' },
+        { label: 'Mortal Kombat 11', search: 'Mortal Kombat 11' },
+        { label: 'Mortal Kombat 1', search: 'Mortal Kombat 1' },
+        { label: 'Injustice 1 & 2', search: 'Injustice' },
+        { label: 'Série Naruto Ultimate Ninja Storm (1 ao 4)', search: 'Naruto: Ultimate Ninja Storm' }
+      ];
+
+      const PROTOCOL_STEPS = [
+        { id: 'p1', title: '1. Conferir missão atual', desc: 'Abra o menu de missões do jogo e anote o nome exato da missão principal atual e das últimas concluídas.' },
+        { id: 'p2', title: '2. Assistir / ler resumo sem spoilers', desc: 'Assista às cutscenes no YouTube até a cena exatamente anterior à sua missão atual (ou peça um resumo até esse ponto).' },
+        { id: 'p3', title: '3. Treinar controles por 15 minutos fora da história', desc: 'Ande pelo mapa, abra o inventário, teste esquiva, cura e faça 1 combate simples para a memória muscular voltar.' },
+        { id: 'p4', title: '4. Veredito após 30 minutos', desc: 'Empolgou e reconectou com o personagem? Siga firme! Continuou perdido ou sem graça? Reinicie do zero sem culpa.' }
+      ];
+
+      /* =========================================================================
+       * CONSTRUÇÃO DO ESTADO INICIAL E PERSISTÊNCIA (LOCAL + NUVEM)
+       * ========================================================================= */
+      function buildInitialState() {
+        return {
+          version: 1,
+          activeTab: 'historia',
+          slot1Id: null,
+          slot2Id: 'inf-stardew',
+          collapsedPhases: {},
+          protocolChecks: { p1: false, p2: false, p3: false, p4: false },
+          storyGames: DEFAULT_STORY_GAMES.map(g => ({
+            ...g,
+            bought: false,
+            status: 'pendente',
+            hours: 0,
+            rating: 0,
+            saveState: 'nao_iniciado',
+            whereStopped: '',
+            notes: '',
+            isExtra: false
+          })),
+          infiniteGames: DEFAULT_INFINITE_GAMES.map(g => ({
+            ...g,
+            bought: false,
+            hours: 0,
+            notes: '',
+            goals: g.goals.map(gl => ({ ...gl }))
+          })),
+          shoppingPrices: {}
+        };
+      }
+
+      function normalizeState(rawObj) {
+        const base = buildInitialState();
+        if (!rawObj || !Array.isArray(rawObj.storyGames) || !Array.isArray(rawObj.infiniteGames)) {
+          return base;
+        }
+        return {
+          ...base,
+          ...rawObj,
+          collapsedPhases: rawObj.collapsedPhases || {},
+          protocolChecks: { ...base.protocolChecks, ...(rawObj.protocolChecks || {}) },
+          shoppingPrices: rawObj.shoppingPrices || {}
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return buildInitialState();
+          return normalizeState(JSON.parse(raw));
+        } catch (err) {
+          console.error('Erro ao carregar localStorage:', err);
+          return buildInitialState();
+        }
+      }
+
+      let state = loadState();
+
+      const ui = {
+        storySearch: '',
+        filterStatus: 'all',
+        filterPlatform: 'all',
+        filterTag: 'all',
+        filterPhase: 'all',
+        buyFilter: 'all',
+        editingStoryId: null,
+        modalRating: 0
+      };
+
+      function saveLocalOnly() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.error('Erro ao salvar no localStorage:', err);
+        }
+      }
+
+      function pushStateToCloud() {
+        if (!cloudDocRef) return;
+        setSyncStatus('saving');
+        const cleanPayload = JSON.parse(JSON.stringify(state));
+        cloudDocRef
+          .set({
+            ...cleanPayload,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          })
+          .then(() => {
+            setSyncStatus('synced');
+          })
+          .catch(err => {
+            console.error('Erro ao salvar na nuvem:', err);
+            setSyncStatus('offline');
+          });
+      }
+
+      function saveState(debounceMs = 0) {
+        saveLocalOnly();
+        if (cloudSaveTimer) clearTimeout(cloudSaveTimer);
+        if (debounceMs > 0) {
+          setSyncStatus('saving');
+          cloudSaveTimer = setTimeout(() => pushStateToCloud(), debounceMs);
+        } else {
+          pushStateToCloud();
+        }
+      }
+
+      function initFirebaseSync() {
+        try {
+          firebase.initializeApp(firebaseConfig);
+          db = firebase.firestore();
+          cloudDocRef = db.collection('apps').doc('central_maratona_gamer_v1');
+
+          cloudDocRef.onSnapshot(
+            doc => {
+              if (doc.exists) {
+                if (doc.metadata.hasPendingWrites) return;
+
+                const cloudData = doc.data();
+                const currentTab = state.activeTab;
+                state = normalizeState(cloudData);
+                // Mantém a aba que está aberta neste aparelho
+                state.activeTab = currentTab;
+
+                saveLocalOnly();
+
+                const activeEl = document.activeElement;
+                const isTypingField =
+                  activeEl &&
+                  (activeEl.tagName === 'TEXTAREA' ||
+                    (activeEl.tagName === 'INPUT' && activeEl.type !== 'checkbox'));
+                const isModalOpen = Boolean(ui.editingStoryId);
+
+                if (isTypingField || isModalOpen) {
+                  renderStats();
+                  renderSlots();
+                } else {
+                  renderAll();
+                }
+                setSyncStatus('synced');
+              } else {
+                // Primeiro uso na nuvem: envia o estado local atual
+                pushStateToCloud();
+              }
+            },
+            err => {
+              console.error('Erro na sincronização Firestore:', err);
+              setSyncStatus('offline');
+            }
+          );
+        } catch (err) {
+          console.error('Erro ao inicializar Firebase:', err);
+          setSyncStatus('offline');
+        }
+      }
+
+      /* =========================================================================
+       * UTILITÁRIOS
+       * ========================================================================= */
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatBRL(val) {
+        const num = Number(val) || 0;
+        return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      }
+
+      function formatHours(val) {
+        const num = Math.max(0, Number(val) || 0);
+        return Number.isInteger(num) ? `${num}h` : `${num.toFixed(1).replace('.', ',')}h`;
+      }
+
+      function padOrder(n) {
+        return String(n).padStart(2, '0');
+      }
+
+      function showToast(message, type = 'success') {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        const styles = {
+          success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-100',
+          info: 'bg-slate-900/95 border-cyan-500/50 text-cyan-100',
+          warn: 'bg-amber-950/95 border-amber-500/50 text-amber-100',
+          error: 'bg-rose-950/95 border-rose-500/50 text-rose-100'
+        };
+        const icons = { success: '✅', info: '💡', warn: '⚠️', error: '❌' };
+        toast.className = `animate-toast pointer-events-auto rounded-xl border px-4 py-3 text-xs sm:text-sm font-medium shadow-xl flex items-center gap-2.5 ${styles[type] || styles.info}`;
+        toast.innerHTML = `<span>${icons[type] || 'ℹ️'}</span><span class="leading-snug">${escapeHtml(message)}</span>`;
+        container.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(8px)';
+          toast.style.transition = 'all 0.25s ease';
+          setTimeout(() => toast.remove(), 260);
+        }, 3200);
+      }
+
+      function getStoryGame(id) {
+        return state.storyGames.find(g => g.id === id) || null;
+      }
+
+      function getInfiniteGame(id) {
+        return state.infiniteGames.find(g => g.id === id) || null;
+      }
+
+      function getShoppingEntryByTarget(targetType, targetId) {
+        return DEFAULT_SHOPPING_GUIDE.find(item => item.targetType === targetType && item.targetId === targetId) || null;
+      }
+
+      function isShoppingItemBought(entry) {
+        if (entry.targetType === 'story') {
+          const g = getStoryGame(entry.targetId);
+          return g ? !!g.bought : false;
+        }
+        const inf = getInfiniteGame(entry.targetId);
+        return inf ? !!inf.bought : false;
+      }
+
+      function setShoppingItemBought(entry, boughtVal) {
+        if (entry.targetType === 'story') {
+          const g = getStoryGame(entry.targetId);
+          if (g) g.bought = !!boughtVal;
+        } else {
+          const inf = getInfiniteGame(entry.targetId);
+          if (inf) inf.bought = !!boughtVal;
+        }
+      }
+
+      function getNextUnfinishedStory(excludeId = null) {
+        const sorted = [...state.storyGames].sort((a, b) => a.order - b.order);
+        return sorted.find(g => g.status !== 'zerado' && g.id !== excludeId) || null;
+      }
+
+      function platformBadgeHtml(platform) {
+        if (platform === 'PC') {
+          return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">PC</span>`;
+        }
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#107C10]/30 text-emerald-300 border border-emerald-500/35">Xbox</span>`;
+      }
+
+      function buyBadgeHtml(toBuy, bought, interactiveAttrs = '') {
+        if (!toBuy) return '';
+        if (bought) {
+          return `<button type="button" ${interactiveAttrs} title="Clique para alternar status de compra" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 hover:bg-emerald-500/25 transition cursor-pointer">✅ COMPRADO</button>`;
+        }
+        return `<button type="button" ${interactiveAttrs} title="Clique para marcar como comprado" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/35 hover:bg-amber-500/25 transition cursor-pointer">🛒 COMPRAR</button>`;
+      }
+
+      function addedBadgeHtml(added) {
+        if (!added) return '';
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-purple-500/15 text-purple-300 border border-purple-500/35">➕ ADICIONADO</span>`;
+      }
+
+      function statusPillClasses(status) {
+        switch (status) {
+          case 'zerado': return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35';
+          case 'jogando': return 'bg-cyan-500/15 text-cyan-300 border-cyan-500/35';
+          case 'pausado': return 'bg-amber-500/15 text-amber-300 border-amber-500/35';
+          default: return 'bg-slate-800 text-slate-300 border-slate-700';
+        }
+      }
+
+      /* =========================================================================
+       * RENDERIZAÇÃO: ESTATÍSTICAS GERAIS
+       * ========================================================================= */
+      function renderStats() {
+        const totalStory = state.storyGames.length;
+        const completedStory = state.storyGames.filter(g => g.status === 'zerado').length;
+        const pct = totalStory > 0 ? Math.round((completedStory / totalStory) * 100) : 0;
+
+        document.getElementById('statCompletedCount').textContent = completedStory;
+        document.getElementById('statTotalStoryCount').textContent = `/ ${totalStory} zerados`;
+        document.getElementById('statProgressPct').textContent = `${pct}%`;
+        document.getElementById('statProgressBar').style.width = `${pct}%`;
+        document.getElementById('tabBadgeStory').textContent = totalStory;
+
+        const totalBuy = DEFAULT_SHOPPING_GUIDE.length;
+        const boughtCount = DEFAULT_SHOPPING_GUIDE.filter(isShoppingItemBought).length;
+        const missingCount = totalBuy - boughtCount;
+        const totalSpent = DEFAULT_SHOPPING_GUIDE.reduce((acc, item) => {
+          const val = parseFloat(state.shoppingPrices[item.id]);
+          return acc + (isNaN(val) || val < 0 ? 0 : val);
+        }, 0);
+
+        document.getElementById('statBoughtCount').textContent = boughtCount;
+        document.getElementById('statRemainingBuyBadge').textContent = missingCount === 0 ? 'Lista completa!' : `Faltam ${missingCount}`;
+        document.getElementById('statRemainingBuyBadge').className = missingCount === 0
+          ? 'text-xs font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-lg tabular-nums'
+          : 'text-xs font-bold text-amber-300 bg-amber-500/10 border border-amber-500/25 px-2 py-0.5 rounded-lg tabular-nums';
+        document.getElementById('statTotalSpentTop').textContent = formatBRL(totalSpent);
+        document.getElementById('tabBadgeBuy').textContent = missingCount;
+
+        const storyHours = state.storyGames.reduce((sum, g) => sum + (Number(g.hours) || 0), 0);
+        const infHours = state.infiniteGames.reduce((sum, g) => sum + (Number(g.hours) || 0), 0);
+        const allHours = storyHours + infHours;
+
+        document.getElementById('statTotalHours').textContent = formatHours(allHours);
+        document.getElementById('statHoursBreakdown').textContent = `História: ${formatHours(storyHours)} • Infinitos: ${formatHours(infHours)}`;
+      }
+
+      /* =========================================================================
+       * RENDERIZAÇÃO: PAINEL "JOGANDO AGORA" (SLOTS 1 E 2)
+       * ========================================================================= */
+      function renderSlots() {
+        const slot1El = document.getElementById('slot1Container');
+        let currentStory = state.slot1Id ? getStoryGame(state.slot1Id) : null;
+        let isSuggestion = false;
+
+        if (!currentStory) {
+          currentStory = getNextUnfinishedStory();
+          isSuggestion = true;
+        }
+
+        if (!currentStory) {
+          slot1El.innerHTML = `
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">🗺️ Slot 1 — História Atual</span>
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/35">🏆 Maratona Completa</span>
+              </div>
+              <h3 class="text-xl font-extrabold text-white">Parabéns! Todos os jogos da Lista 1 foram zerados!</h3>
+              <p class="text-xs sm:text-sm text-slate-400">Você completou a maratona inteira. Pode adicionar novos jogos extras na Lista 1 quando quiser.</p>
+            </div>
+          `;
+        } else {
+          const saveLabels = { nao_iniciado: 'Não iniciado', save_novo: 'Save Novo', resgatar_antigo: 'Resgatar Save Antigo' };
+          slot1El.innerHTML = `
+            <div class="space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                  🗺️ Slot 1 — História Atual
+                </span>
+                ${isSuggestion
+                  ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-slate-800 text-slate-300 border border-slate-700">Sugestão da Ordem (#${padOrder(currentStory.order)})</span>`
+                  : `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">📌 Fixado (#${padOrder(currentStory.order)})</span>`
+                }
+              </div>
+
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="text-lg sm:text-xl font-extrabold text-white leading-tight">${escapeHtml(currentStory.title)}</h3>
+                  <span class="text-xs text-slate-400 font-medium">(${currentStory.year})</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 mt-2">
+                  ${platformBadgeHtml(currentStory.platform)}
+                  ${buyBadgeHtml(currentStory.toBuy, currentStory.bought, `data-toggle-story-buy="${currentStory.id}"`)}
+                  ${addedBadgeHtml(currentStory.added)}
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-800/90 text-slate-300 border border-slate-700/80 tabular-nums">⏱️ ${formatHours(currentStory.hours)}</span>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-800/90 text-slate-300 border border-slate-700/80">${saveLabels[currentStory.saveState] || 'Não iniciado'}</span>
+                </div>
+                ${currentStory.whereStopped
+                  ? `<p class="text-xs text-emerald-200/90 bg-emerald-950/40 border border-emerald-500/20 rounded-xl px-3 py-2 mt-2.5"><strong>Onde parei:</strong> ${escapeHtml(currentStory.whereStopped)}</p>`
+                  : `<p class="text-xs text-slate-400 mt-2">${escapeHtml(currentStory.desc)} — ${escapeHtml(currentStory.tip)}</p>`
+                }
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              ${isSuggestion
+                ? `<button type="button" data-pin-slot1="${currentStory.id}" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-950/60 transition cursor-pointer">
+                    ▶️ Iniciar / Fixar no Slot 1
+                  </button>`
+                : `<button type="button" data-complete-next="${currentStory.id}" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-950/60 transition cursor-pointer">
+                    ✅ Marcar Zerado e Próximo
+                  </button>`
+              }
+              <button type="button" data-open-details="${currentStory.id}" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition cursor-pointer">
+                📝 Detalhes &amp; Anotações
+              </button>
+            </div>
+          `;
+        }
+
+        const slot2El = document.getElementById('slot2Container');
+        let activeInf = getInfiniteGame(state.slot2Id) || state.infiniteGames[0];
+        const goalsDone = activeInf.goals.filter(g => g.done).length;
+        const goalsTotal = activeInf.goals.length;
+
+        const optionsHtml = state.infiniteGames.map(inf => {
+          const selected = inf.id === activeInf.id ? 'selected' : '';
+          const buyMark = inf.toBuy && !inf.bought ? ' [🛒 Comprar]' : '';
+          return `<option value="${inf.id}" ${selected}>${escapeHtml(inf.title)} (${inf.platform})${buyMark}</option>`;
+        }).join('');
+
+        slot2El.innerHTML = `
+          <div class="space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-1.5">
+                🔄 Slot 2 — Infinito / Respiro Atual
+              </span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">${escapeHtml(activeInf.category)}</span>
+            </div>
+
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-lg sm:text-xl font-extrabold text-white leading-tight">${escapeHtml(activeInf.title)}</h3>
+                ${platformBadgeHtml(activeInf.platform)}
+                ${buyBadgeHtml(activeInf.toBuy, activeInf.bought, `data-toggle-inf-buy="${activeInf.id}"`)}
+                ${addedBadgeHtml(activeInf.added)}
+              </div>
+              <div class="flex flex-wrap items-center gap-2 mt-2 text-xs text-slate-300">
+                <span class="px-2 py-0.5 rounded-md bg-slate-800/90 border border-slate-700/80 tabular-nums">⏱️ ${formatHours(activeInf.hours)}</span>
+                ${goalsTotal > 0 ? `<span class="px-2 py-0.5 rounded-md bg-slate-800/90 border border-slate-700/80 tabular-nums">🎯 Metas: ${goalsDone}/${goalsTotal}</span>` : ''}
+              </div>
+              <p class="text-xs text-slate-400 mt-2 leading-relaxed">${escapeHtml(activeInf.note)}</p>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-1">
+            <div class="flex-1">
+              <label for="slot2QuickSelect" class="sr-only">Trocar jogo do Slot 2</label>
+              <select id="slot2QuickSelect" class="w-full px-3 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-cyan-500 cursor-pointer">
+                ${optionsHtml}
+              </select>
+            </div>
+            <button type="button" data-slot2-add1h="${activeInf.id}" class="inline-flex items-center justify-center gap-1 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-cyan-600/20 hover:bg-cyan-600/30 text-cyan-200 border border-cyan-500/35 transition cursor-pointer shrink-0">
+              +1h
+            </button>
+            <button type="button" id="slot2GoToTabBtn" class="inline-flex items-center justify-center gap-1 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition cursor-pointer shrink-0">
+              Ver Metas
+            </button>
+          </div>
+        `;
+      }
+
+      /* =========================================================================
+       * RENDERIZAÇÃO: ABA 1 — LISTA 1 (58 JOGOS EM 5 FASES)
+       * ========================================================================= */
+      function getFilteredStoryGames() {
+        const q = ui.storySearch.trim().toLowerCase();
+        return state.storyGames.filter(g => {
+          if (q) {
+            const hay = `${g.title} ${g.desc} ${g.tip} ${g.year} ${g.notes} ${g.whereStopped}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          if (ui.filterStatus !== 'all' && g.status !== ui.filterStatus) return false;
+          if (ui.filterPlatform !== 'all' && g.platform !== ui.filterPlatform) return false;
+          if (ui.filterPhase !== 'all' && String(g.phase) !== ui.filterPhase) return false;
+
+          if (ui.filterTag === 'owned' && (g.toBuy && !g.bought)) return false;
+          if (ui.filterTag === 'toBuy' && (!g.toBuy || g.bought)) return false;
+          if (ui.filterTag === 'added' && !g.added) return false;
+
+          return true;
+        }).sort((a, b) => a.order - b.order);
+      }
+
+      function renderStoryList() {
+        const container = document.getElementById('storyPhasesContainer');
+        const filtered = getFilteredStoryGames();
+        const hasActiveFilters = Boolean(
+          ui.storySearch.trim() ||
+          ui.filterStatus !== 'all' ||
+          ui.filterPlatform !== 'all' ||
+          ui.filterTag !== 'all' ||
+          ui.filterPhase !== 'all'
+        );
+
+        document.getElementById('storyFilterSummary').textContent = `Exibindo ${filtered.length} de ${state.storyGames.length} jogos`;
+        document.getElementById('clearStoryFiltersBtn').classList.toggle('hidden', !hasActiveFilters);
+
+        const allCollapsed = PHASES.every(p => state.collapsedPhases[p.id]);
+        document.getElementById('toggleAllPhasesBtn').textContent = allCollapsed ? 'Expandir todas as fases' : 'Recolher todas as fases';
+
+        if (filtered.length === 0) {
+          container.innerHTML = `
+            <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-10 text-center space-y-2">
+              <p class="text-2xl">🔍</p>
+              <p class="text-base font-bold text-white">Nenhum jogo encontrado com esses filtros</p>
+              <p class="text-xs sm:text-sm text-slate-400">Tente limpar a busca ou ajustar os filtros acima.</p>
+            </div>
+          `;
+          return;
+        }
+
+        const htmlParts = [];
+
+        for (const phase of PHASES) {
+          const gamesInPhaseAll = state.storyGames.filter(g => g.phase === phase.id);
+          const gamesInPhaseFiltered = filtered.filter(g => g.phase === phase.id);
+          if (gamesInPhaseFiltered.length === 0) continue;
+
+          const doneCount = gamesInPhaseAll.filter(g => g.status === 'zerado').length;
+          const totalCount = gamesInPhaseAll.length;
+          const pct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
+          const isCollapsed = !hasActiveFilters && !!state.collapsedPhases[phase.id];
+
+          const cardsHtml = gamesInPhaseFiltered.map(g => {
+            const isPinned = state.slot1Id === g.id;
+            const isDone = g.status === 'zerado';
+            const starsHtml = g.rating > 0
+              ? `<span class="text-amber-400 text-[11px] font-semibold">★ ${g.rating}/5</span>`
+              : '';
+            const extraIndicators = [];
+            if (g.hours > 0) extraIndicators.push(`⏱️ ${formatHours(g.hours)}`);
+            if (g.whereStopped) extraIndicators.push(`📍 ${escapeHtml(g.whereStopped)}`);
+
+            return `
+              <div class="group rounded-xl border transition-all duration-200 p-3.5 sm:p-4 ${
+                isPinned
+                  ? 'bg-emerald-950/25 border-emerald-500/45 shadow-md shadow-emerald-950/30'
+                  : isDone
+                    ? 'bg-slate-950/55 border-slate-800/70 opacity-85 hover:opacity-100'
+                    : 'bg-slate-950/75 border-slate-800/90 hover:border-slate-700'
+              }">
+                <div class="flex flex-col lg:flex-row lg:items-center gap-3">
+                  <div class="flex items-start gap-3 flex-1 min-w-0">
+                    <button type="button" data-quick-done="${g.id}" title="${isDone ? 'Desmarcar zerado' : 'Marcar como zerado'}" class="mt-0.5 w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 transition cursor-pointer ${
+                      isDone
+                        ? 'bg-emerald-600 border-emerald-400 text-white'
+                        : 'bg-slate-900 border-slate-600 hover:border-emerald-400 text-transparent'
+                    }">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                      </svg>
+                    </button>
+
+                    <span class="mt-0.5 text-xs font-extrabold tabular-nums px-2 py-1 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 shrink-0">
+                      #${padOrder(g.order)}
+                    </span>
+
+                    <div class="min-w-0 flex-1">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <h4 class="text-sm sm:text-base font-bold leading-snug ${isDone ? 'line-through text-slate-400' : 'text-white'}">
+                          ${escapeHtml(g.title)}
+                        </h4>
+                        <span class="text-xs text-slate-500 font-medium">(${g.year})</span>
+                        ${platformBadgeHtml(g.platform)}
+                        ${buyBadgeHtml(g.toBuy, g.bought, `data-toggle-story-buy="${g.id}"`)}
+                        ${addedBadgeHtml(g.added)}
+                        ${g.isExtra ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">EXTRA</span>` : ''}
+                        ${isPinned ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">📌 SLOT 1</span>` : ''}
+                      </div>
+
+                      <p class="text-xs sm:text-sm text-slate-400 mt-1">${escapeHtml(g.desc)}</p>
+
+                      ${(extraIndicators.length > 0 || starsHtml || g.notes) ? `
+                        <div class="flex flex-wrap items-center gap-2.5 mt-1.5 text-[11px] text-slate-400">
+                          ${starsHtml}
+                          ${extraIndicators.map(item => `<span class="truncate max-w-[260px]">${item}</span>`).join('')}
+                          ${g.notes ? `<span class="text-cyan-300/80">🗒️ Com anotações</span>` : ''}
+                        </div>
+                      ` : ''}
+                    </div>
+                  </div>
+
+                  <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 pl-9 lg:pl-0 shrink-0">
+                    <select data-status-select="${g.id}" aria-label="Status de ${escapeHtml(g.title)}" class="px-2.5 py-1.5 rounded-xl border text-xs font-semibold focus:outline-none cursor-pointer ${statusPillClasses(g.status)}">
+                      <option value="pendente" ${g.status === 'pendente' ? 'selected' : ''}>Pendente</option>
+                      <option value="jogando" ${g.status === 'jogando' ? 'selected' : ''}>Jogando</option>
+                      <option value="zerado" ${g.status === 'zerado' ? 'selected' : ''}>Zerado</option>
+                      <option value="pausado" ${g.status === 'pausado' ? 'selected' : ''}>Pausado</option>
+                    </select>
+
+                    <button type="button" data-pin-slot1="${g.id}" title="Fixar este jogo no Slot 1" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+                      isPinned
+                        ? 'bg-emerald-600 text-white border-emerald-400'
+                        : 'bg-slate-900 hover:bg-slate-800 text-slate-300 border-slate-700'
+                    }">
+                      📌 ${isPinned ? 'No Slot 1' : 'Slot 1'}
+                    </button>
+
+                    <button type="button" data-open-details="${g.id}" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition cursor-pointer">
+                      Detalhes
+                    </button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          htmlParts.push(`
+            <div class="rounded-2xl bg-slate-900/85 border border-slate-800/90 overflow-hidden shadow-lg shadow-black/20">
+              <button type="button" data-toggle-phase="${phase.id}" class="w-full px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-900 hover:bg-slate-800/70 transition text-left cursor-pointer">
+                <div class="flex items-start sm:items-center gap-3">
+                  <svg class="w-5 h-5 text-slate-400 mt-0.5 sm:mt-0 transition-transform duration-200 shrink-0 ${isCollapsed ? '-rotate-90' : ''}" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <h3 class="text-sm sm:text-base font-extrabold text-white">${escapeHtml(phase.title)}</h3>
+                      <span class="text-xs font-semibold px-2 py-0.5 rounded-lg bg-slate-800 text-slate-300 border border-slate-700">${phase.period}</span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5">${escapeHtml(phase.subtitle)}</p>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-3 pl-8 sm:pl-0 shrink-0">
+                  <div class="text-right">
+                    <span class="text-xs font-bold text-slate-200 tabular-nums">${doneCount}/${totalCount}</span>
+                    <span class="text-[11px] text-slate-400 ml-1 tabular-nums">(${pct}%)</span>
+                  </div>
+                  <div class="w-24 sm:w-28 h-2 bg-slate-800 rounded-full overflow-hidden">
+                    <div class="h-full bg-gradient-to-r from-[#107C10] to-emerald-400 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+                  </div>
+                </div>
+              </button>
+
+              <div class="${isCollapsed ? 'hidden' : 'p-3 sm:p-4 pt-1 space-y-2.5 border-t border-slate-800/80'}">
+                ${cardsHtml}
+              </div>
+            </div>
+          `);
+        }
+
+        container.innerHTML = htmlParts.join('');
+      }
+
+      /* =========================================================================
+       * RENDERIZAÇÃO: ABA 2 — LISTA 2 (INFINITOS & RESPIRO)
+       * ========================================================================= */
+      function renderInfiniteList() {
+        const grid = document.getElementById('infiniteGamesGrid');
+
+        grid.innerHTML = state.infiniteGames.map(inf => {
+          const isPinned = state.slot2Id === inf.id;
+          const goalsHtml = inf.goals.length > 0
+            ? `
+              <div class="space-y-2 pt-1">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Metas Pessoais</p>
+                ${inf.goals.map(gl => `
+                  <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-950/80 border border-slate-800/90 hover:border-slate-700 cursor-pointer select-none transition">
+                    <input type="checkbox" data-inf-goal="${inf.id}::${gl.id}" ${gl.done ? 'checked' : ''} class="mt-0.5 w-4 h-4 rounded accent-emerald-500 shrink-0" />
+                    <span class="text-xs sm:text-sm leading-snug ${gl.done ? 'line-through text-slate-500' : 'text-slate-200'}">${escapeHtml(gl.text)}</span>
+                  </label>
+                `).join('')}
+              </div>
+            `
+            : '';
+
+          return `
+            <div class="rounded-2xl border p-4 sm:p-5 flex flex-col justify-between gap-4 transition ${
+              isPinned
+                ? 'bg-gradient-to-br from-slate-900 to-cyan-950/35 border-cyan-500/45 shadow-lg shadow-cyan-950/25'
+                : 'bg-slate-900/85 border-slate-800/90 hover:border-slate-700'
+            }">
+              <div class="space-y-3">
+                <div class="flex items-start justify-between gap-3">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <h3 class="text-base sm:text-lg font-extrabold text-white">${escapeHtml(inf.title)}</h3>
+                      ${platformBadgeHtml(inf.platform)}
+                      ${buyBadgeHtml(inf.toBuy, inf.bought, `data-toggle-inf-buy="${inf.id}"`)}
+                      ${addedBadgeHtml(inf.added)}
+                    </div>
+                    <span class="inline-block text-xs font-medium text-cyan-300/90 mt-1">${escapeHtml(inf.category)}</span>
+                  </div>
+
+                  <button type="button" data-pin-slot2="${inf.id}" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition shrink-0 cursor-pointer ${
+                    isPinned
+                      ? 'bg-cyan-600 text-white border-cyan-400 shadow-sm'
+                      : 'bg-slate-950 hover:bg-slate-800 text-slate-200 border-slate-700'
+                  }">
+                    📌 ${isPinned ? 'No Slot 2' : 'Fixar no Slot 2'}
+                  </button>
+                </div>
+
+                <div class="rounded-xl bg-slate-950/60 border border-slate-800/80 px-3 py-2 text-xs text-slate-300 leading-relaxed">
+                  💡 ${escapeHtml(inf.note)}
+                </div>
+
+                ${goalsHtml}
+              </div>
+
+              <div class="space-y-3 pt-3 border-t border-slate-800/80">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-semibold text-slate-400">Horas registradas:</span>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" data-inf-hours-delta="${inf.id}::-1" class="w-8 h-8 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 text-slate-300 font-bold text-sm cursor-pointer">−</button>
+                    <input type="number" min="0" step="0.5" value="${inf.hours}" data-inf-hours-input="${inf.id}" aria-label="Horas em ${escapeHtml(inf.title)}" class="w-20 px-2.5 py-1.5 text-center rounded-lg bg-slate-950 border border-slate-700 text-sm font-bold text-white tabular-nums focus:outline-none focus:border-cyan-500" />
+                    <button type="button" data-inf-hours-delta="${inf.id}::1" class="w-8 h-8 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 text-cyan-300 font-bold text-sm cursor-pointer">+</button>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="sr-only" for="inf-note-${inf.id}">Anotações para ${escapeHtml(inf.title)}</label>
+                  <textarea id="inf-note-${inf.id}" rows="2" data-inf-notes="${inf.id}" placeholder="Anotações livres (sementes, builds, dia/estação, metas próprias)..." class="w-full px-3 py-2 rounded-xl bg-slate-950/90 border border-slate-800 text-xs sm:text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-500 resize-y">${escapeHtml(inf.notes)}</textarea>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const badgesEl = document.getElementById('localMultiBadges');
+        badgesEl.innerHTML = LOCAL_MULTIPLAYER_GAMES.map(item => `
+          <button type="button" data-jump-story-search="${escapeHtml(item.search)}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-200 border border-indigo-400/30 transition cursor-pointer">
+            <span>🕹️</span> ${escapeHtml(item.label)}
+          </button>
+        `).join('');
+      }
+
+      /* =========================================================================
+       * RENDERIZAÇÃO: ABA 3 — LISTA 3 (GUIA DE COMPRAS — 13 JOGOS)
+       * ========================================================================= */
+      function renderShoppingList() {
+        const total = DEFAULT_SHOPPING_GUIDE.length;
+        const boughtCount = DEFAULT_SHOPPING_GUIDE.filter(isShoppingItemBought).length;
+        const missingCount = total - boughtCount;
+        const totalSpent = DEFAULT_SHOPPING_GUIDE.reduce((sum, item) => {
+          const v = parseFloat(state.shoppingPrices[item.id]);
+          return sum + (isNaN(v) || v < 0 ? 0 : v);
+        }, 0);
+
+        document.getElementById('buySummaryProgress').textContent = `${boughtCount} / ${total} Comprados`;
+        document.getElementById('buySummaryMissing').textContent = missingCount === 0 ? 'Todos comprados! 🎉' : `Faltam ${missingCount} ${missingCount === 1 ? 'jogo' : 'jogos'}`;
+        document.getElementById('buySummarySpent').textContent = formatBRL(totalSpent);
+
+        document.querySelectorAll('.buy-filter-btn').forEach(btn => {
+          const active = btn.dataset.buyFilter === ui.buyFilter;
+          btn.className = `buy-filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer ${
+            active
+              ? 'bg-amber-500/20 text-amber-200 border border-amber-400/45'
+              : 'bg-slate-950 text-slate-300 border border-slate-800 hover:bg-slate-800'
+          }`;
+        });
+
+        const filtered = DEFAULT_SHOPPING_GUIDE.filter(item => {
+          const bought = isShoppingItemBought(item);
+          if (ui.buyFilter === 'pending' && bought) return false;
+          if (ui.buyFilter === 'bought' && !bought) return false;
+          if (ui.buyFilter === 'PC' && item.platform !== 'PC') return false;
+          if (ui.buyFilter === 'Xbox' && item.platform !== 'Xbox') return false;
+          return true;
+        });
+
+        document.getElementById('buyFilterCount').textContent = `Exibindo ${filtered.length} de ${total} itens`;
+
+        const container = document.getElementById('shoppingListContainer');
+        if (filtered.length === 0) {
+          container.innerHTML = `
+            <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-10 text-center space-y-2">
+              <p class="text-2xl">🛒</p>
+              <p class="text-base font-bold text-white">Nenhum item neste filtro</p>
+              <p class="text-xs sm:text-sm text-slate-400">Altere o filtro acima para visualizar os outros jogos da lista de compras.</p>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = filtered.map(item => {
+          const bought = isShoppingItemBought(item);
+          const priceVal = state.shoppingPrices[item.id] ?? '';
+
+          return `
+            <div class="rounded-2xl border p-4 sm:p-5 transition ${
+              bought
+                ? 'bg-emerald-950/20 border-emerald-500/35'
+                : 'bg-slate-900/90 border-slate-800 hover:border-slate-700'
+            }">
+              <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+                <div class="flex items-start gap-3.5 flex-1 min-w-0">
+                  <button type="button" data-buy-toggle="${item.id}" title="${bought ? 'Marcar como pendente' : 'Marcar como comprado'}" class="mt-0.5 w-7 h-7 rounded-xl border flex items-center justify-center shrink-0 transition cursor-pointer ${
+                    bought
+                      ? 'bg-emerald-600 border-emerald-400 text-white shadow-sm'
+                      : 'bg-slate-950 border-amber-500/50 hover:border-amber-400 text-transparent'
+                  }">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                  </button>
+
+                  <div class="space-y-2 min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <h3 class="text-base sm:text-lg font-extrabold ${bought ? 'text-emerald-300 line-through decoration-emerald-500/60' : 'text-white'}">
+                        ${escapeHtml(item.title)}
+                      </h3>
+                      ${platformBadgeHtml(item.platform)}
+                      ${addedBadgeHtml(item.added)}
+                      <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700">${escapeHtml(item.locationLabel)}</span>
+                      ${bought
+                        ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/35">✅ COMPRADO</span>`
+                        : `<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/35">🛒 PENDENTE</span>`
+                      }
+                    </div>
+
+                    <div class="inline-flex flex-wrap items-center gap-1.5 rounded-xl bg-slate-950/90 border border-amber-500/25 px-3 py-1.5">
+                      <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Versão Recomendada:</span>
+                      <span class="text-xs sm:text-sm font-bold text-white">${escapeHtml(item.recommendedVersion)}</span>
+                    </div>
+
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                      ${escapeHtml(item.details)}
+                    </p>
+                  </div>
+                </div>
+
+                <div class="pl-10 lg:pl-0 lg:w-44 shrink-0 flex flex-row lg:flex-col items-center lg:items-stretch justify-between gap-2">
+                  <label for="price-${item.id}" class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                    Preço pago (R$)
+                  </label>
+                  <div class="relative w-36 lg:w-full">
+                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500">R$</span>
+                    <input id="price-${item.id}" type="number" min="0" step="0.01" placeholder="0,00" value="${escapeHtml(priceVal)}" data-buy-price="${item.id}" class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm font-semibold text-white tabular-nums focus:outline-none focus:border-amber-500" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      /* =========================================================================
+       * RENDERIZAÇÃO: ABA 4 — PROTOCOLO DE SAVE (CHECKLIST INTERATIVO)
+       * ========================================================================= */
+      function renderProtocolSteps() {
+        const listEl = document.getElementById('protocolStepsList');
+        const allChecked = PROTOCOL_STEPS.every(s => !!state.protocolChecks[s.id]);
+
+        listEl.innerHTML = PROTOCOL_STEPS.map(step => {
+          const checked = !!state.protocolChecks[step.id];
+          return `
+            <label class="flex items-start gap-3 p-3 rounded-xl border transition cursor-pointer select-none ${
+              checked
+                ? 'bg-emerald-950/25 border-emerald-500/35'
+                : 'bg-slate-900/90 border-slate-800 hover:border-slate-700'
+            }">
+              <input type="checkbox" data-protocol-step="${step.id}" ${checked ? 'checked' : ''} class="mt-0.5 w-4 h-4 rounded accent-emerald-500 shrink-0" />
+              <div>
+                <p class="text-xs sm:text-sm font-bold ${checked ? 'text-emerald-300 line-through' : 'text-white'}">${escapeHtml(step.title)}</p>
+                <p class="text-xs text-slate-400 mt-0.5 leading-relaxed">${escapeHtml(step.desc)}</p>
+              </div>
+            </label>
+          `;
+        }).join('');
+
+        document.getElementById('protocolVerdictBanner').classList.toggle('hidden', !allChecked);
+      }
+
+      /* =========================================================================
+       * NAVEGAÇÃO POR ABAS
+       * ========================================================================= */
+      function renderTabs() {
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          const active = btn.dataset.tab === state.activeTab;
+          btn.className = `tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer ${
+            active
+              ? 'bg-gradient-to-r from-[#107C10]/90 to-emerald-600 text-white shadow-md shadow-emerald-950/60'
+              : 'text-slate-300 hover:text-white hover:bg-slate-800/80'
+          }`;
+        });
+
+        document.querySelectorAll('.tab-panel').forEach(panel => {
+          panel.classList.toggle('hidden', panel.id !== `panel-${state.activeTab}`);
+        });
+      }
+
+      function renderAll() {
+        renderTabs();
+        renderStats();
+        renderSlots();
+        renderStoryList();
+        renderInfiniteList();
+        renderShoppingList();
+        renderProtocolSteps();
+      }
+
+      /* =========================================================================
+       * MODAL: DETALHES & PROGRESSO PESSOAL (LISTA 1)
+       * ========================================================================= */
+      function renderModalStars(rating) {
+        const container = document.getElementById('modalStarsContainer');
+        container.innerHTML = [1, 2, 3, 4, 5].map(n => `
+          <button type="button" data-star-val="${n}" aria-label="${n} estrelas" class="p-1 text-2xl transition hover:scale-110 cursor-pointer ${
+            n <= rating ? 'text-amber-400' : 'text-slate-700 hover:text-slate-500'
+          }">★</button>
+        `).join('');
+      }
+
+      function openDetailsModal(storyId) {
+        const g = getStoryGame(storyId);
+        if (!g) return;
+        ui.editingStoryId = storyId;
+        ui.modalRating = g.rating || 0;
+
+        document.getElementById('modalGameTitle').textContent = `#${padOrder(g.order)} — ${g.title}`;
+        document.getElementById('modalGameSub').textContent = `Fase ${g.phase} • ${g.year} • ${g.desc}`;
+        document.getElementById('modalBadgesRow').innerHTML = `
+          ${platformBadgeHtml(g.platform)}
+          ${addedBadgeHtml(g.added)}
+          ${g.isExtra ? '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">EXTRA</span>' : ''}
+        `;
+
+        const tipBox = document.getElementById('modalFixedTipBox');
+        if (g.tip) {
+          tipBox.classList.remove('hidden');
+          document.getElementById('modalFixedTipText').textContent = g.tip;
+        } else {
+          tipBox.classList.add('hidden');
+        }
+
+        const buyEntry = getShoppingEntryByTarget('story', g.id);
+        const buyBox = document.getElementById('modalBuyGuideBox');
+        if (buyEntry || g.toBuy) {
+          buyBox.classList.remove('hidden');
+          document.getElementById('modalBuyVersion').textContent = buyEntry ? buyEntry.recommendedVersion : 'Jogo marcado para comprar';
+          document.getElementById('modalBuyDetails').textContent = buyEntry ? buyEntry.details : 'Você marcou este jogo extra como pendente de compra.';
+          updateModalBoughtButton(g.bought);
+        } else {
+          buyBox.classList.add('hidden');
+        }
+
+        document.getElementById('modalStatusSelect').value = g.status;
+        document.getElementById('modalHoursInput').value = g.hours || 0;
+        document.getElementById('modalSaveState').value = g.saveState || 'nao_iniciado';
+        document.getElementById('modalWhereStopped').value = g.whereStopped || '';
+        document.getElementById('modalNotes').value = g.notes || '';
+        renderModalStars(ui.modalRating);
+
+        document.getElementById('modalDeleteExtraBtn').classList.toggle('hidden', !g.isExtra);
+
+        const pinBtn = document.getElementById('modalPinSlot1Btn');
+        pinBtn.textContent = state.slot1Id === g.id ? '📌 Já fixado no Slot 1' : '📌 Fixar no Slot 1';
+
+        const modal = document.getElementById('detailsModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function updateModalBoughtButton(bought) {
+        const btn = document.getElementById('modalToggleBoughtBtn');
+        if (bought) {
+          btn.textContent = '✅ Comprado (clique para desfazer)';
+          btn.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30 transition cursor-pointer';
+        } else {
+          btn.textContent = '🛒 Marcar como Comprado';
+          btn.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-200 border border-amber-500/40 hover:bg-amber-500/30 transition cursor-pointer';
+        }
+      }
+
+      function saveAndCloseDetailsModal() {
+        const g = getStoryGame(ui.editingStoryId);
+        if (g) {
+          g.status = document.getElementById('modalStatusSelect').value;
+          const h = parseFloat(document.getElementById('modalHoursInput').value);
+          g.hours = isNaN(h) || h < 0 ? 0 : Math.round(h * 10) / 10;
+          g.saveState = document.getElementById('modalSaveState').value;
+          g.rating = ui.modalRating;
+          g.whereStopped = document.getElementById('modalWhereStopped').value.trim();
+          g.notes = document.getElementById('modalNotes').value.trim();
+          saveState();
+          renderAll();
+          showToast(`Progresso salvo para ${g.title}.`, 'success');
+        }
+        closeDetailsModal();
+      }
+
+      function closeDetailsModal() {
+        const modal = document.getElementById('detailsModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        ui.editingStoryId = null;
+      }
+
+      /* =========================================================================
+       * EXPORTAR & IMPORTAR BACKUP (.JSON) + FACTORY RESET
+       * ========================================================================= */
+      function exportBackupJson() {
+        try {
+          const payload = {
+            app: 'Central da Maratona Gamer',
+            exportedAt: new Date().toISOString(),
+            data: state
+          };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          const dateStr = new Date().toISOString().slice(0, 10);
+          a.href = url;
+          a.download = `backup-maratona-gamer-${dateStr}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('Backup (.json) exportado com sucesso!', 'success');
+        } catch (err) {
+          console.error(err);
+          showToast('Erro ao exportar backup.', 'error');
+        }
+      }
+
+      function triggerImportBackup() {
+        const input = document.getElementById('importFileInput');
+        input.value = '';
+        input.click();
+      }
+
+      function handleImportFile(event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          try {
+            const parsed = JSON.parse(e.target.result);
+            const importedState = parsed && parsed.data ? parsed.data : parsed;
+
+            if (!importedState || !Array.isArray(importedState.storyGames) || !Array.isArray(importedState.infiniteGames)) {
+              throw new Error('Formato de arquivo inválido.');
+            }
+
+            state = normalizeState(importedState);
+            saveState();
+            renderAll();
+            showToast('Backup importado e sincronizado na nuvem!', 'success');
+          } catch (err) {
+            console.error(err);
+            showToast('Arquivo inválido! Selecione um backup .json gerado por esta aplicação.', 'error');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      function openResetModal() {
+        const modal = document.getElementById('resetModal');
+        document.getElementById('resetStep1Check').checked = false;
+        document.getElementById('resetStep2Box').classList.add('hidden');
+        document.getElementById('resetStep2Input').value = '';
+        document.getElementById('confirmResetBtn').disabled = true;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeResetModal() {
+        const modal = document.getElementById('resetModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function checkResetUnlock() {
+        const step1 = document.getElementById('resetStep1Check').checked;
+        const step2Box = document.getElementById('resetStep2Box');
+        const step2Val = document.getElementById('resetStep2Input').value.trim().toUpperCase();
+        step2Box.classList.toggle('hidden', !step1);
+        document.getElementById('confirmResetBtn').disabled = !(step1 && step2Val === 'RESETAR');
+      }
+
+      /* =========================================================================
+       * EVENTOS GLOBAIS E DELEGAÇÃO
+       * ========================================================================= */
+      function bindEvents() {
+        document.getElementById('headerExportBtn').addEventListener('click', exportBackupJson);
+        document.getElementById('tabExportBtn').addEventListener('click', exportBackupJson);
+        document.getElementById('headerImportBtn').addEventListener('click', triggerImportBackup);
+        document.getElementById('tabImportBtn').addEventListener('click', triggerImportBackup);
+        document.getElementById('importFileInput').addEventListener('change', handleImportFile);
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.activeTab = btn.dataset.tab;
+            saveLocalOnly();
+            renderTabs();
+          });
+        });
+
+        document.getElementById('storySearch').addEventListener('input', e => {
+          ui.storySearch = e.target.value;
+          renderStoryList();
+        });
+        document.getElementById('filterStatus').addEventListener('change', e => {
+          ui.filterStatus = e.target.value;
+          renderStoryList();
+        });
+        document.getElementById('filterPlatform').addEventListener('change', e => {
+          ui.filterPlatform = e.target.value;
+          renderStoryList();
+        });
+        document.getElementById('filterTag').addEventListener('change', e => {
+          ui.filterTag = e.target.value;
+          renderStoryList();
+        });
+        document.getElementById('filterPhase').addEventListener('change', e => {
+          ui.filterPhase = e.target.value;
+          renderStoryList();
+        });
+
+        document.getElementById('clearStoryFiltersBtn').addEventListener('click', () => {
+          ui.storySearch = '';
+          ui.filterStatus = 'all';
+          ui.filterPlatform = 'all';
+          ui.filterTag = 'all';
+          ui.filterPhase = 'all';
+          document.getElementById('storySearch').value = '';
+          document.getElementById('filterStatus').value = 'all';
+          document.getElementById('filterPlatform').value = 'all';
+          document.getElementById('filterTag').value = 'all';
+          document.getElementById('filterPhase').value = 'all';
+          renderStoryList();
+        });
+
+        document.getElementById('toggleAllPhasesBtn').addEventListener('click', () => {
+          const allCollapsed = PHASES.every(p => state.collapsedPhases[p.id]);
+          PHASES.forEach(p => {
+            state.collapsedPhases[p.id] = !allCollapsed;
+          });
+          saveState();
+          renderStoryList();
+        });
+
+        document.getElementById('buyFilterButtons').addEventListener('click', e => {
+          const btn = e.target.closest('[data-buy-filter]');
+          if (!btn) return;
+          ui.buyFilter = btn.dataset.buyFilter;
+          renderShoppingList();
+        });
+
+        document.getElementById('resetProtocolBtn').addEventListener('click', () => {
+          state.protocolChecks = { p1: false, p2: false, p3: false, p4: false };
+          saveState();
+          renderProtocolSteps();
+          showToast('Teste dos 30 minutos resetado.', 'info');
+        });
+
+        document.addEventListener('click', e => {
+          const phaseBtn = e.target.closest('[data-toggle-phase]');
+          if (phaseBtn) {
+            const pId = phaseBtn.dataset.togglePhase;
+            state.collapsedPhases[pId] = !state.collapsedPhases[pId];
+            saveState();
+            renderStoryList();
+            return;
+          }
+
+          const doneBtn = e.target.closest('[data-quick-done]');
+          if (doneBtn) {
+            const g = getStoryGame(doneBtn.dataset.quickDone);
+            if (!g) return;
+            g.status = g.status === 'zerado' ? 'pendente' : 'zerado';
+            if (g.status === 'zerado' && state.slot1Id === g.id) {
+              const next = getNextUnfinishedStory(g.id);
+              state.slot1Id = next ? next.id : null;
+            }
+            saveState();
+            renderAll();
+            showToast(g.status === 'zerado' ? `🎉 ${g.title} marcado como Zerado!` : `${g.title} voltou para Pendente.`, g.status === 'zerado' ? 'success' : 'info');
+            return;
+          }
+
+          const pin1Btn = e.target.closest('[data-pin-slot1]');
+          if (pin1Btn) {
+            const g = getStoryGame(pin1Btn.dataset.pinSlot1);
+            if (!g) return;
+            state.slot1Id = g.id;
+            if (g.status === 'pendente') g.status = 'jogando';
+            saveState();
+            renderAll();
+            showToast(`📌 ${g.title} fixado no Slot 1!`, 'success');
+            return;
+          }
+
+          const compNextBtn = e.target.closest('[data-complete-next]');
+          if (compNextBtn) {
+            const g = getStoryGame(compNextBtn.dataset.completeNext);
+            if (!g) return;
+            g.status = 'zerado';
+            const next = getNextUnfinishedStory(g.id);
+            if (next) {
+              state.slot1Id = next.id;
+              if (next.status === 'pendente') next.status = 'jogando';
+              showToast(`🎉 ${g.title} zerado! Próximo no Slot 1: ${next.title}`, 'success');
+            } else {
+              state.slot1Id = null;
+              showToast(`🏆 ${g.title} zerado! Você concluiu toda a Lista 1!`, 'success');
+            }
+            saveState();
+            renderAll();
+            return;
+          }
+
+          const detailsBtn = e.target.closest('[data-open-details]');
+          if (detailsBtn) {
+            openDetailsModal(detailsBtn.dataset.openDetails);
+            return;
+          }
+
+          const toggleStoryBuy = e.target.closest('[data-toggle-story-buy]');
+          if (toggleStoryBuy) {
+            const g = getStoryGame(toggleStoryBuy.dataset.toggleStoryBuy);
+            if (!g) return;
+            g.bought = !g.bought;
+            saveState();
+            renderAll();
+            showToast(g.bought ? `✅ ${g.title} marcado como Comprado!` : `🛒 ${g.title} voltou para a Lista de Compras.`, g.bought ? 'success' : 'info');
+            return;
+          }
+
+          const toggleInfBuy = e.target.closest('[data-toggle-inf-buy]');
+          if (toggleInfBuy) {
+            const inf = getInfiniteGame(toggleInfBuy.dataset.toggleInfBuy);
+            if (!inf) return;
+            inf.bought = !inf.bought;
+            saveState();
+            renderAll();
+            showToast(inf.bought ? `✅ ${inf.title} marcado como Comprado!` : `🛒 ${inf.title} voltou para a Lista de Compras.`, inf.bought ? 'success' : 'info');
+            return;
+          }
+
+          const buyToggle = e.target.closest('[data-buy-toggle]');
+          if (buyToggle) {
+            const entry = DEFAULT_SHOPPING_GUIDE.find(i => i.id === buyToggle.dataset.buyToggle);
+            if (!entry) return;
+            const nextVal = !isShoppingItemBought(entry);
+            setShoppingItemBought(entry, nextVal);
+            saveState();
+            renderAll();
+            showToast(nextVal ? `✅ ${entry.title} marcado como Comprado!` : `🛒 ${entry.title} marcado como pendente de compra.`, nextVal ? 'success' : 'info');
+            return;
+          }
+
+          const pin2Btn = e.target.closest('[data-pin-slot2]');
+          if (pin2Btn) {
+            const inf = getInfiniteGame(pin2Btn.dataset.pinSlot2);
+            if (!inf) return;
+            state.slot2Id = inf.id;
+            saveState();
+            renderSlots();
+            renderInfiniteList();
+            showToast(`📌 ${inf.title} fixado no Slot 2!`, 'info');
+            return;
+          }
+
+          const slot2Add1h = e.target.closest('[data-slot2-add1h]');
+          if (slot2Add1h) {
+            const inf = getInfiniteGame(slot2Add1h.dataset.slot2Add1h);
+            if (!inf) return;
+            inf.hours = Math.round(((Number(inf.hours) || 0) + 1) * 10) / 10;
+            saveState();
+            renderStats();
+            renderSlots();
+            renderInfiniteList();
+            showToast(`+1h registrada em ${inf.title} (${formatHours(inf.hours)}).`, 'info');
+            return;
+          }
+
+          if (e.target.closest('#slot2GoToTabBtn')) {
+            state.activeTab = 'infinitos';
+            saveLocalOnly();
+            renderTabs();
+            document.getElementById('panel-infinitos').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            return;
+          }
+
+          const infDelta = e.target.closest('[data-inf-hours-delta]');
+          if (infDelta) {
+            const [infId, deltaStr] = infDelta.dataset.infHoursDelta.split('::');
+            const inf = getInfiniteGame(infId);
+            if (!inf) return;
+            const nextH = Math.max(0, (Number(inf.hours) || 0) + Number(deltaStr));
+            inf.hours = Math.round(nextH * 10) / 10;
+            saveState();
+            renderStats();
+            renderSlots();
+            renderInfiniteList();
+            return;
+          }
+
+          const jumpBadge = e.target.closest('[data-jump-story-search]');
+          if (jumpBadge) {
+            ui.storySearch = jumpBadge.dataset.jumpStorySearch;
+            ui.filterStatus = 'all';
+            ui.filterPlatform = 'all';
+            ui.filterTag = 'all';
+            ui.filterPhase = 'all';
+            document.getElementById('storySearch').value = ui.storySearch;
+            document.getElementById('filterStatus').value = 'all';
+            document.getElementById('filterPlatform').value = 'all';
+            document.getElementById('filterTag').value = 'all';
+            document.getElementById('filterPhase').value = 'all';
+            state.activeTab = 'historia';
+            saveLocalOnly();
+            renderTabs();
+            renderStoryList();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast(`Filtrando "${ui.storySearch}" na Lista 1.`, 'info');
+            return;
+          }
+
+          const starBtn = e.target.closest('[data-star-val]');
+          if (starBtn) {
+            ui.modalRating = Number(starBtn.dataset.starVal);
+            renderModalStars(ui.modalRating);
+            return;
+          }
+        });
+
+        document.addEventListener('change', e => {
+          if (e.target.matches('[data-status-select]')) {
+            const g = getStoryGame(e.target.dataset.statusSelect);
+            if (!g) return;
+            g.status = e.target.value;
+            if (g.status === 'jogando' && !state.slot1Id) {
+              state.slot1Id = g.id;
+            }
+            saveState();
+            renderAll();
+            return;
+          }
+
+          if (e.target.id === 'slot2QuickSelect') {
+            state.slot2Id = e.target.value;
+            saveState();
+            renderSlots();
+            renderInfiniteList();
+            const inf = getInfiniteGame(state.slot2Id);
+            if (inf) showToast(`Slot 2 alterado para ${inf.title}.`, 'info');
+            return;
+          }
+
+          if (e.target.matches('[data-inf-goal]')) {
+            const [infId, goalId] = e.target.dataset.infGoal.split('::');
+            const inf = getInfiniteGame(infId);
+            if (!inf) return;
+            const gl = inf.goals.find(item => item.id === goalId);
+            if (gl) {
+              gl.done = e.target.checked;
+              saveState();
+              renderSlots();
+              renderInfiniteList();
+            }
+            return;
+          }
+
+          if (e.target.matches('[data-protocol-step]')) {
+            const stepId = e.target.dataset.protocolStep;
+            state.protocolChecks[stepId] = e.target.checked;
+            saveState();
+            renderProtocolSteps();
+            return;
+          }
+        });
+
+        document.addEventListener('input', e => {
+          if (e.target.matches('[data-inf-hours-input]')) {
+            const inf = getInfiniteGame(e.target.dataset.infHoursInput);
+            if (!inf) return;
+            const val = parseFloat(e.target.value);
+            inf.hours = isNaN(val) || val < 0 ? 0 : val;
+            saveState(500);
+            renderStats();
+            renderSlots();
+            return;
+          }
+
+          if (e.target.matches('[data-inf-notes]')) {
+            const inf = getInfiniteGame(e.target.dataset.infNotes);
+            if (!inf) return;
+            inf.notes = e.target.value;
+            saveState(500);
+            return;
+          }
+
+          if (e.target.matches('[data-buy-price]')) {
+            const buyId = e.target.dataset.buyPrice;
+            const raw = e.target.value;
+            if (raw === '') {
+              delete state.shoppingPrices[buyId];
+            } else {
+              const num = parseFloat(raw);
+              state.shoppingPrices[buyId] = isNaN(num) || num < 0 ? 0 : num;
+            }
+            saveState(500);
+            renderStats();
+            const totalSpent = DEFAULT_SHOPPING_GUIDE.reduce((sum, item) => {
+              const v = parseFloat(state.shoppingPrices[item.id]);
+              return sum + (isNaN(v) || v < 0 ? 0 : v);
+            }, 0);
+            document.getElementById('buySummarySpent').textContent = formatBRL(totalSpent);
+            return;
+          }
+        });
+
+        document.getElementById('closeDetailsModal').addEventListener('click', closeDetailsModal);
+        document.getElementById('modalSaveCloseBtn').addEventListener('click', saveAndCloseDetailsModal);
+        document.getElementById('detailsModal').addEventListener('click', e => {
+          if (e.target.id === 'detailsModal') closeDetailsModal();
+        });
+
+        document.getElementById('modalAdd1h').addEventListener('click', () => {
+          const inp = document.getElementById('modalHoursInput');
+          inp.value = Math.round(((parseFloat(inp.value) || 0) + 1) * 10) / 10;
+        });
+        document.getElementById('modalAdd5h').addEventListener('click', () => {
+          const inp = document.getElementById('modalHoursInput');
+          inp.value = Math.round(((parseFloat(inp.value) || 0) + 5) * 10) / 10;
+        });
+        document.getElementById('modalClearStarsBtn').addEventListener('click', () => {
+          ui.modalRating = 0;
+          renderModalStars(0);
+        });
+        document.getElementById('modalToggleBoughtBtn').addEventListener('click', () => {
+          const g = getStoryGame(ui.editingStoryId);
+          if (!g) return;
+          g.bought = !g.bought;
+          updateModalBoughtButton(g.bought);
+          saveState();
+          renderAll();
+        });
+        document.getElementById('modalPinSlot1Btn').addEventListener('click', () => {
+          const g = getStoryGame(ui.editingStoryId);
+          if (!g) return;
+          state.slot1Id = g.id;
+          if (document.getElementById('modalStatusSelect').value === 'pendente') {
+            document.getElementById('modalStatusSelect').value = 'jogando';
+          }
+          document.getElementById('modalPinSlot1Btn').textContent = '📌 Já fixado no Slot 1';
+          saveAndCloseDetailsModal();
+        });
+        document.getElementById('modalDeleteExtraBtn').addEventListener('click', () => {
+          const g = getStoryGame(ui.editingStoryId);
+          if (!g || !g.isExtra) return;
+          state.storyGames = state.storyGames.filter(item => item.id !== g.id);
+          if (state.slot1Id === g.id) state.slot1Id = null;
+          saveState();
+          closeDetailsModal();
+          renderAll();
+          showToast(`Jogo extra "${g.title}" removido.`, 'warn');
+        });
+
+        const addExtraModal = document.getElementById('addExtraModal');
+        const closeAddExtra = () => {
+          addExtraModal.classList.add('hidden');
+          addExtraModal.classList.remove('flex');
+        };
+        document.getElementById('openAddExtraBtn').addEventListener('click', () => {
+          document.getElementById('addExtraForm').reset();
+          document.getElementById('extraYear').value = 2026;
+          document.getElementById('extraPhase').value = '5';
+          addExtraModal.classList.remove('hidden');
+          addExtraModal.classList.add('flex');
+          document.getElementById('extraTitle').focus();
+        });
+        document.getElementById('closeAddExtraModal').addEventListener('click', closeAddExtra);
+        document.getElementById('cancelAddExtraBtn').addEventListener('click', closeAddExtra);
+        addExtraModal.addEventListener('click', e => {
+          if (e.target.id === 'addExtraModal') closeAddExtra();
+        });
+        document.getElementById('addExtraForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const title = document.getElementById('extraTitle').value.trim();
+          if (!title) return;
+          const maxOrder = state.storyGames.reduce((m, g) => Math.max(m, g.order), 0);
+          const newGame = {
+            id: `extra-${Date.now()}`,
+            order: maxOrder + 1,
+            phase: Number(document.getElementById('extraPhase').value) || 5,
+            title,
+            year: Number(document.getElementById('extraYear').value) || 2026,
+            platform: document.getElementById('extraPlatform').value,
+            desc: document.getElementById('extraDesc').value.trim() || 'Jogo extra adicionado manualmente',
+            tip: document.getElementById('extraTip').value.trim() || '',
+            toBuy: document.getElementById('extraToBuy').checked,
+            added: true,
+            bought: false,
+            status: 'pendente',
+            hours: 0,
+            rating: 0,
+            saveState: 'nao_iniciado',
+            whereStopped: '',
+            notes: '',
+            isExtra: true
+          };
+          state.storyGames.push(newGame);
+          state.collapsedPhases[newGame.phase] = false;
+          saveState();
+          closeAddExtra();
+          renderAll();
+          showToast(`➕ "${newGame.title}" adicionado à Fase ${newGame.phase}!`, 'success');
+        });
+
+        document.getElementById('openFactoryResetBtn').addEventListener('click', openResetModal);
+        document.getElementById('closeResetModal').addEventListener('click', closeResetModal);
+        document.getElementById('cancelResetBtn').addEventListener('click', closeResetModal);
+        document.getElementById('resetModal').addEventListener('click', e => {
+          if (e.target.id === 'resetModal') closeResetModal();
+        });
+        document.getElementById('resetStep1Check').addEventListener('change', checkResetUnlock);
+        document.getElementById('resetStep2Input').addEventListener('input', checkResetUnlock);
+        document.getElementById('confirmResetBtn').addEventListener('click', () => {
+          try {
+            localStorage.removeItem(STORAGE_KEY);
+          } catch (err) {
+            console.error(err);
+          }
+          state = buildInitialState();
+          saveState();
+          closeResetModal();
+          renderAll();
+          showToast('Dados restaurados para o padrão original em todos os dispositivos.', 'warn');
+        });
+
+        document.addEventListener('keydown', e => {
+          if (e.key === 'Escape') {
+            closeDetailsModal();
+            closeAddExtra();
+            closeResetModal();
+          }
+        });
+      }
+
+      /* =========================================================================
+       * INICIALIZAÇÃO
+       * ========================================================================= */
+      window.addEventListener('DOMContentLoaded', () => {
+        bindEvents();
+        renderAll();
+        initFirebaseSync();
+      });
+    })();
+  </script>
+</body>
+</html>
