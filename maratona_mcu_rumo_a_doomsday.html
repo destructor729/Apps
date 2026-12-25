@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maratona MCU • Rumo a Doomsday</title>
+
+    <!-- Favicon SVG embutido (claquete no mesmo estilo Opção 1) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23E62429'/%3E%3Cstop offset='100%25' stop-color='%23be123c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cg transform='translate(11,11) scale(1.75)' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z'/%3E%3C/g%3E%3C/svg%3E">
+
+    <!-- Firebase SDK (Compat) para sincronização em nuvem -->
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fonte Inter do Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        mcu: {
+                            red: '#E62429',
+                            redDark: '#B3161B',
+                            doom: '#10B981',
+                            doomDark: '#059669',
+                            bg: '#090B10',
+                            surface: '#11151E',
+                            card: '#161B26',
+                            border: '#232B3B'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Ajustes sutis de barra de rolagem e animações de acordeão */
+        body {
+            background-color: #090B10;
+            color: #F1F5F9;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090B10;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #232B3B;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+
+        /* Animação suave para expandir episódios */
+        .episodes-drawer {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .episodes-drawer.open {
+            grid-template-rows: 1fr;
+        }
+        .episodes-inner {
+            overflow: hidden;
+        }
+
+        /* Destaque temporário ao rolar para um item */
+        @keyframes pulseHighlight {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6); border-color: #10B981; }
+            50% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); border-color: #34D399; }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+        .highlight-flash {
+            animation: pulseHighlight 1.4s ease-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-mcu-red/30 selection:text-white pb-16">
+
+    <!-- Fundo decorativo sutil estilo Multiverso / Destino -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+        <div class="absolute -top-40 -left-32 w-96 h-96 bg-mcu-red/10 rounded-full blur-3xl"></div>
+        <div class="absolute top-1/4 -right-32 w-96 h-96 bg-mcu-doom/10 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-0 left-1/3 w-[32rem] h-64 bg-indigo-600/5 rounded-full blur-3xl"></div>
+    </div>
+
+    <!-- Cabeçalho Principal -->
+    <header class="sticky top-0 z-30 backdrop-blur-xl bg-mcu-bg/85 border-b border-mcu-border/80">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-mcu-red to-rose-700 flex items-center justify-center shadow-lg shadow-mcu-red/20 shrink-0">
+                    <!-- Ícone Claquete / Multiverso -->
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"/>
+                    </svg>
+                </div>
+                <div class="truncate">
+                    <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white truncate">
+                        Maratona MCU
+                        <span class="text-mcu-doom font-bold text-xs sm:text-sm ml-1.5 px-2 py-0.5 rounded-full bg-mcu-doom/15 border border-mcu-doom/30 align-middle">Doomsday</span>
+                    </h1>
+                    <p class="text-xs text-slate-400 truncate">Ordem exata das suas pastas (01–26) + Meta Final</p>
+                </div>
+            </div>
+
+            <!-- Status de Sincronização + Utilitários (Backup / Reset) -->
+            <div class="flex items-center gap-2 shrink-0">
+                <span id="sync-badge" title="Status da sincronização em nuvem" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-mcu-card border border-mcu-border text-[11px] font-semibold text-slate-300">
+                    <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+                    <span id="sync-text" class="hidden xs:inline sm:inline">Conectando...</span>
+                </span>
+                <button id="btn-backup" title="Salvar ou restaurar backup" class="p-2.5 sm:px-3 sm:py-2 rounded-xl bg-mcu-card hover:bg-slate-800 border border-mcu-border text-slate-300 hover:text-white text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/>
+                    </svg>
+                    <span class="hidden sm:inline">Backup</span>
+                </button>
+                <button id="btn-reset" title="Zerar progresso" class="p-2.5 rounded-xl bg-mcu-card hover:bg-rose-950/60 border border-mcu-border hover:border-rose-500/40 text-slate-400 hover:text-rose-400 transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
+
+        <!-- Painel de Progresso Geral -->
+        <section class="rounded-2xl bg-mcu-surface/90 border border-mcu-border p-4 sm:p-5 shadow-xl">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-4">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Progresso Geral da Maratona</span>
+                    <div class="flex items-baseline gap-2.5 mt-1">
+                        <span id="stat-percent" class="text-3xl sm:text-4xl font-black text-white tracking-tight">0%</span>
+                        <span id="stat-subtitle" class="text-xs sm:text-sm text-slate-400 font-medium">0 de 112 vídeos assistidos</span>
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-2 sm:gap-3 text-center">
+                    <div class="rounded-xl bg-mcu-card border border-mcu-border/80 px-3 py-2">
+                        <div id="stat-titles" class="text-sm sm:text-base font-extrabold text-white">0/27</div>
+                        <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Títulos</div>
+                    </div>
+                    <div class="rounded-xl bg-mcu-card border border-mcu-border/80 px-3 py-2">
+                        <div id="stat-movies" class="text-sm sm:text-base font-extrabold text-rose-400">0/13</div>
+                        <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Filmes/Esp.</div>
+                    </div>
+                    <div class="rounded-xl bg-mcu-card border border-mcu-border/80 px-3 py-2">
+                        <div id="stat-episodes" class="text-sm sm:text-base font-extrabold text-emerald-400">0/99</div>
+                        <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Episódios</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Barra de Progresso Animada -->
+            <div class="w-full h-3 bg-slate-900 rounded-full overflow-hidden border border-slate-800 p-0.5">
+                <div id="progress-bar-fill" class="h-full rounded-full bg-gradient-to-r from-mcu-red via-amber-500 to-mcu-doom transition-all duration-500 ease-out" style="width: 0%"></div>
+            </div>
+        </section>
+
+        <!-- Cartão "Onde Você Parou" (Próximo da Fila) -->
+        <section id="continue-card" class="rounded-2xl bg-gradient-to-br from-mcu-card via-mcu-surface to-emerald-950/30 border border-mcu-doom/35 p-4 sm:p-5 shadow-xl relative overflow-hidden">
+            <!-- Renderizado dinamicamente via JS -->
+        </section>
+
+        <!-- Barra de Filtros e Busca -->
+        <section class="space-y-3">
+            <div class="flex flex-col sm:flex-row gap-3">
+                <!-- Campo de Busca -->
+                <div class="relative flex-1">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                    <input id="search-input" type="text" placeholder="Buscar por número, filme, série ou episódio..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-mcu-surface border border-mcu-border focus:border-mcu-doom focus:outline-none focus:ring-2 focus:ring-mcu-doom/20 text-sm text-white placeholder-slate-500 transition">
+                </div>
+
+                <!-- Seletor de Fase -->
+                <select id="phase-filter" class="px-3.5 py-2.5 rounded-xl bg-mcu-surface border border-mcu-border focus:border-mcu-doom focus:outline-none text-sm text-slate-200 font-medium cursor-pointer">
+                    <option value="all">Todas as Fases</option>
+                    <option value="Fase 4">Fase 4 (01–05)</option>
+                    <option value="Fase 5">Fase 5 (06–18)</option>
+                    <option value="Fase 6">Fase 6 (19–27)</option>
+                </select>
+            </div>
+
+            <!-- Pills de Status / Tipo -->
+            <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+                <button data-filter="all" class="filter-pill active px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer">Todos</button>
+                <button data-filter="pending" class="filter-pill px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer">Pendentes</button>
+                <button data-filter="in_progress" class="filter-pill px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer">Em Andamento</button>
+                <button data-filter="completed" class="filter-pill px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer">Assistidos</button>
+                <button data-filter="series" class="filter-pill px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer">Só Séries</button>
+                <button data-filter="movies" class="filter-pill px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer">Filmes &amp; Especiais</button>
+            </div>
+        </section>
+
+        <!-- Lista Principal de Itens -->
+        <section id="items-container" class="space-y-3">
+            <!-- Renderizado dinamicamente via JS -->
+        </section>
+
+        <!-- Estado vazio quando filtro não encontra nada -->
+        <div id="empty-state" class="hidden text-center py-12 px-4 rounded-2xl bg-mcu-surface/60 border border-dashed border-mcu-border">
+            <p class="text-slate-300 font-semibold text-base">Nenhum título encontrado nesse filtro</p>
+            <p class="text-slate-500 text-sm mt-1">Tente limpar a busca ou selecionar "Todos" acima.</p>
+            <button id="btn-clear-filters" class="mt-4 px-4 py-2 rounded-xl bg-mcu-card hover:bg-slate-800 border border-mcu-border text-xs font-bold text-white transition cursor-pointer">
+                Limpar Filtros
+            </button>
+        </div>
+
+    </main>
+
+    <!-- Toast de Notificação -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900/95 border border-mcu-doom/50 text-white text-xs sm:text-sm font-semibold shadow-2xl flex items-center gap-2 opacity-0 pointer-events-none translate-y-3 transition-all duration-300">
+        <svg class="w-4 h-4 text-mcu-doom shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+        </svg>
+        <span id="toast-message">Salvo!</span>
+    </div>
+
+    <!-- Modal de Backup (Exportar / Importar) -->
+    <div id="modal-backup" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="w-full max-w-md rounded-2xl bg-mcu-surface border border-mcu-border p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 class="text-lg font-extrabold text-white">Backup do Progresso</h2>
+                <button id="close-backup" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+                Seu progresso já é sincronizado automaticamente na nuvem entre seus dispositivos e mantido em cache local. Use as opções abaixo se quiser guardar uma cópia extra em JSON.
+            </p>
+
+            <div class="space-y-2">
+                <label class="text-xs font-bold text-slate-300 uppercase tracking-wider">Código do seu Progresso (JSON)</label>
+                <textarea id="backup-textarea" rows="4" class="w-full rounded-xl bg-mcu-bg border border-mcu-border p-3 text-xs font-mono text-emerald-300 focus:outline-none focus:border-mcu-doom"></textarea>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+                <button id="btn-copy-backup" class="px-4 py-2.5 rounded-xl bg-mcu-card hover:bg-slate-800 border border-mcu-border text-xs font-bold text-white transition cursor-pointer">
+                    Copiar Código
+                </button>
+                <button id="btn-download-backup" class="px-4 py-2.5 rounded-xl bg-mcu-card hover:bg-slate-800 border border-mcu-border text-xs font-bold text-white transition cursor-pointer">
+                    Baixar .JSON
+                </button>
+            </div>
+
+            <div class="border-t border-mcu-border pt-3 space-y-2">
+                <button id="btn-restore-backup" class="w-full px-4 py-2.5 rounded-xl bg-mcu-doom hover:bg-mcu-doomDark text-xs font-extrabold text-slate-950 transition cursor-pointer">
+                    Restaurar a partir do Código Acima
+                </button>
+                <p id="backup-error" class="hidden text-xs text-rose-400 font-medium text-center"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmação de Reset (sem usar window.confirm) -->
+    <div id="modal-reset" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="w-full max-w-sm rounded-2xl bg-mcu-surface border border-rose-500/30 p-5 shadow-2xl space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="text-base font-extrabold text-white">Zerar toda a lista?</h2>
+                    <p class="text-xs text-slate-400 mt-0.5">Todos os filmes e episódios marcados voltarão para não assistidos em todos os dispositivos.</p>
+                </div>
+            </div>
+            <div class="flex items-center justify-end gap-2.5 pt-2">
+                <button id="cancel-reset" class="px-4 py-2 rounded-xl bg-mcu-card hover:bg-slate-800 border border-mcu-border text-xs font-bold text-slate-200 transition cursor-pointer">
+                    Cancelar
+                </button>
+                <button id="confirm-reset" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-bold text-white transition cursor-pointer">
+                    Sim, zerar tudo
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * CONFIGURAÇÃO DO FIREBASE (Sincronização em Tempo Real)
+         */
+        const firebaseConfig = {
+            apiKey: "AIzaSyDGsikoZDzzLG7DyEFfmCn08K7pcJxwXf0",
+            authDomain: "meus-projetos-5b163.firebaseapp.com",
+            projectId: "meus-projetos-5b163",
+            storageBucket: "meus-projetos-5b163.firebasestorage.app",
+            messagingSenderId: "675375874776",
+            appId: "1:675375874776:web:aadf99ab28c3ac542c8dad",
+            measurementId: "G-7W9XKTR9MS"
+        };
+
+        let db = null;
+        let cloudDocRef = null;
+
+        function setSyncStatus(status) {
+            const dot = document.getElementById('sync-dot');
+            const text = document.getElementById('sync-text');
+            if (!dot || !text) return;
+
+            if (status === 'synced') {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+                text.textContent = 'Sincronizado';
+            } else if (status === 'saving') {
+                dot.className = 'w-2 h-2 rounded-full bg-sky-400 animate-pulse shrink-0';
+                text.textContent = 'Salvando...';
+            } else if (status === 'connecting') {
+                dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0';
+                text.textContent = 'Conectando...';
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-rose-500 shrink-0';
+                text.textContent = 'Offline (local)';
+            }
+        }
+
+        /**
+         * Catálogo exato da maratona espelhando a numeração das pastas/arquivos do usuário (01 a 26)
+         * + Item 27 como meta final para reassistir Vingadores: Doomsday na versão digital.
+         */
+        const MCU_CATALOG = [
+            {
+                id: '01',
+                num: '01',
+                title: 'Thor: Amor e Trovão',
+                type: 'movie',
+                typeLabel: 'Filme',
+                phase: 'Fase 4',
+                year: '2022',
+                note: 'MP4 • 1h 59m'
+            },
+            {
+                id: '02',
+                num: '02',
+                title: 'Mulher-Hulk: Defensora de Heróis',
+                type: 'series',
+                typeLabel: 'Série',
+                phase: 'Fase 4',
+                year: '2022',
+                episodes: [
+                    'Uma Quantidade Normal de Raiva',
+                    'Lei Super-Humana',
+                    'O Povo contra Emil Blonsky',
+                    'Isso Não é Magia de Verdade?',
+                    'Malvada, Verde e Direto no Jeans',
+                    'Apenas Jen',
+                    'O Retiro',
+                    'Salto e Queda',
+                    'De Quem é Esse Programa?'
+                ]
+            },
+            {
+                id: '03',
+                num: '03',
+                title: 'Lobisomem na Noite',
+                type: 'special',
+                typeLabel: 'Especial',
+                phase: 'Fase 4',
+                year: '2022',
+                note: 'Apresentação Especial • 53m'
+            },
+            {
+                id: '04',
+                num: '04',
+                title: 'Pantera Negra: Wakanda Para Sempre',
+                type: 'movie',
+                typeLabel: 'Filme',
+                phase: 'Fase 4',
+                year: '2022',
+                note: 'MP4 • 2h 41m'
+            },
+            {
+                id: '05',
+                num: '05',
+                title: 'Guardiões da Galáxia: Especial de Festas',
+                type: 'special',
+                typeLabel: 'Especial',
+                phase: 'Fase 4',
+                year: '2022',
+                note: 'Apresentação Especial • 42m'
+            },
+            {
+                id: '06',
+                num: '06',
+                title: 'Homem-Formiga e a Vespa: Quantumania',
+                type: 'movie',
+                typeLabel: 'Filme',
+                phase: 'Fase 5',
+                year: '2023',
+                note: 'MP4 • 2h 04m'
+            },
+            {
+                id: '07',
+                num: '07',
+                title: 'Guardiões da Galáxia Vol. 3',
+                type: 'movie',
+                typeLabel: 'Filme',
+                phase: 'Fase 5',
+                year: '2023',
+                note: 'MP4 • 2h 30m'
+            },
+            {
+                id: '08',
+                num: '08',
+                title: 'Invasão Secreta',
+                type: 'series',
+                typeLabel: 'Série',
+                phase: 'Fase 5',
+                year: '2023',
+                episodes: [
+                    'Ressurreição',
+                    'Promessas',
+                    'Traído',
+                    'Amado',
+                    'Colheita',
+                    'Lar'
+                ]
+            },
+            {
+                id: '09',
+                num: '09',
+                title: 'Loki T2',
+                type: 'series',
+                typeLabel: 'Série',
+                phase: 'Fase 5',
+                year: '2023',
+                episodes: [
+                    'Ouroboros',
+                    'Quebrando Brad',
+                    '1893',
+                    'O Coração da AVT',
+                    'Ciência/Ficção',
+                    'Propósito Glorioso'
+                ]
+            },
+            {
+                id: '10',
+                num: '10',
+                title: 'As Marvels',
+                type: 'movie',
+                typeLabel: 'Filme',
+                phase: 'Fase 5',
+                year: '2023',
+                note: 'MP4 • 1h 45m'
+            },
+            {
+                id: '11',
+                num: '11',
+                title: 'What If... T2',
+                type: 'series',
+                typeLabel: 'Animação',
+                phase: 'Fase 5',
+                year: '2023',
+                episodes: [
+                    'E se... a Nebulosa entrasse para a Tropa Nova?',
+                    'E se... Peter Quill atacasse os maiores heróis da Terra?',
+                    'E se... Happy Hogan salvasse o Natal?',
+                    'E se... o Homem de Ferro caísse na casa do Grão-Mestre?',
+                    'E se... a Capitã Carter lutasse contra o Esmagador Hydra?',
+                    'E se... Kahhori remodelasse o mundo?',
+                    'E se... Hela encontrasse os Dez Anéis?',
+                    'E se... os Vingadores se reunissem em 1602?',
+                    'E se... o Doutor Estranho Supremo interviesse?'
+                ]
+            },
+            {
+                id: '12',
+                num: '12',
+                title: 'Eco',
+                type: 'series',
+                typeLabel: 'Série',
+                phase: 'Fase 5',
+                year: '2024',
+                episodes: [
+                    'Chafa',
+                    'Lowak',
+                    'Tuklo',
+                    'Taloa',
+                    'Maya'
+                ]
+            },
+            {
+                id: '13',
+                num: '13',
+                title: 'Agatha Desde Sempre',
+                type: 'series',
+                typeLabel: 'Série',
+                phase: 'Fase 5',
+                year: '2024',
+                episodes: [
+                    'Buscai o Caminho',
+                    'Círculo Costurado com Destino / Abra o Portão Oculto',
+                    'Por Muitas Milhas / De Truques e Provas',
+                    'Se Não Puder te Alcançar / Que Minha Canção te Ensine',
+                    'Hora Mais Sombria / Desperte Seu Poder',
+                    'Familiar ao Seu Lado',
+                    'A Mão da Morte na Minha',
+                    'Siga-me Meu Amigo / Para a Glória no Final',
+                    'Donzela Mãe Anciã'
+                ]
+            },
+            {
+                id: '14',
+                num: '14',
+                title: 'What If... T3',
+                type: 'series',
+                typeLabel: 'Animação',
+                phase: 'Fase 5',
+                year: '2024',
+                episodes: [
+                    'E se... o Hulk lutasse contra os Vingadores Mech?',
+                    'E se... Agatha fosse para Hollywood?',
+                    'E se... o Guardião Vermelho tivesse impedido o Soldado Invernal?',
+                    'E se... Howard, o Pato, se casasse?',
+                    'E se... a Emergência destruísse a Terra?',
+                    'E se... 1872?',
+                    'E se... o Vigia desaparecesse?',
+                    'E se... E se?'
+                ]
+            },
+            {
+                id: '15',
+                num: '15',
+                title: 'Capitão América: Admirável Mundo Novo',
+                type: 'movie',
+                typeLabel: 'Filme',
+                phase: 'Fase 5',
+                year: '2025',
+                note: 'MP4 • 1h 58m'
+            },
+            {
+                id: '16',
+                num: '16',
+                title: 'Demolidor: Renascido T1',
+                type: 'series',
+                typeLabel: 'Série',
+                phase: 'Fase 5',
+                year: '2025',
+                episodes: [
+                    'Meia Hora do Céu (Heaven\'s Half Hour)',
+                    'Óptica (Optics)',
+                    'A Palma da Sua Mão (The Hollow of His Hand)',
+                    'Sic Semper Systema',
+                    'Com Juros (With Interest)',
+                    'Força Excessiva (Excessive Force)',
+                    'Arte Pela Arte (Art for Art\'s Sake)',
+                    'Ilha da Alegria (Isle of Joy)',
+                    'Direto para o Inferno (Straight to Hell)'
+                ]
+            },
+            {
+                id: '17',
+                num: '17',
+                title: 'Thunderbolts*',
+                type: 'movie',
+                typeLabel: 'Filme',
+                phase: 'Fase 5',
+                year: '2025',
+                note: 'MP4 • 2h 06m'
+            },
+            {
+                id: '18',
+                num: '18',
+                title: 'Coração de Ferro',
+                type: 'series',
+                typeLabel: 'Série',
+                phase: 'Fase 5',
+                year: '2025',
+                episodes: [
+                    'Me Leve Para Casa (Take Me Home)',
+                    'A Verdadeira Natalie Pode Se Levantar?',
+                    'Estamos em Perigo, Garota (We in Danger, Girl)',
+                    'Magia Ruim (Bad Magic)',
+                    'Karma é Uma Falha (Karma\'s a Glitch)',
+                    'O Passado é o Passado (The Past Is the Past)'
+                ]
+            },
+            {
+                id: '19',
+                num: '19',
+                title: 'Quarteto Fantástico: Primeiros Passos',
+                type: 'movie',
+                typeLabel: 'Filme',
+                phase: 'Fase 6',
+                year: '2025',
+                note: 'MP4 • Introdução do Doutor Destino'
+            },
+            {
+                id: '20',
+                num: '20',
+                title: 'Olhos de Wakanda',
+                type: 'series',
+                typeLabel: 'Animação',
+                phase: 'Fase 6',
+                year: '2025',
+                episodes: [
+                    'Into the Lion\'s Den',
+                    'Legends and Lies',
+                    'Lost and Found',
+                    'The Last Panther'
+                ]
+            },
+            {
+                id: '21',
+                num: '21',
+                title: 'Marvel Zumbis',
+                type: 'series',
+                typeLabel: 'Animação',
+                phase: 'Fase 6',
+                year: '2025',
+                episodes: [
+                    'Episódio 1',
+                    'Episódio 2',
+                    'Episódio 3',
+                    'Episódio 4'
+                ]
+            },
+            {
+                id: '22',
+                num: '22',
+                title: 'Magnum (Wonder Man)',
+                type: 'series',
+                typeLabel: 'Série',
+                phase: 'Fase 6',
+                year: '2026',
+                episodes: [
+                    'Matinê (Matinee)',
+                    'Self-Tape',
+                    'Pacoima',
+                    'O Porta (Doorman)',
+                    'Filmagem Encontrada (Found Footage)',
+                    'Retorno (Callback)',
+                    'Kathy Friedman',
+                    'Yucca Valley'
+                ]
+            },
+            {
+                id: '23',
+                num: '23',
+                title: 'Demolidor: Renascido T2',
+                type: 'series',
+                typeLabel: 'Série',
+                phase: 'Fase 6',
+                year: '2026',
+                episodes: [
+                    'The Northern Star',
+                    'Shoot the Moon',
+                    'The Scales & The Sword',
+                    'Gloves Off',
+                    'The Grand Design',
+                    'Requiem',
+                    'The Hateful Darkness',
+                    'The Southern Cross'
+                ]
+            },
+            {
+                id: '24',
+                num: '24',
+                title: 'O Justiceiro: Uma Última Morte',
+                type: 'special',
+                typeLabel: 'Especial',
+                phase: 'Fase 6',
+                year: '2026',
+                note: 'Apresentação Especial • Ponte para Homem-Aranha'
+            },
+            {
+                id: '25',
+                num: '25',
+                title: 'Homem-Aranha: Um Novo Dia',
+                type: 'movie',
+                typeLabel: 'Filme',
+                phase: 'Fase 6',
+                year: '2026',
+                note: 'MP4 • Filme Principal'
+            },
+            {
+                id: '26',
+                num: '26',
+                title: 'VisionQuest',
+                type: 'series',
+                typeLabel: 'Série',
+                phase: 'Fase 6',
+                year: '2026',
+                episodes: [
+                    'No Strings',
+                    'Theseus',
+                    'Reboot',
+                    'Malware',
+                    'Firewall',
+                    'Impasse (Deadlock)',
+                    'Immolation',
+                    'Forever'
+                ]
+            },
+            {
+                id: '27',
+                num: '27',
+                title: 'Vingadores: Doomsday (Reassistir Digital)',
+                type: 'movie',
+                typeLabel: 'Meta Final',
+                phase: 'Fase 6',
+                year: '2026',
+                isFinalGoal: true,
+                note: 'Objetivo da maratona • Reassistir com todas as pontas conectadas'
+            }
+        ];
+
+        const STORAGE_KEY = 'mcu_maratona_doomsday_v1';
+
+        // Estado da aplicação
+        let watchedState = loadProgress();
+        let expandedSeries = new Set();
+        let activeFilter = 'all';
+        let activePhase = 'all';
+        let searchQuery = '';
+        let toastTimer = null;
+
+        /**
+         * Normaliza estrutura do progresso para garantir integridade
+         */
+        function normalizeProgress(parsed) {
+            return {
+                movies: parsed && parsed.movies && typeof parsed.movies === 'object' ? parsed.movies : {},
+                episodes: parsed && parsed.episodes && typeof parsed.episodes === 'object' ? parsed.episodes : {}
+            };
+        }
+
+        /**
+         * Carrega progresso salvo do localStorage com proteção contra dados corrompidos
+         */
+        function loadProgress() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return { movies: {}, episodes: {} };
+                return normalizeProgress(JSON.parse(raw));
+            } catch (err) {
+                console.error('Erro ao ler progresso salvo:', err);
+                return { movies: {}, episodes: {} };
+            }
+        }
+
+        /**
+         * Salva apenas no cache local (localStorage)
+         */
+        function saveLocalOnly() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(watchedState));
+            } catch (err) {
+                console.error('Erro ao salvar no localStorage:', err);
+            }
+        }
+
+        /**
+         * Envia o progresso atual para o Firestore
+         */
+        function pushProgressToCloud() {
+            if (!cloudDocRef) return;
+            setSyncStatus('saving');
+            const cleanPayload = JSON.parse(JSON.stringify(watchedState));
+            cloudDocRef
+                .set({
+                    movies: cleanPayload.movies,
+                    episodes: cleanPayload.episodes,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                })
+                .then(() => {
+                    setSyncStatus('synced');
+                })
+                .catch(err => {
+                    console.error('Erro ao salvar no Firestore:', err);
+                    setSyncStatus('offline');
+                });
+        }
+
+        /**
+         * Salva localmente e sincroniza na nuvem
+         */
+        function saveProgress() {
+            saveLocalOnly();
+            pushProgressToCloud();
+        }
+
+        /**
+         * Inicializa a escuta em tempo real com o Firebase Firestore
+         */
+        function initFirebaseSync() {
+            try {
+                firebase.initializeApp(firebaseConfig);
+                db = firebase.firestore();
+                cloudDocRef = db.collection('apps').doc('mcu_maratona_doomsday_v1');
+
+                cloudDocRef.onSnapshot(
+                    doc => {
+                        if (doc.exists) {
+                            if (doc.metadata.hasPendingWrites) return;
+                            watchedState = normalizeProgress(doc.data());
+                            saveLocalOnly();
+                            renderAll();
+                            setSyncStatus('synced');
+                        } else {
+                            // Primeiro uso na nuvem: envia o estado local atual
+                            pushProgressToCloud();
+                        }
+                    },
+                    err => {
+                        console.error('Erro na sincronização Firestore:', err);
+                        setSyncStatus('offline');
+                    }
+                );
+            } catch (err) {
+                console.error('Erro ao inicializar Firebase:', err);
+                setSyncStatus('offline');
+            }
+        }
+
+        /**
+         * Retorna estatísticas de um item específico (filme ou série)
+         */
+        function getItemStatus(item) {
+            if (item.type === 'series') {
+                const total = item.episodes.length;
+                const watchedEps = Array.isArray(watchedState.episodes[item.id]) ? watchedState.episodes[item.id] : [];
+                const validWatched = [...new Set(watchedEps.filter(i => i >= 0 && i < total))].sort((a, b) => a - b);
+                const count = validWatched.length;
+                const isCompleted = count === total && total > 0;
+                const isInProgress = count > 0 && count < total;
+
+                let nextEpIndex = -1;
+                for (let i = 0; i < total; i++) {
+                    if (!validWatched.includes(i)) {
+                        nextEpIndex = i;
+                        break;
+                    }
+                }
+
+                return {
+                    isCompleted,
+                    isInProgress,
+                    watchedCount: count,
+                    totalCount: total,
+                    watchedSet: new Set(validWatched),
+                    nextEpIndex,
+                    nextEpTitle: nextEpIndex !== -1 ? item.episodes[nextEpIndex] : null
+                };
+            } else {
+                const isCompleted = Boolean(watchedState.movies[item.id]);
+                return {
+                    isCompleted,
+                    isInProgress: false,
+                    watchedCount: isCompleted ? 1 : 0,
+                    totalCount: 1,
+                    watchedSet: null,
+                    nextEpIndex: -1,
+                    nextEpTitle: null
+                };
+            }
+        }
+
+        /**
+         * Alterna o status de um filme/especial
+         */
+        function toggleMovie(itemId) {
+            const current = Boolean(watchedState.movies[itemId]);
+            watchedState.movies[itemId] = !current;
+            saveProgress();
+            renderAll();
+
+            const item = MCU_CATALOG.find(x => x.id === itemId);
+            if (item) {
+                showToast(!current ? `✓ ${item.num} - ${item.title} marcado!` : `Desmarcado: ${item.title}`);
+            }
+        }
+
+        /**
+         * Alterna o status de um episódio específico de uma série
+         */
+        function toggleEpisode(seriesId, epIndex) {
+            const item = MCU_CATALOG.find(x => x.id === seriesId);
+            if (!item || item.type !== 'series') return;
+
+            const currentList = Array.isArray(watchedState.episodes[seriesId]) ? [...watchedState.episodes[seriesId]] : [];
+            const existsIdx = currentList.indexOf(epIndex);
+
+            if (existsIdx > -1) {
+                currentList.splice(existsIdx, 1);
+            } else {
+                currentList.push(epIndex);
+            }
+
+            watchedState.episodes[seriesId] = currentList;
+            saveProgress();
+
+            const status = getItemStatus(item);
+            if (status.isCompleted) {
+                showToast(`🎉 Série concluída: ${item.num} - ${item.title}!`);
+            }
+
+            renderAll();
+        }
+
+        /**
+         * Marca ou desmarca TODOS os episódios de uma série de uma só vez
+         */
+        function toggleWholeSeries(seriesId) {
+            const item = MCU_CATALOG.find(x => x.id === seriesId);
+            if (!item || item.type !== 'series') return;
+
+            const status = getItemStatus(item);
+            if (status.isCompleted) {
+                watchedState.episodes[seriesId] = [];
+                showToast(`Série zerada: ${item.title}`);
+            } else {
+                watchedState.episodes[seriesId] = item.episodes.map((_, idx) => idx);
+                showToast(`✓ Todos os ${item.episodes.length} eps de ${item.title} marcados!`);
+            }
+
+            saveProgress();
+            renderAll();
+        }
+
+        /**
+         * Marca até o episódio clicado (atalho útil caso tenha assistido em sequência)
+         */
+        function markUpToEpisode(seriesId, targetIndex) {
+            const item = MCU_CATALOG.find(x => x.id === seriesId);
+            if (!item || item.type !== 'series') return;
+
+            const currentSet = new Set(Array.isArray(watchedState.episodes[seriesId]) ? watchedState.episodes[seriesId] : []);
+            for (let i = 0; i <= targetIndex; i++) {
+                currentSet.add(i);
+            }
+            watchedState.episodes[seriesId] = Array.from(currentSet);
+            saveProgress();
+            showToast(`Marcado até o Ep ${String(targetIndex + 1).padStart(2, '0')} de ${item.title}`);
+            renderAll();
+        }
+
+        /**
+         * Expande ou recolhe a gaveta de episódios de uma série
+         */
+        function toggleDrawer(seriesId) {
+            if (expandedSeries.has(seriesId)) {
+                expandedSeries.delete(seriesId);
+            } else {
+                expandedSeries.add(seriesId);
+            }
+            renderList();
+        }
+
+        /**
+         * Rola suavemente até um item, garante que esteja visível e abre a gaveta se for série
+         */
+        function jumpToItem(itemId) {
+            const item = MCU_CATALOG.find(x => x.id === itemId);
+            if (!item) return;
+
+            if (item.type === 'series') {
+                expandedSeries.add(itemId);
+            }
+
+            if (activeFilter !== 'all' || activePhase !== 'all' || searchQuery !== '') {
+                activeFilter = 'all';
+                activePhase = 'all';
+                searchQuery = '';
+                document.getElementById('search-input').value = '';
+                document.getElementById('phase-filter').value = 'all';
+                updateFilterPillsUI();
+            }
+
+            renderList();
+
+            requestAnimationFrame(() => {
+                const el = document.getElementById(`card-${itemId}`);
+                if (el) {
+                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    el.classList.remove('highlight-flash');
+                    void el.offsetWidth;
+                    el.classList.add('highlight-flash');
+                }
+            });
+        }
+
+        /**
+         * Exibe toast discreto na parte inferior da tela
+         */
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-3', 'pointer-events-none');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-3', 'pointer-events-none');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2400);
+        }
+
+        /**
+         * Atualiza as estatísticas do cabeçalho e barra de progresso
+         */
+        function renderStats() {
+            let titlesCompleted = 0;
+            let moviesTotal = 0;
+            let moviesCompleted = 0;
+            let episodesTotal = 0;
+            let episodesCompleted = 0;
+
+            MCU_CATALOG.forEach(item => {
+                const st = getItemStatus(item);
+                if (st.isCompleted) titlesCompleted++;
+
+                if (item.type === 'series') {
+                    episodesTotal += st.totalCount;
+                    episodesCompleted += st.watchedCount;
+                } else {
+                    moviesTotal++;
+                    if (st.isCompleted) moviesCompleted++;
+                }
+            });
+
+            const totalUnits = moviesTotal + episodesTotal;
+            const completedUnits = moviesCompleted + episodesCompleted;
+            const percent = totalUnits > 0 ? Math.round((completedUnits / totalUnits) * 100) : 0;
+
+            document.getElementById('stat-percent').textContent = `${percent}%`;
+            document.getElementById('stat-subtitle').textContent = `${completedUnits} de ${totalUnits} vídeos assistidos`;
+            document.getElementById('stat-titles').textContent = `${titlesCompleted}/${MCU_CATALOG.length}`;
+            document.getElementById('stat-movies').textContent = `${moviesCompleted}/${moviesTotal}`;
+            document.getElementById('stat-episodes').textContent = `${episodesCompleted}/${episodesTotal}`;
+            document.getElementById('progress-bar-fill').style.width = `${percent}%`;
+        }
+
+        /**
+         * Renderiza o cartão inteligente "Onde Você Parou" no topo
+         */
+        function renderContinueCard() {
+            const container = document.getElementById('continue-card');
+
+            let nextItem = MCU_CATALOG.find(item => getItemStatus(item).isInProgress);
+            if (!nextItem) {
+                nextItem = MCU_CATALOG.find(item => !getItemStatus(item).isCompleted);
+            }
+
+            if (!nextItem) {
+                container.innerHTML = `
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-12 h-12 rounded-2xl bg-mcu-doom/20 border border-mcu-doom/40 text-mcu-doom flex items-center justify-center shrink-0">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <span class="text-[11px] font-extrabold uppercase tracking-wider text-mcu-doom">Maratona 100% Concluída!</span>
+                                <h2 class="text-lg font-extrabold text-white mt-0.5">Pronto para Vingadores: Guerras Secretas</h2>
+                                <p class="text-xs text-slate-300 mt-0.5">Todos os 27 títulos e 99 episódios foram marcados como assistidos.</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            const status = getItemStatus(nextItem);
+            const isSeries = nextItem.type === 'series';
+            const badgeText = status.isInProgress ? 'Continuar de Onde Parou' : 'Próximo na Ordem';
+            const epNumFormatted = isSeries ? `Ep ${String(status.nextEpIndex + 1).padStart(2, '0')}` : '';
+
+            container.innerHTML = `
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="space-y-1.5 min-w-0">
+                        <div class="flex items-center flex-wrap gap-2">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-mcu-doom/15 text-mcu-doom border border-mcu-doom/30">
+                                <span class="w-1.5 h-1.5 rounded-full bg-mcu-doom animate-pulse"></span>
+                                ${badgeText}
+                            </span>
+                            <span class="text-xs font-semibold text-slate-400">${nextItem.phase} • ${nextItem.year}</span>
+                        </div>
+
+                        <h2 class="text-lg sm:text-xl font-extrabold text-white leading-tight truncate">
+                            <span class="text-mcu-doom font-mono mr-1">${nextItem.num}</span> ${escapeHtml(nextItem.title)}
+                        </h2>
+
+                        ${isSeries ? `
+                            <p class="text-xs sm:text-sm text-slate-300 flex items-center flex-wrap gap-2">
+                                <span class="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 font-bold text-emerald-300">${epNumFormatted}</span>
+                                <span class="truncate">${escapeHtml(status.nextEpTitle)}</span>
+                                <span class="text-slate-400 text-xs">(${status.watchedCount}/${status.totalCount} eps vistos)</span>
+                            </p>
+                        ` : `
+                            <p class="text-xs sm:text-sm text-slate-300">
+                                ${escapeHtml(nextItem.typeLabel)} ${nextItem.note ? `• ${escapeHtml(nextItem.note)}` : ''}
+                            </p>
+                        `}
+                    </div>
+
+                    <div class="flex items-center gap-2.5 shrink-0">
+                        <button onclick="jumpToItem('${nextItem.id}')" class="flex-1 md:flex-none px-3.5 py-2.5 rounded-xl bg-mcu-bg/80 hover:bg-slate-800 border border-mcu-border text-xs font-bold text-slate-200 transition cursor-pointer">
+                            Abrir na Lista
+                        </button>
+                        <button onclick="${isSeries ? `toggleEpisode('${nextItem.id}', ${status.nextEpIndex})` : `toggleMovie('${nextItem.id}')`}" class="flex-1 md:flex-none px-4 py-2.5 rounded-xl bg-mcu-doom hover:bg-mcu-doomDark text-xs font-extrabold text-slate-950 shadow-lg shadow-mcu-doom/20 transition flex items-center justify-center gap-1.5 cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            ${isSeries ? `Marcar ${epNumFormatted}` : 'Marcar Assistido'}
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        /**
+         * Renderiza a lista completa filtrada de filmes, especiais e séries expansíveis
+         */
+        function renderList() {
+            const container = document.getElementById('items-container');
+            const emptyState = document.getElementById('empty-state');
+            const query = searchQuery.trim().toLowerCase();
+
+            const filtered = MCU_CATALOG.filter(item => {
+                const st = getItemStatus(item);
+
+                if (activePhase !== 'all' && item.phase !== activePhase) return false;
+
+                if (activeFilter === 'pending' && st.isCompleted) return false;
+                if (activeFilter === 'in_progress' && !st.isInProgress) return false;
+                if (activeFilter === 'completed' && !st.isCompleted) return false;
+                if (activeFilter === 'series' && item.type !== 'series') return false;
+                if (activeFilter === 'movies' && item.type === 'series') return false;
+
+                if (query) {
+                    const matchTitle = item.title.toLowerCase().includes(query) || item.num.includes(query) || item.typeLabel.toLowerCase().includes(query);
+                    const matchEp = item.type === 'series' && item.episodes.some(ep => ep.toLowerCase().includes(query));
+                    if (!matchTitle && !matchEp) return false;
+                }
+
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            let currentRenderedPhase = null;
+            let html = '';
+
+            filtered.forEach(item => {
+                if (activePhase === 'all' && item.phase !== currentRenderedPhase) {
+                    currentRenderedPhase = item.phase;
+                    html += `
+                        <div class="pt-3 pb-1 flex items-center gap-3">
+                            <span class="text-xs font-black uppercase tracking-widest text-slate-400">${item.phase}</span>
+                            <div class="h-px flex-1 bg-gradient-to-r from-mcu-border to-transparent"></div>
+                        </div>
+                    `;
+                }
+
+                const st = getItemStatus(item);
+                const isSeries = item.type === 'series';
+                const isOpen = expandedSeries.has(item.id);
+                const seriesPercent = isSeries ? Math.round((st.watchedCount / st.totalCount) * 100) : (st.isCompleted ? 100 : 0);
+
+                const cardBorder = st.isCompleted
+                    ? 'border-mcu-doom/35 bg-mcu-surface/65'
+                    : st.isInProgress
+                        ? 'border-amber-500/40 bg-mcu-card'
+                        : item.isFinalGoal
+                            ? 'border-mcu-red/45 bg-gradient-to-r from-mcu-card to-rose-950/20'
+                            : 'border-mcu-border bg-mcu-card hover:border-slate-600';
+
+                const typeBadgeClass = item.isFinalGoal
+                    ? 'bg-mcu-red/20 text-rose-300 border-mcu-red/40'
+                    : item.type === 'series'
+                        ? (item.typeLabel === 'Animação'
+                            ? 'bg-purple-500/15 text-purple-300 border-purple-500/30'
+                            : 'bg-sky-500/15 text-sky-300 border-sky-500/30')
+                        : item.type === 'special'
+                            ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                            : 'bg-rose-500/15 text-rose-300 border-rose-500/30';
+
+                const checkboxClasses = st.isCompleted
+                    ? 'bg-mcu-doom border-mcu-doom text-slate-950 shadow-md shadow-mcu-doom/25'
+                    : st.isInProgress
+                        ? 'bg-amber-500/15 border-amber-400 text-amber-300'
+                        : 'bg-mcu-bg border-slate-600 hover:border-slate-400 text-transparent';
+
+                const checkboxIcon = st.isCompleted
+                    ? `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`
+                    : st.isInProgress
+                        ? `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14"/></svg>`
+                        : `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`;
+
+                let seriesQuickSummary = '';
+                if (isSeries) {
+                    if (st.isCompleted) {
+                        seriesQuickSummary = `
+                            <span class="inline-flex items-center gap-1 text-[11px] font-bold text-mcu-doom">
+                                ✓ Série concluída (${st.totalCount}/${st.totalCount} eps)
+                            </span>
+                        `;
+                    } else if (st.isInProgress) {
+                        const nextEpNum = String(st.nextEpIndex + 1).padStart(2, '0');
+                        seriesQuickSummary = `
+                            <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-amber-300">
+                                <span class="px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 font-bold">Parou no Ep ${nextEpNum}</span>
+                                <span class="text-slate-400 truncate max-w-[200px] sm:max-w-[320px]">${escapeHtml(st.nextEpTitle)}</span>
+                            </span>
+                        `;
+                    } else {
+                        seriesQuickSummary = `
+                            <span class="text-[11px] text-slate-400 font-medium">
+                                ${st.totalCount} episódios • Clique para abrir lista
+                            </span>
+                        `;
+                    }
+                }
+
+                html += `
+                    <article id="card-${item.id}" class="rounded-2xl border ${cardBorder} transition-all duration-200 overflow-hidden">
+                        <div class="p-3.5 sm:p-4 flex items-center gap-3.5 ${isSeries ? 'cursor-pointer select-none' : ''}" ${isSeries ? `onclick="toggleDrawer('${item.id}')"` : ''}>
+
+                            <!-- Botão Checkbox -->
+                            <button
+                                type="button"
+                                title="${isSeries ? (st.isCompleted ? 'Desmarcar todos os episódios' : 'Marcar toda a série como assistida') : (st.isCompleted ? 'Desmarcar filme' : 'Marcar como assistido')}"
+                                onclick="event.stopPropagation(); ${isSeries ? `toggleWholeSeries('${item.id}')` : `toggleMovie('${item.id}')`}"
+                                class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl border-2 flex items-center justify-center shrink-0 transition cursor-pointer ${checkboxClasses}">
+                                ${checkboxIcon}
+                            </button>
+
+                            <!-- Número da Pasta/Arquivo -->
+                            <div class="w-9 h-9 rounded-xl bg-mcu-bg/90 border border-mcu-border flex items-center justify-center font-mono text-xs font-extrabold ${st.isCompleted ? 'text-mcu-doom border-mcu-doom/30' : 'text-slate-300'} shrink-0">
+                                ${item.num}
+                            </div>
+
+                            <!-- Informações Centrais -->
+                            <div class="flex-1 min-w-0 ${!isSeries ? 'cursor-pointer' : ''}" ${!isSeries ? `onclick="toggleMovie('${item.id}')"` : ''}>
+                                <div class="flex items-center flex-wrap gap-1.5 sm:gap-2">
+                                    <h3 class="text-sm sm:text-base font-bold leading-snug truncate ${st.isCompleted ? 'text-slate-400 line-through decoration-mcu-doom/60' : 'text-white'}">
+                                        ${escapeHtml(item.title)}
+                                    </h3>
+                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide border ${typeBadgeClass}">
+                                        ${escapeHtml(item.typeLabel)}
+                                    </span>
+                                    <span class="text-[11px] text-slate-500 font-medium hidden sm:inline">${item.year}</span>
+                                </div>
+
+                                <div class="mt-1 flex items-center flex-wrap gap-2">
+                                    ${isSeries ? seriesQuickSummary : `
+                                        <span class="text-[11px] ${st.isCompleted ? 'text-mcu-doom font-semibold' : 'text-slate-400'}">
+                                            ${st.isCompleted ? '✓ Assistido' : (item.note ? escapeHtml(item.note) : 'Pendente')}
+                                        </span>
+                                    `}
+                                </div>
+
+                                ${isSeries ? `
+                                    <div class="mt-2.5 flex items-center gap-2.5 max-w-md">
+                                        <div class="flex-1 h-1.5 bg-slate-900 rounded-full overflow-hidden">
+                                            <div class="h-full rounded-full transition-all duration-300 ${st.isCompleted ? 'bg-mcu-doom' : 'bg-amber-400'}" style="width: ${seriesPercent}%"></div>
+                                        </div>
+                                        <span class="text-[11px] font-mono font-bold ${st.isCompleted ? 'text-mcu-doom' : (st.isInProgress ? 'text-amber-300' : 'text-slate-500')}">
+                                            ${st.watchedCount}/${st.totalCount}
+                                        </span>
+                                    </div>
+                                ` : ''}
+                            </div>
+
+                            <!-- Botão Seta para Expandir Série -->
+                            ${isSeries ? `
+                                <div class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/70 transition shrink-0">
+                                    <svg class="w-5 h-5 transition-transform duration-300 ${isOpen ? 'rotate-180 text-white' : ''}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                                    </svg>
+                                </div>
+                            ` : ''}
+                        </div>
+
+                        <!-- Gaveta Expansível de Episódios -->
+                        ${isSeries ? `
+                            <div class="episodes-drawer ${isOpen ? 'open' : ''}">
+                                <div class="episodes-inner">
+                                    <div class="border-t border-mcu-border/80 bg-mcu-bg/60 px-3.5 sm:px-5 py-3.5 space-y-2">
+                                        <div class="flex items-center justify-between gap-2 pb-1">
+                                            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                                                Lista de Episódios (${st.watchedCount}/${st.totalCount})
+                                            </span>
+                                            <button
+                                                type="button"
+                                                onclick="toggleWholeSeries('${item.id}')"
+                                                class="text-[11px] font-bold px-2.5 py-1 rounded-lg border transition cursor-pointer ${st.isCompleted ? 'border-slate-700 text-slate-400 hover:text-white hover:bg-slate-800' : 'border-mcu-doom/40 text-mcu-doom bg-mcu-doom/10 hover:bg-mcu-doom/20'}">
+                                                ${st.isCompleted ? 'Desmarcar todos' : 'Marcar todos como assistidos'}
+                                            </button>
+                                        </div>
+
+                                        <div class="grid grid-cols-1 gap-1.5">
+                                            ${item.episodes.map((epTitle, idx) => {
+                                                const epChecked = st.watchedSet.has(idx);
+                                                const isNextEp = !st.isCompleted && idx === st.nextEpIndex;
+                                                const epCode = `E${String(idx + 1).padStart(2, '0')}`;
+
+                                                return `
+                                                    <div
+                                                        onclick="toggleEpisode('${item.id}', ${idx})"
+                                                        class="group flex items-center justify-between gap-3 p-2.5 rounded-xl border transition cursor-pointer ${epChecked
+                                                            ? 'bg-mcu-doom/8 border-mcu-doom/25'
+                                                            : isNextEp
+                                                                ? 'bg-amber-500/10 border-amber-500/35 hover:border-amber-400'
+                                                                : 'bg-mcu-surface/70 border-mcu-border/60 hover:border-slate-600 hover:bg-mcu-card'}">
+
+                                                        <div class="flex items-center gap-3 min-w-0">
+                                                            <div class="w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 transition ${epChecked ? 'bg-mcu-doom border-mcu-doom text-slate-950' : 'border-slate-600 group-hover:border-slate-400 text-transparent'}">
+                                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                                                                </svg>
+                                                            </div>
+                                                            <span class="font-mono text-xs font-extrabold px-1.5 py-0.5 rounded ${epChecked ? 'bg-mcu-doom/20 text-mcu-doom' : (isNextEp ? 'bg-amber-500/20 text-amber-300' : 'bg-slate-800 text-slate-400')} shrink-0">
+                                                                ${epCode}
+                                                            </span>
+                                                            <span class="text-xs sm:text-sm font-medium truncate ${epChecked ? 'text-slate-400 line-through decoration-mcu-doom/50' : 'text-slate-100'}">
+                                                                ${escapeHtml(epTitle)}
+                                                            </span>
+                                                        </div>
+
+                                                        <div class="flex items-center gap-2 shrink-0">
+                                                            ${isNextEp ? `<span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 hidden sm:inline">Próximo</span>` : ''}
+                                                            ${!epChecked && idx > 0 ? `
+                                                                <button
+                                                                    type="button"
+                                                                    title="Marcar do E01 até este episódio"
+                                                                    onclick="event.stopPropagation(); markUpToEpisode('${item.id}', ${idx})"
+                                                                    class="opacity-100 sm:opacity-0 sm:group-hover:opacity-100 text-[10px] font-bold px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer">
+                                                                    Até aqui
+                                                                </button>
+                                                            ` : ''}
+                                                        </div>
+                                                    </div>
+                                                `;
+                                            }).join('')}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        ` : ''}
+                    </article>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        /**
+         * Atualiza aparência dos botões de filtro
+         */
+        function updateFilterPillsUI() {
+            document.querySelectorAll('.filter-pill').forEach(btn => {
+                const isActive = btn.dataset.filter === activeFilter;
+                if (isActive) {
+                    btn.classList.add('bg-white', 'text-slate-950', 'shadow-sm');
+                    btn.classList.remove('bg-mcu-surface', 'text-slate-400', 'border', 'border-mcu-border', 'hover:text-white');
+                } else {
+                    btn.classList.remove('bg-white', 'text-slate-950', 'shadow-sm');
+                    btn.classList.add('bg-mcu-surface', 'text-slate-400', 'border', 'border-mcu-border', 'hover:text-white');
+                }
+            });
+        }
+
+        /**
+         * Escapa caracteres HTML para segurança na renderização
+         */
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        /**
+         * Re-renderiza toda a interface
+         */
+        function renderAll() {
+            renderStats();
+            renderContinueCard();
+            renderList();
+        }
+
+        /* ==========================================
+           Eventos e Inicialização
+        ========================================== */
+        document.addEventListener('DOMContentLoaded', () => {
+            // Filtros por Pill
+            document.querySelectorAll('.filter-pill').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    activeFilter = btn.dataset.filter;
+                    updateFilterPillsUI();
+                    renderList();
+                });
+            });
+
+            // Filtro de Fase
+            document.getElementById('phase-filter').addEventListener('change', (e) => {
+                activePhase = e.target.value;
+                renderList();
+            });
+
+            // Busca em tempo real
+            document.getElementById('search-input').addEventListener('input', (e) => {
+                searchQuery = e.target.value;
+                renderList();
+            });
+
+            // Limpar filtros do estado vazio
+            document.getElementById('btn-clear-filters').addEventListener('click', () => {
+                activeFilter = 'all';
+                activePhase = 'all';
+                searchQuery = '';
+                document.getElementById('search-input').value = '';
+                document.getElementById('phase-filter').value = 'all';
+                updateFilterPillsUI();
+                renderList();
+            });
+
+            // Modal de Backup
+            const modalBackup = document.getElementById('modal-backup');
+            const backupTextarea = document.getElementById('backup-textarea');
+            const backupError = document.getElementById('backup-error');
+
+            document.getElementById('btn-backup').addEventListener('click', () => {
+                backupTextarea.value = JSON.stringify(watchedState);
+                backupError.classList.add('hidden');
+                modalBackup.classList.remove('hidden');
+                modalBackup.classList.add('flex');
+            });
+
+            document.getElementById('close-backup').addEventListener('click', () => {
+                modalBackup.classList.add('hidden');
+                modalBackup.classList.remove('flex');
+            });
+
+            modalBackup.addEventListener('click', (e) => {
+                if (e.target === modalBackup) {
+                    modalBackup.classList.add('hidden');
+                    modalBackup.classList.remove('flex');
+                }
+            });
+
+            // Copiar Backup (usando execCommand para máxima compatibilidade inclusive em iFrames/arquivos locais)
+            document.getElementById('btn-copy-backup').addEventListener('click', () => {
+                backupTextarea.select();
+                backupTextarea.setSelectionRange(0, 99999);
+                try {
+                    document.execCommand('copy');
+                    showToast('Código de backup copiado!');
+                } catch (err) {
+                    showToast('Selecione e copie o texto manualmente.');
+                }
+            });
+
+            // Baixar JSON
+            document.getElementById('btn-download-backup').addEventListener('click', () => {
+                const blob = new Blob([JSON.stringify(watchedState, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'backup_maratona_mcu.json';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('Arquivo backup_maratona_mcu.json baixado!');
+            });
+
+            // Restaurar Backup
+            document.getElementById('btn-restore-backup').addEventListener('click', () => {
+                try {
+                    const parsed = JSON.parse(backupTextarea.value.trim());
+                    if (!parsed || typeof parsed !== 'object' || (!parsed.movies && !parsed.episodes)) {
+                        throw new Error('Formato inválido');
+                    }
+                    watchedState = normalizeProgress(parsed);
+                    saveProgress();
+                    renderAll();
+                    modalBackup.classList.add('hidden');
+                    modalBackup.classList.remove('flex');
+                    showToast('Progresso restaurado e sincronizado na nuvem!');
+                } catch (err) {
+                    backupError.textContent = 'Código JSON inválido. Verifique se copiou o texto completo.';
+                    backupError.classList.remove('hidden');
+                }
+            });
+
+            // Modal de Reset
+            const modalReset = document.getElementById('modal-reset');
+
+            document.getElementById('btn-reset').addEventListener('click', () => {
+                modalReset.classList.remove('hidden');
+                modalReset.classList.add('flex');
+            });
+
+            document.getElementById('cancel-reset').addEventListener('click', () => {
+                modalReset.classList.add('hidden');
+                modalReset.classList.remove('flex');
+            });
+
+            modalReset.addEventListener('click', (e) => {
+                if (e.target === modalReset) {
+                    modalReset.classList.add('hidden');
+                    modalReset.classList.remove('flex');
+                }
+            });
+
+            document.getElementById('confirm-reset').addEventListener('click', () => {
+                watchedState = { movies: {}, episodes: {} };
+                expandedSeries.clear();
+                saveProgress();
+                renderAll();
+                modalReset.classList.add('hidden');
+                modalReset.classList.remove('flex');
+                showToast('Lista zerada em todos os dispositivos! Boa maratona.');
+            });
+
+            // Renderização inicial e conexão em nuvem
+            updateFilterPillsUI();
+            renderAll();
+            initFirebaseSync();
+        });
+    </script>
+</body>
+</html>
