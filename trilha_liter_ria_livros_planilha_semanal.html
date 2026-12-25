@@ -1,0 +1,2503 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Trilha Literária — Livros &amp; Planilha Semanal</title>
+
+<!-- Favicon SVG embutido (livro aberto no mesmo estilo Opção 1) -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23d8a25e'/%3E%3Cstop offset='100%25' stop-color='%2399611e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cg transform='translate(11,11) scale(1.75)' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 6s3-2 10 0c7-2 10 0 10 0v13s-3-2-10 0c-7-2-10 0-10 0V6z'/%3E%3Cpath d='M12 6v13'/%3E%3C/g%3E%3C/svg%3E">
+
+<!-- Firebase SDK (Compat) para sincronização em nuvem -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+<style>
+  :root {
+    --bg: #0e1015;
+    --surface: #161922;
+    --surface-2: #1e222e;
+    --surface-hover: #252a38;
+    --border: #2a3040;
+    --border-soft: #212635;
+    --text: #ece8df;
+    --text-muted: #949bad;
+    --text-dim: #697082;
+    --accent: #d8a25e;
+    --accent-soft: rgba(216, 162, 94, 0.14);
+    --accent-hover: #e5b270;
+    --kindle-bg: rgba(245, 158, 11, 0.16);
+    --kindle-text: #fbbf24;
+    --kindle-border: rgba(245, 158, 11, 0.35);
+    --fisico-bg: rgba(148, 163, 184, 0.12);
+    --fisico-text: #cbd5e1;
+    --epub-bg: rgba(96, 165, 250, 0.11);
+    --epub-text: #93c5fd;
+    --green: #34d399;
+    --green-bg: rgba(52, 211, 153, 0.12);
+    --red: #f87171;
+    --red-bg: rgba(248, 113, 113, 0.12);
+    --blue: #60a5fa;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  [data-theme="light"] {
+    --bg: #f6f4ef;
+    --surface: #ffffff;
+    --surface-2: #f1eee7;
+    --surface-hover: #e8e3d9;
+    --border: #ddd6c8;
+    --border-soft: #ebe6dc;
+    --text: #1f232c;
+    --text-muted: #5f6675;
+    --text-dim: #8a909e;
+    --accent: #b57628;
+    --accent-soft: rgba(181, 118, 40, 0.12);
+    --accent-hover: #99611e;
+    --kindle-bg: rgba(217, 119, 6, 0.13);
+    --kindle-text: #b45309;
+    --kindle-border: rgba(217, 119, 6, 0.35);
+    --fisico-bg: rgba(100, 116, 139, 0.12);
+    --fisico-text: #475569;
+    --epub-bg: rgba(37, 99, 235, 0.10);
+    --epub-text: #1d4ed8;
+    --green: #059669;
+    --green-bg: rgba(5, 150, 105, 0.12);
+    --red: #dc2626;
+    --red-bg: rgba(220, 38, 38, 0.10);
+    --blue: #2563eb;
+    --shadow: 0 6px 20px rgba(31, 35, 44, 0.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+    min-height: 100vh;
+    padding-bottom: 48px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* Header */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: color-mix(in srgb, var(--bg) 90%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .header-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .brand h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+
+  .brand-sub {
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    font-weight: 500;
+  }
+
+  .deco-total {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.74rem;
+    color: var(--text-dim);
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: default;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .deco-total:hover { border-color: var(--border); color: var(--text-muted); }
+  .deco-total strong { color: var(--text-muted); font-weight: 600; }
+
+  /* Indicador de sincronização na nuvem */
+  .sync-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    white-space: nowrap;
+  }
+
+  .sync-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #fbbf24;
+    flex-shrink: 0;
+  }
+  .sync-dot.synced { background: var(--green); }
+  .sync-dot.saving { background: var(--blue); animation: pulseDot 1s infinite; }
+  .sync-dot.connecting { background: #fbbf24; animation: pulseDot 1s infinite; }
+  .sync-dot.offline { background: var(--red); }
+
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.85); }
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 8px 13px;
+    border-radius: var(--radius-sm);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--surface-hover); border-color: var(--text-dim); }
+  .btn:active { transform: translateY(1px); }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #141210;
+    border-color: var(--accent);
+  }
+  .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+  .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+  .btn-xs { padding: 3px 8px; font-size: 0.74rem; border-radius: 6px; }
+  .btn-icon { padding: 8px; width: 36px; height: 36px; }
+  .btn-danger { color: var(--red); border-color: rgba(248, 113, 113, 0.3); }
+  .btn-danger:hover { background: var(--red-bg); border-color: var(--red); }
+
+  /* Main Container */
+  main {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+
+  /* Summary Cards */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .stat-label {
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .stat-value {
+    font-size: 1.38rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .stat-sub {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .pos { color: var(--green); }
+  .neg { color: var(--red); }
+
+  .progress-bar {
+    height: 6px;
+    background: var(--surface-2);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 4px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 999px;
+    transition: width 0.3s ease;
+  }
+  .progress-fill.done { background: var(--green); }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 18px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+
+  .tab-btn {
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--text-muted);
+    padding: 10px 16px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Spotlight Reading Now */
+  .reading-now {
+    background: linear-gradient(135deg, var(--surface) 0%, var(--surface-2) 100%);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 18px;
+  }
+
+  .section-title {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    font-weight: 700;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .reading-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 10px;
+  }
+
+  .reading-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .reading-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .reading-card-title {
+    font-weight: 600;
+    font-size: 0.92rem;
+    line-height: 1.3;
+  }
+
+  .reading-card-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  /* Toolbar / Filters */
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .search-input {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 0.86rem;
+    min-width: 210px;
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--accent); }
+
+  .pill {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .pill:hover { color: var(--text); border-color: var(--text-dim); }
+  .pill.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  /* Format Badges */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 0.69rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  .badge-kindle {
+    background: var(--kindle-bg);
+    color: var(--kindle-text);
+    border: 1px solid var(--kindle-border);
+  }
+  .badge-fisico {
+    background: var(--fisico-bg);
+    color: var(--fisico-text);
+  }
+  .badge-epub {
+    background: var(--epub-bg);
+    color: var(--epub-text);
+  }
+  .badge-done {
+    background: var(--green-bg);
+    color: var(--green);
+  }
+
+  /* Cycle Accordion */
+  .cycle-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+
+  .cycle-header {
+    padding: 13px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    user-select: none;
+    background: var(--surface);
+    transition: background 0.15s;
+  }
+  .cycle-header:hover { background: var(--surface-2); }
+
+  .cycle-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .cycle-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .cycle-name {
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+
+  .cycle-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-shrink: 0;
+  }
+
+  .cycle-sub {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    text-align: right;
+  }
+
+  .cycle-chevron {
+    color: var(--text-muted);
+    transition: transform 0.2s;
+    font-size: 0.85rem;
+  }
+  .cycle-card.collapsed .cycle-chevron { transform: rotate(-90deg); }
+  .cycle-card.collapsed .cycle-body { display: none; }
+
+  .cycle-body {
+    border-top: 1px solid var(--border-soft);
+  }
+
+  .book-row {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) 170px auto;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--border-soft);
+    transition: background 0.12s;
+  }
+  .book-row:last-child { border-bottom: none; }
+  .book-row:hover { background: var(--surface-2); }
+  .book-row.is-done { opacity: 0.72; }
+  .book-row.is-done:hover { opacity: 1; }
+
+  .book-num {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-dim);
+    text-align: center;
+  }
+
+  .book-info {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .book-title-line {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .book-title {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--text);
+  }
+  .book-row.is-done .book-title {
+    text-decoration: line-through;
+    text-decoration-color: var(--text-dim);
+  }
+
+  .book-progress-col {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .book-pages-text {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .book-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Weekly Spreadsheet */
+  .sheet-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .sheet-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow-x: auto;
+    box-shadow: var(--shadow);
+  }
+
+  table.sheet {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.83rem;
+    min-width: 790px;
+  }
+
+  table.sheet th {
+    background: var(--surface-2);
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 700;
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+    white-space: nowrap;
+  }
+  table.sheet th:first-child,
+  table.sheet td:first-child {
+    text-align: left;
+    padding-left: 14px;
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: inherit;
+  }
+  table.sheet th:first-child { background: var(--surface-2); z-index: 3; }
+
+  table.sheet tbody tr {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border-soft);
+    transition: background 0.12s;
+  }
+  table.sheet tbody tr:hover { background: var(--surface-2); }
+  table.sheet tbody tr.current-week {
+    background: var(--accent-soft);
+  }
+  table.sheet tbody tr.current-week td:first-child {
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+  table.sheet tbody tr.future-week {
+    color: var(--text-dim);
+  }
+
+  table.sheet td {
+    padding: 7px 6px;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .period-cell {
+    color: var(--text-muted);
+    font-size: 0.78rem;
+  }
+
+  .day-input {
+    width: 48px;
+    text-align: center;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.83rem;
+    font-variant-numeric: tabular-nums;
+    padding: 4px 2px;
+    outline: none;
+    transition: all 0.12s;
+  }
+  .day-input:hover {
+    border-color: var(--border);
+    background: var(--bg);
+  }
+  .day-input:focus {
+    border-color: var(--accent);
+    background: var(--bg);
+  }
+  .day-input.is-zero { color: var(--text-dim); }
+  .day-input.has-val { font-weight: 600; color: var(--text); }
+
+  .cell-total { font-weight: 700; }
+
+  .cell-saldo, .cell-banco {
+    font-weight: 700;
+    border-radius: 6px;
+  }
+  .pill-pos {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--green-bg);
+    color: var(--green);
+  }
+  .pill-neg {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--red-bg);
+    color: var(--red);
+  }
+  .pill-zero {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    color: var(--text-muted);
+  }
+
+  .sheet-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: var(--surface-2);
+    border-top: 1px solid var(--border);
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  /* History & Settings */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+
+  .panel-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+
+  .panel-card h3 {
+    font-size: 0.95rem;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .log-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border-soft);
+    font-size: 0.84rem;
+  }
+  .log-item:last-child { border-bottom: none; }
+
+  .log-meta { font-size: 0.76rem; color: var(--text-muted); margin-top: 2px; }
+
+  .setting-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .setting-row:last-child { border-bottom: none; }
+  .setting-desc { font-size: 0.76rem; color: var(--text-muted); margin-top: 2px; }
+
+  .input-box, .select-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 11px;
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 0.88rem;
+    outline: none;
+    width: 100%;
+  }
+  .input-box:focus, .select-box:focus { border-color: var(--accent); }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+  }
+  .modal-backdrop.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    width: 100%;
+    max-width: 480px;
+    max-height: 92vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow);
+  }
+
+  .modal-header {
+    padding: 15px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-header h2 { font-size: 1.05rem; }
+
+  .modal-body {
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .modal-footer {
+    padding: 13px 18px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+  }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .mode-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: var(--bg);
+    padding: 4px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+  }
+
+  .mode-tab {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    padding: 7px 6px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .mode-tab.active {
+    background: var(--surface-2);
+    color: var(--accent);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  }
+
+  .preview-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 11px 13px;
+    font-size: 0.83rem;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .preview-highlight {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+  .checkbox-row input { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--accent);
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    box-shadow: var(--shadow);
+    z-index: 200;
+    opacity: 0;
+    transition: all 0.25s ease;
+    pointer-events: none;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+  .empty-state {
+    text-align: center;
+    padding: 28px 16px;
+    color: var(--text-muted);
+    font-size: 0.86rem;
+  }
+
+  @media (max-width: 860px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .two-col { grid-template-columns: 1fr; }
+    .book-row {
+      grid-template-columns: 28px minmax(0, 1fr) auto;
+      gap: 8px 10px;
+    }
+    .book-progress-col {
+      grid-column: 2 / 4;
+      order: 3;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .header-inner { padding: 10px 12px; }
+    main { padding: 12px; }
+    .brand h1 { font-size: 1.1rem; }
+    .stat-value { font-size: 1.18rem; }
+    .search-input { width: 100%; min-width: 0; }
+    .deco-total { font-size: 0.7rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <h1>Trilha Literária</h1>
+      <span class="brand-sub">Ago/26 – Dez/28</span>
+      <span class="deco-total num" id="decoTotalPill" title="Total acumulado de páginas lidas">
+        Total lido: <strong id="decoTotalVal">1.850</strong> págs
+      </span>
+    </div>
+    <div class="header-actions">
+      <span class="sync-pill" id="syncBadge" title="Status da sincronização em nuvem">
+        <span class="sync-dot connecting" id="syncDot"></span>
+        <span id="syncText">Conectando...</span>
+      </span>
+      <button class="btn btn-primary" onclick="openLogModal()">+ Registrar Leitura</button>
+      <button class="btn btn-icon" id="themeBtn" onclick="toggleTheme()" title="Alternar tema">☀️</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Top Summary Cards -->
+  <section class="stats-grid">
+    <div class="stat-card">
+      <span class="stat-label">Progresso da Trilha</span>
+      <div class="stat-value num" id="statBooks">5 / 55</div>
+      <div class="stat-sub num" id="statBooksPages">1.850 / 22.408 págs (8,3%)</div>
+      <div class="progress-bar"><div class="progress-fill" id="statProgressFill" style="width:8.3%"></div></div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Banco Acumulado</span>
+      <div class="stat-value num" id="statBank">-1.295 págs</div>
+      <div class="stat-sub num" id="statBankSub">Meta fixa: 185 págs/sem</div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label" id="statWeekLabel">Semana Atual</span>
+      <div class="stat-value num" id="statWeekVal">0 / 185</div>
+      <div class="stat-sub num" id="statWeekPeriod">14/12 a 20/12/26</div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Ritmo Até 31/12/28</span>
+      <div class="stat-value num" id="statPace">~194/sem</div>
+      <div class="stat-sub num" id="statPaceSub">20.558 págs · 106 sem. rest.</div>
+    </div>
+  </section>
+
+  <!-- Navigation Tabs -->
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="books" onclick="switchTab('books')">📚 Trilha &amp; Ciclos</button>
+    <button class="tab-btn" data-tab="sheet" onclick="switchTab('sheet')">📅 Planilha Semanal</button>
+    <button class="tab-btn" data-tab="history" onclick="switchTab('history')">🕒 Histórico &amp; Backup</button>
+  </nav>
+
+  <!-- TAB 1: BOOKS & CYCLES -->
+  <section id="tab-books" class="tab-panel active">
+    <div id="readingNowBox" class="reading-now" style="display:none;">
+      <div class="section-title">
+        <span>Em Andamento</span>
+        <span id="readingNowCount" class="num"></span>
+      </div>
+      <div class="reading-cards" id="readingNowCards"></div>
+    </div>
+
+    <div class="toolbar">
+      <div class="filter-group">
+        <input type="search" id="searchInput" class="search-input" placeholder="Buscar título ou autor..." oninput="renderBooks()">
+        <button class="pill active" data-status="all" onclick="setStatusFilter('all')">Todos</button>
+        <button class="pill" data-status="reading" onclick="setStatusFilter('reading')">Lendo</button>
+        <button class="pill" data-status="pending" onclick="setStatusFilter('pending')">Pendentes</button>
+        <button class="pill" data-status="done" onclick="setStatusFilter('done')">Concluídos</button>
+      </div>
+      <div class="filter-group">
+        <button class="pill active" data-fmt="all" onclick="setFmtFilter('all')">Formatos</button>
+        <button class="pill" data-fmt="kindle" onclick="setFmtFilter('kindle')">⚡ Kindle</button>
+        <button class="pill" data-fmt="fisico" onclick="setFmtFilter('fisico')">📖 Físico</button>
+        <button class="pill" data-fmt="epub" onclick="setFmtFilter('epub')">📱 ePub</button>
+        <button class="btn btn-sm" onclick="openBookModal()">+ Livro</button>
+      </div>
+    </div>
+
+    <div id="cyclesContainer"></div>
+  </section>
+
+  <!-- TAB 2: WEEKLY SPREADSHEET -->
+  <section id="tab-sheet" class="tab-panel">
+    <div class="sheet-toolbar">
+      <div class="filter-group">
+        <button class="pill active" data-view="recent" onclick="setSheetView('recent')">Até semana atual + 4</button>
+        <button class="pill" data-view="2026" onclick="setSheetView('2026')">2026</button>
+        <button class="pill" data-view="2027" onclick="setSheetView('2027')">2027</button>
+        <button class="pill" data-view="2028" onclick="setSheetView('2028')">2028</button>
+        <button class="pill" data-view="all" onclick="setSheetView('all')">Todas (123)</button>
+      </div>
+      <div class="filter-group">
+        <button class="btn btn-sm" onclick="scrollToCurrentWeek()">📍 Ir para Semana Atual</button>
+      </div>
+    </div>
+
+    <div class="sheet-wrap">
+      <table class="sheet">
+        <thead>
+          <tr>
+            <th>Semana</th>
+            <th>Período</th>
+            <th>Seg</th>
+            <th>Ter</th>
+            <th>Qua</th>
+            <th>Qui</th>
+            <th>Sex</th>
+            <th>Sáb</th>
+            <th>Dom</th>
+            <th>Total Lido</th>
+            <th>Saldo Semana</th>
+            <th>Banco Acum.</th>
+          </tr>
+        </thead>
+        <tbody id="sheetBody"></tbody>
+      </table>
+      <div class="sheet-footer">
+        <span class="num">Dica: clique em qualquer célula de Seg–Dom para editar manualmente (atualiza em tempo real).</span>
+        <span class="num" id="sheetFooterTotal">Total acumulado lido: 1.850 páginas · Meta: 185/sem</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: HISTORY & SETTINGS / BACKUP -->
+  <section id="tab-history" class="tab-panel">
+    <div class="two-col">
+      <div class="panel-card">
+        <h3>
+          <span>Histórico de Registros</span>
+          <span class="brand-sub num" id="historyCount">0 registros</span>
+        </h3>
+        <div id="historyList"></div>
+      </div>
+
+      <div class="panel-card">
+        <h3>Ajustes &amp; Backup</h3>
+
+        <div class="setting-row">
+          <div>
+            <strong>Meta Semanal (páginas)</strong>
+            <div class="setting-desc">Base usada para o Saldo Semana e Banco Acumulado.</div>
+          </div>
+          <input type="number" id="settingMeta" class="input-box num" style="width:90px;text-align:center;" min="10" max="2000" onchange="updateSettings()">
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <strong>Fechar semanas passadas vazias</strong>
+            <div class="setting-desc">Semanas já encerradas sem registro contam como 0 p. no saldo devedor.</div>
+          </div>
+          <input type="checkbox" id="settingAutoZero" style="width:18px;height:18px;accent-color:var(--accent);cursor:pointer;" onchange="updateSettings()">
+        </div>
+
+        <div class="setting-row" style="flex-direction:column;align-items:stretch;gap:10px;">
+          <div>
+            <strong>Backup &amp; Exportação</strong>
+            <div class="setting-desc">Seu progresso já sincroniza automaticamente na nuvem entre PC, tablet e celular. Use os botões abaixo para guardar uma cópia extra.</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-sm btn-primary" onclick="exportBackup()">⬇ Exportar Backup (.json)</button>
+            <label class="btn btn-sm" style="cursor:pointer;">
+              ⬆ Importar Backup (.json)
+              <input type="file" accept=".json" style="display:none" onchange="importBackup(event)">
+            </label>
+            <button class="btn btn-sm" onclick="exportCSV()">📊 Exportar Planilha (.csv)</button>
+          </div>
+        </div>
+
+        <div class="setting-row" style="flex-direction:column;align-items:stretch;gap:8px;">
+          <div>
+            <strong>Restaurar Estado Inicial</strong>
+            <div class="setting-desc">Volta para os dados corrigidos de 20/12/2026 (55 livros · 1.850 págs · Semanas 01–17) em todos os dispositivos.</div>
+          </div>
+          <div>
+            <button class="btn btn-sm btn-danger" onclick="resetToDefault()">↺ Restaurar Dados Iniciais</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- MODAL: REGISTRAR LEITURA -->
+<div class="modal-backdrop" id="logModal" onclick="backdropClose(event, 'logModal')">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Registrar Leitura</h2>
+      <button class="btn btn-xs" onclick="closeModal('logModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label for="logBookSelect">Livro</label>
+        <select id="logBookSelect" class="select-box" onchange="onLogBookChange()"></select>
+      </div>
+
+      <div class="field">
+        <label for="logDate">Data da Leitura <span id="logDateWeekHint" style="color:var(--accent);font-weight:500;"></span></label>
+        <input type="date" id="logDate" class="input-box" min="2026-08-24" max="2028-12-31" onchange="updateLogPreview()">
+      </div>
+
+      <div class="field">
+        <label>Como deseja informar o progresso?</label>
+        <div class="mode-tabs">
+          <button type="button" class="mode-tab active" data-mode="percent" onclick="setLogMode('percent')">Porcentagem (%)</button>
+          <button type="button" class="mode-tab" data-mode="page" onclick="setLogMode('page')">Página Atual</button>
+          <button type="button" class="mode-tab" data-mode="delta" onclick="setLogMode('delta')">+ Páginas Lidas</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="logValue" id="logValueLabel">Porcentagem atual no app (0 a 100%)</label>
+        <input type="number" id="logValue" class="input-box num" step="any" min="0" placeholder="Ex: 45" oninput="updateLogPreview()">
+      </div>
+
+      <div class="preview-box" id="logPreview">
+        <span style="color:var(--text-muted);">Informe o valor acima para calcular automaticamente.</span>
+      </div>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="logSyncSheet" checked>
+        <span>Somar automaticamente na célula da Planilha Semanal</span>
+      </label>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('logModal')">Cancelar</button>
+      <button class="btn btn-primary" id="logSaveBtn" onclick="saveReadingLog()">Salvar Leitura</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ADICIONAR / EDITAR LIVRO -->
+<div class="modal-backdrop" id="bookModal" onclick="backdropClose(event, 'bookModal')">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="bookModalTitle">Novo Livro</h2>
+      <button class="btn btn-xs" onclick="closeModal('bookModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editBookId">
+      <input type="hidden" id="editBookOrigRead">
+      <div class="field">
+        <label for="bookTitleInput">Título do Livro</label>
+        <input type="text" id="bookTitleInput" class="input-box" placeholder="Ex: The Witcher: Encruzilhada dos Corvos">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="bookCycleInput">Ciclo</label>
+          <select id="bookCycleInput" class="select-box">
+            <option value="1">Ciclo 1: Ignição e Aquecimento</option>
+            <option value="2">Ciclo 2: Abertura das Grandes Sagas</option>
+            <option value="3">Ciclo 3: Intriga Política &amp; Panteão Grego</option>
+            <option value="4">Ciclo 4: Clímax de Guerra &amp; Folclore</option>
+            <option value="5">Ciclo 5: Senhor dos Anéis &amp; Conclusões</option>
+            <option value="6">Ciclo 6: Westeros Avançado &amp; Gênese</option>
+            <option value="7">Ciclo 7: Obras Monumentais</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="bookFmtInput">Plataforma / Formato</label>
+          <select id="bookFmtInput" class="select-box">
+            <option value="epub">📱 ePub (ReadEra)</option>
+            <option value="kindle">⚡ Kindle</option>
+            <option value="fisico">📖 Físico</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="bookReadInput">Páginas Lidas</label>
+          <input type="number" id="bookReadInput" class="input-box num" min="0" value="0" oninput="updateBookEditSyncHint()">
+        </div>
+        <div class="field">
+          <label for="bookTotalInput">Total de Páginas</label>
+          <input type="number" id="bookTotalInput" class="input-box num" min="1" value="320" oninput="updateBookEditSyncHint()">
+        </div>
+      </div>
+      <label class="checkbox-row" id="bookSyncRow" style="display:none;">
+        <input type="checkbox" id="bookSyncSheet">
+        <span id="bookSyncLabel">Também ajustar a diferença na Planilha Semanal de hoje</span>
+      </label>
+      <div id="bookOrderRow" style="display:none;gap:8px;align-items:center;justify-content:space-between;padding-top:4px;">
+        <span style="font-size:0.78rem;color:var(--text-muted);">Mover posição no ciclo:</span>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn btn-xs" onclick="moveEditingBook(-1)">↑ Subir</button>
+          <button type="button" class="btn btn-xs" onclick="moveEditingBook(1)">↓ Descer</button>
+          <button type="button" class="btn btn-xs btn-danger" onclick="deleteEditingBook()">Excluir</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('bookModal')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveBookModal()">Salvar Livro</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CONFIRMAÇÃO CUSTOMIZADA (substitui confirm nativo) -->
+<div class="modal-backdrop" id="confirmModal" onclick="backdropClose(event, 'confirmModal')">
+  <div class="modal" style="max-width:410px;">
+    <div class="modal-header">
+      <h2 id="confirmModalTitle">Confirmar ação</h2>
+      <button class="btn btn-xs" onclick="closeModal('confirmModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p id="confirmModalMessage" style="font-size:0.88rem;color:var(--text-muted);line-height:1.5;"></p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('confirmModal')">Cancelar</button>
+      <button class="btn btn-danger" id="confirmModalOkBtn">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'trilha_literaria_v2';
+const START_DATE_STR = '2026-08-24'; // Monday, Week 1
+const TOTAL_WEEKS = 123; // 24/08/2026 to 31/12/2028
+
+/**
+ * CONFIGURAÇÃO DO FIREBASE (Sincronização em Tempo Real)
+ */
+const firebaseConfig = {
+  apiKey: "AIzaSyDGsikoZDzzLG7DyEFfmCn08K7pcJxwXf0",
+  authDomain: "meus-projetos-5b163.firebaseapp.com",
+  projectId: "meus-projetos-5b163",
+  storageBucket: "meus-projetos-5b163.firebasestorage.app",
+  messagingSenderId: "675375874776",
+  appId: "1:675375874776:web:aadf99ab28c3ac542c8dad",
+  measurementId: "G-7W9XKTR9MS"
+};
+
+let db = null;
+let cloudDocRef = null;
+let cloudSaveTimer = null;
+
+function setSyncStatus(status) {
+  const dot = document.getElementById('syncDot');
+  const text = document.getElementById('syncText');
+  if (!dot || !text) return;
+
+  dot.className = 'sync-dot ' + status;
+  if (status === 'synced') {
+    text.textContent = 'Sincronizado';
+  } else if (status === 'saving') {
+    text.textContent = 'Salvando...';
+  } else if (status === 'connecting') {
+    text.textContent = 'Conectando...';
+  } else {
+    text.textContent = 'Offline (local)';
+  }
+}
+
+const CYCLES = [
+  { id: 1, name: 'Ciclo 1: Ignição e Aquecimento', color: '#34d399' },
+  { id: 2, name: 'Ciclo 2: Abertura das Grandes Sagas', color: '#facc15' },
+  { id: 3, name: 'Ciclo 3: Intriga Política & Panteão Grego', color: '#fb923c' },
+  { id: 4, name: 'Ciclo 4: Clímax de Guerra & Folclore Nipônico', color: '#60a5fa' },
+  { id: 5, name: 'Ciclo 5: O Senhor dos Anéis & Conclusões', color: '#c084fc' },
+  { id: 6, name: 'Ciclo 6: Westeros Avançado, Gênese & Investigação', color: '#f87171' },
+  { id: 7, name: 'Ciclo 7: As Obras Monumentais & A Divina Comédia', color: '#d8a25e' }
+];
+
+const DAY_NAMES = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
+
+function getDefaultData() {
+  return {
+    metaSemanal: 185,
+    autoZeroPastWeeks: true,
+    books: [
+      // Ciclo 1 (1.502 p.)
+      { id: 'b1', cycle: 1, title: 'Mitologia Nórdica (Neil Gaiman)', read: 288, total: 288, format: 'fisico' },
+      { id: 'b2', cycle: 1, title: 'The Witcher 1: O Último Desejo', read: 318, total: 318, format: 'epub' },
+      { id: 'b3', cycle: 1, title: 'Sherlock Holmes (Volume 1)', read: 164, total: 512, format: 'fisico' },
+      { id: 'b4', cycle: 1, title: 'The Witcher 2: A Espada do Destino', read: 384, total: 384, format: 'epub' },
+      // Ciclo 2 (1.626 p.)
+      { id: 'b5', cycle: 2, title: 'Harry Potter 1: A Pedra Filosofal', read: 264, total: 264, format: 'epub' },
+      { id: 'b6', cycle: 2, title: 'Harry Potter 2: A Câmara Secreta', read: 96, total: 288, format: 'epub' },
+      { id: 'b7', cycle: 2, title: 'A Arte da Guerra (Sun Tzu)', read: 0, total: 160, format: 'fisico' },
+      { id: 'b8', cycle: 2, title: 'O Hobbit (J.R.R. Tolkien)', read: 336, total: 336, format: 'epub' },
+      { id: 'b9', cycle: 2, title: 'Memórias de um Sargento de Milícias', read: 0, total: 258, format: 'kindle' },
+      { id: 'b10', cycle: 2, title: 'The Witcher 3: O Sangue dos Elfos', read: 0, total: 320, format: 'epub' },
+      // Ciclo 3 (2.844 p.)
+      { id: 'b11', cycle: 3, title: 'Harry Potter 3: O Prisioneiro de Azkaban', read: 0, total: 348, format: 'epub' },
+      { id: 'b12', cycle: 3, title: 'A Guerra dos Tronos (Livro 1)', read: 0, total: 600, format: 'epub' },
+      { id: 'b13', cycle: 3, title: 'Mythos (Stephen Fry)', read: 0, total: 368, format: 'epub' },
+      { id: 'b14', cycle: 3, title: 'Iracema (José de Alencar)', read: 0, total: 134, format: 'kindle' },
+      { id: 'b15', cycle: 3, title: 'The Witcher 4: Tempo do Desprezo', read: 0, total: 352, format: 'epub' },
+      { id: 'b16', cycle: 3, title: 'A Fúria dos Reis (Livro 2)', read: 0, total: 656, format: 'epub' },
+      { id: 'b17', cycle: 3, title: 'Memórias Póstumas de Brás Cubas', read: 0, total: 386, format: 'kindle' },
+      // Ciclo 4 (3.786 p.)
+      { id: 'b18', cycle: 4, title: 'A Tormenta de Espadas (Livro 3)', read: 0, total: 832, format: 'epub' },
+      { id: 'b19', cycle: 4, title: 'O Cavaleiro dos Sete Reinos', read: 0, total: 416, format: 'epub' },
+      { id: 'b20', cycle: 4, title: 'Harry Potter 4: O Cálice de Fogo', read: 0, total: 584, format: 'epub' },
+      { id: 'b21', cycle: 4, title: 'The Witcher 5: Batismo de Fogo', read: 0, total: 368, format: 'epub' },
+      { id: 'b22', cycle: 4, title: 'Mitos e Lendas do Japão (F. Hadland Davis)', read: 0, total: 180, format: 'epub' },
+      { id: 'b23', cycle: 4, title: 'Sherlock Holmes (Volume 2)', read: 0, total: 400, format: 'fisico' },
+      { id: 'b24', cycle: 4, title: 'Dom Casmurro (Machado de Assis)', read: 0, total: 198, format: 'kindle' },
+      { id: 'b25', cycle: 4, title: 'The Witcher 6: A Torre da Andorinha', read: 0, total: 450, format: 'epub' },
+      { id: 'b26', cycle: 4, title: 'O Cortiço (Aluísio Azevedo)', read: 0, total: 358, format: 'kindle' },
+      // Ciclo 5 (4.838 p.)
+      { id: 'b27', cycle: 5, title: 'O Senhor dos Anéis: A Sociedade do Anel', read: 0, total: 576, format: 'epub' },
+      { id: 'b28', cycle: 5, title: 'Harry Potter 5: A Ordem da Fênix', read: 0, total: 704, format: 'epub' },
+      { id: 'b29', cycle: 5, title: 'O Senhor dos Anéis: As Duas Torres', read: 0, total: 464, format: 'epub' },
+      { id: 'b30', cycle: 5, title: 'The Witcher 7: A Senhora do Lago (Volume 1)', read: 0, total: 304, format: 'epub' },
+      { id: 'b31', cycle: 5, title: 'The Witcher 7: A Senhora do Lago (Volume 2)', read: 0, total: 256, format: 'epub' },
+      { id: 'b32', cycle: 5, title: 'The Witcher 8: Tempo de Tempestade', read: 0, total: 368, format: 'epub' },
+      { id: 'b33', cycle: 5, title: 'O Senhor dos Anéis: O Retorno do Rei', read: 0, total: 528, format: 'epub' },
+      { id: 'b34', cycle: 5, title: 'Harry Potter 6: O Enigma do Príncipe', read: 0, total: 472, format: 'epub' },
+      { id: 'b35', cycle: 5, title: 'Harry Potter 7: As Relíquias da Morte', read: 0, total: 592, format: 'epub' },
+      { id: 'b36', cycle: 5, title: 'Biblioteca de Hogwarts (3 volumes)', read: 0, total: 384, format: 'epub' },
+      { id: 'b37', cycle: 5, title: 'Triste Fim de Policarpo Quaresma', read: 0, total: 190, format: 'kindle' },
+      // Ciclo 6 (3.802 p.)
+      { id: 'b38', cycle: 6, title: 'O Festim dos Corvos (Livro 4)', read: 0, total: 608, format: 'epub' },
+      { id: 'b39', cycle: 6, title: 'A Dança dos Dragões (Livro 5)', read: 0, total: 824, format: 'epub' },
+      { id: 'b40', cycle: 6, title: 'Fogo & Sangue (George R.R. Martin)', read: 0, total: 664, format: 'epub' },
+      { id: 'b41', cycle: 6, title: 'Sherlock Holmes (Volume 3)', read: 0, total: 472, format: 'fisico' },
+      { id: 'b42', cycle: 6, title: 'Sherlock Holmes (Volume 4)', read: 0, total: 424, format: 'fisico' },
+      { id: 'b43', cycle: 6, title: 'O Silmarillion (J.R.R. Tolkien)', read: 0, total: 554, format: 'epub' },
+      { id: 'b44', cycle: 6, title: 'Senhora (José de Alencar)', read: 0, total: 256, format: 'kindle' },
+      // Ciclo 7 (4.010 p.)
+      { id: 'b45', cycle: 7, title: 'Macunaíma (Mário de Andrade)', read: 0, total: 140, format: 'kindle' },
+      { id: 'b46', cycle: 7, title: 'Os Filhos de Húrin (J.R.R. Tolkien)', read: 0, total: 288, format: 'epub' },
+      { id: 'b47', cycle: 7, title: 'Beren e Lúthien', read: 0, total: 452, format: 'epub' },
+      { id: 'b48', cycle: 7, title: 'A Queda de Gondolin', read: 0, total: 312, format: 'epub' },
+      { id: 'b49', cycle: 7, title: 'Contos Inacabados', read: 0, total: 720, format: 'epub' },
+      { id: 'b50', cycle: 7, title: 'A Queda de Númenor', read: 0, total: 424, format: 'epub' },
+      { id: 'b51', cycle: 7, title: 'A Natureza da Terra-Média (Tolkien)', read: 0, total: 590, format: 'epub' },
+      { id: 'b52', cycle: 7, title: 'Os Sertões (Euclides da Cunha)', read: 0, total: 364, format: 'kindle' },
+      { id: 'b53', cycle: 7, title: 'A Divina Comédia: Inferno', read: 0, total: 240, format: 'epub' },
+      { id: 'b54', cycle: 7, title: 'A Divina Comédia: Purgatório', read: 0, total: 240, format: 'epub' },
+      { id: 'b55', cycle: 7, title: 'A Divina Comédia: Paraíso', read: 0, total: 240, format: 'epub' }
+    ],
+    // Weeks keyed by 1..123; each value is array of 7 numbers [Seg..Dom]
+    weeks: {
+      1:  [10, 76, 62, 18, 28, 100, 80],
+      2:  [16, 10, 10, 13, 19, 19, 20],
+      3:  [14, 52, 16, 21, 19, 158, 304],
+      4:  [8, 19, 38, 102, 15, 0, 0],
+      5:  [0, 0, 0, 0, 0, 23, 0],
+      6:  [0, 0, 0, 0, 0, 0, 27],
+      7:  [0, 0, 0, 0, 0, 0, 14],
+      8:  [10, 62, 109, 53, 0, 74, 0],
+      9:  [0, 0, 0, 0, 0, 0, 44],
+      10: [0, 0, 0, 0, 0, 123, 0],
+      11: [0, 0, 0, 0, 0, 0, 16],
+      12: [0, 0, 48, 0, 0, 0, 0],
+      13: [0, 0, 0, 0, 0, 0, 0],
+      14: [0, 0, 0, 0, 0, 0, 0],
+      15: [0, 0, 0, 0, 0, 0, 0],
+      16: [0, 0, 0, 0, 0, 0, 0],
+      17: [0, 0, 0, 0, 0, 0, 0]
+    },
+    logs: []
+  };
+}
+
+let state = loadState();
+let statusFilter = 'all';
+let fmtFilter = 'all';
+let sheetView = 'recent';
+let collapsedCycles = {};
+let logMode = 'percent';
+let confirmCallback = null;
+
+function normalizeState(parsed) {
+  if (!parsed || !Array.isArray(parsed.books) || !parsed.weeks) {
+    return getDefaultData();
+  }
+  return {
+    metaSemanal: typeof parsed.metaSemanal === 'number' ? parsed.metaSemanal : 185,
+    autoZeroPastWeeks: typeof parsed.autoZeroPastWeeks === 'boolean' ? parsed.autoZeroPastWeeks : true,
+    books: parsed.books,
+    weeks: parsed.weeks,
+    logs: Array.isArray(parsed.logs) ? parsed.logs : []
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      return normalizeState(JSON.parse(raw));
+    }
+  } catch (e) {
+    console.error('Erro ao carregar localStorage:', e);
+  }
+  return getDefaultData();
+}
+
+function saveLocalOnly() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    console.error('Erro ao salvar localmente:', e);
+  }
+}
+
+function pushStateToCloud() {
+  if (!cloudDocRef) return;
+  setSyncStatus('saving');
+  const cleanPayload = JSON.parse(JSON.stringify(state));
+  cloudDocRef
+    .set({
+      ...cleanPayload,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    })
+    .then(() => {
+      setSyncStatus('synced');
+    })
+    .catch(err => {
+      console.error('Erro ao salvar no Firestore:', err);
+      setSyncStatus('offline');
+    });
+}
+
+function saveState(debounceMs = 0) {
+  saveLocalOnly();
+  if (cloudSaveTimer) clearTimeout(cloudSaveTimer);
+  if (debounceMs > 0) {
+    setSyncStatus('saving');
+    cloudSaveTimer = setTimeout(() => pushStateToCloud(), debounceMs);
+  } else {
+    pushStateToCloud();
+  }
+}
+
+function initFirebaseSync() {
+  try {
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.firestore();
+    cloudDocRef = db.collection('apps').doc('trilha_literaria_v2');
+
+    cloudDocRef.onSnapshot(
+      doc => {
+        if (doc.exists) {
+          if (doc.metadata.hasPendingWrites) return;
+
+          const cloudData = doc.data();
+          state = normalizeState(cloudData);
+          saveLocalOnly();
+
+          const activeEl = document.activeElement;
+          const isEditingCell = activeEl && activeEl.classList && activeEl.classList.contains('day-input');
+          const hasOpenModal = document.querySelector('.modal-backdrop.open') !== null;
+
+          if (isEditingCell || hasOpenModal) {
+            const computed = computeWeeksTable();
+            renderHeaderAndStats(computed);
+          } else {
+            renderAll();
+          }
+          setSyncStatus('synced');
+        } else {
+          // Primeiro uso na nuvem: envia o estado local atual
+          pushStateToCloud();
+        }
+      },
+      err => {
+        console.error('Erro na sincronização Firestore:', err);
+        setSyncStatus('offline');
+      }
+    );
+  } catch (err) {
+    console.error('Erro ao inicializar Firebase:', err);
+    setSyncStatus('offline');
+  }
+}
+
+// Modal de confirmação customizado
+function openConfirmModal(title, message, onConfirm) {
+  document.getElementById('confirmModalTitle').textContent = title;
+  document.getElementById('confirmModalMessage').textContent = message;
+  confirmCallback = onConfirm;
+  document.getElementById('confirmModal').classList.add('open');
+}
+
+document.getElementById('confirmModalOkBtn').addEventListener('click', () => {
+  const cb = confirmCallback;
+  confirmCallback = null;
+  closeModal('confirmModal');
+  if (typeof cb === 'function') cb();
+});
+
+// Date Helpers (local midnight safe)
+function parseYMD(str) {
+  const [y, m, d] = str.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+function formatYMD(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function getTodayLocal() {
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+}
+
+function getWeekBounds(weekNum) {
+  const start = parseYMD(START_DATE_STR);
+  start.setDate(start.getDate() + (weekNum - 1) * 7);
+  const end = new Date(start);
+  end.setDate(end.getDate() + 6);
+  return { start, end };
+}
+
+function formatWeekPeriod(weekNum) {
+  const { start, end } = getWeekBounds(weekNum);
+  const d1 = String(start.getDate()).padStart(2, '0');
+  const m1 = String(start.getMonth() + 1).padStart(2, '0');
+  const y1 = String(start.getFullYear()).slice(-2);
+  const d2 = String(end.getDate()).padStart(2, '0');
+  const m2 = String(end.getMonth() + 1).padStart(2, '0');
+  const y2 = String(end.getFullYear()).slice(-2);
+  if (y1 !== y2) {
+    return `${d1}/${m1}/${y1} a ${d2}/${m2}/${y2}`;
+  }
+  return `${d1}/${m1} a ${d2}/${m2}/${y2}`;
+}
+
+function getWeekAndDayForDate(dateStr) {
+  const start = parseYMD(START_DATE_STR);
+  const target = parseYMD(dateStr);
+  const diffDays = Math.round((target - start) / 86400000);
+  if (diffDays < 0 || diffDays >= TOTAL_WEEKS * 7) return null;
+  return {
+    weekNum: Math.floor(diffDays / 7) + 1,
+    dayIdx: diffDays % 7
+  };
+}
+
+function getCurrentWeekNumber() {
+  const todayStr = formatYMD(getTodayLocal());
+  const mapped = getWeekAndDayForDate(todayStr);
+  if (mapped) return mapped.weekNum;
+  const start = parseYMD(START_DATE_STR);
+  if (getTodayLocal() < start) return 1;
+  return TOTAL_WEEKS;
+}
+
+function fmtNum(n) {
+  return Number(n).toLocaleString('pt-BR');
+}
+
+function fmtSigned(n) {
+  if (n > 0) return '+' + fmtNum(n);
+  if (n < 0) return fmtNum(n);
+  return '0';
+}
+
+// Compute all 123 weeks summary
+function computeWeeksTable() {
+  const today = getTodayLocal();
+  const meta = state.metaSemanal || 185;
+  let runningBank = 0;
+  let totalReadAllWeeks = 0;
+  let activeWeeksCount = 0;
+  let lastActiveBank = 0;
+  const rows = [];
+
+  for (let w = 1; w <= TOTAL_WEEKS; w++) {
+    const { start, end } = getWeekBounds(w);
+    const rawDays = state.weeks[w];
+    const hasExplicitData = Array.isArray(rawDays) && rawDays.some(v => v !== null && v !== '' && v !== undefined);
+    const isPastWeek = today > end;
+    const isCurrentWeek = today >= start && today <= end;
+    const isCounted = hasExplicitData || (state.autoZeroPastWeeks && isPastWeek);
+
+    const days = Array.isArray(rawDays) ? rawDays : [null, null, null, null, null, null, null];
+    let weekTotal = 0;
+    for (let i = 0; i < 7; i++) {
+      const val = Number(days[i]);
+      if (!isNaN(val) && days[i] !== null && days[i] !== '') weekTotal += val;
+    }
+
+    let saldo = null;
+    let bank = null;
+    if (isCounted) {
+      saldo = weekTotal - meta;
+      runningBank += saldo;
+      bank = runningBank;
+      lastActiveBank = runningBank;
+      totalReadAllWeeks += weekTotal;
+      activeWeeksCount++;
+    }
+
+    rows.push({
+      weekNum: w,
+      start,
+      end,
+      yearEnd: end.getFullYear(),
+      yearStart: start.getFullYear(),
+      period: formatWeekPeriod(w),
+      days,
+      hasExplicitData,
+      isCounted,
+      isCurrentWeek,
+      isPastWeek,
+      total: isCounted ? weekTotal : null,
+      saldo,
+      bank
+    });
+  }
+
+  return { rows, totalReadAllWeeks, lastActiveBank, activeWeeksCount };
+}
+
+// Master Render
+function renderAll() {
+  const computed = computeWeeksTable();
+  renderHeaderAndStats(computed);
+  renderBooks();
+  renderSheet(computed);
+  renderHistory();
+  renderSettings();
+}
+
+function renderHeaderAndStats(computed) {
+  const totalBooks = state.books.length;
+  const doneBooks = state.books.filter(b => b.read >= b.total && b.total > 0).length;
+  const totalPages = state.books.reduce((s, b) => s + (Number(b.total) || 0), 0);
+  const readPagesBooks = state.books.reduce((s, b) => s + Math.min(Number(b.read) || 0, Number(b.total) || 0), 0);
+  const remainingPages = Math.max(0, totalPages - readPagesBooks);
+  const pct = totalPages > 0 ? (readPagesBooks / totalPages) * 100 : 0;
+
+  const decoPill = document.getElementById('decoTotalPill');
+  if (computed.totalReadAllWeeks === readPagesBooks) {
+    decoPill.innerHTML = `Total lido: <strong id="decoTotalVal">${fmtNum(computed.totalReadAllWeeks)}</strong> págs`;
+    decoPill.title = `Total acumulado sincronizado (Planilha e Livros): ${fmtNum(computed.totalReadAllWeeks)} páginas`;
+  } else {
+    decoPill.innerHTML = `Planilha: <strong id="decoTotalVal">${fmtNum(computed.totalReadAllWeeks)}</strong> · Livros: <strong>${fmtNum(readPagesBooks)}</strong> págs`;
+    decoPill.title = `Planilha semanal: ${fmtNum(computed.totalReadAllWeeks)} págs | Lista de livros: ${fmtNum(readPagesBooks)} págs`;
+  }
+
+  document.getElementById('statBooks').textContent = `${doneBooks} / ${totalBooks}`;
+  document.getElementById('statBooksPages').textContent =
+    `${fmtNum(readPagesBooks)} / ${fmtNum(totalPages)} págs (${pct.toFixed(1).replace('.', ',')}%)`;
+  const fill = document.getElementById('statProgressFill');
+  fill.style.width = `${Math.min(100, pct)}%`;
+  fill.classList.toggle('done', pct >= 100);
+
+  const bankEl = document.getElementById('statBank');
+  bankEl.textContent = fmtSigned(computed.lastActiveBank) + ' págs';
+  bankEl.className = 'stat-value num ' + (computed.lastActiveBank >= 0 ? 'pos' : 'neg');
+  document.getElementById('statBankSub').textContent = `Meta fixa: ${fmtNum(state.metaSemanal)} págs/sem`;
+
+  const currW = getCurrentWeekNumber();
+  const currRow = computed.rows[currW - 1];
+  const currRead = currRow && currRow.total !== null ? currRow.total : 0;
+  document.getElementById('statWeekLabel').textContent = `Semana ${String(currW).padStart(2, '0')} (Atual)`;
+  document.getElementById('statWeekVal').textContent = `${fmtNum(currRead)} / ${fmtNum(state.metaSemanal)}`;
+  document.getElementById('statWeekPeriod').textContent = currRow ? currRow.period : '';
+
+  const today = getTodayLocal();
+  const effectiveRemWeeks = Math.max(1, TOTAL_WEEKS - currW + (currRow && currRow.end > today ? 1 : 0));
+  const paceNeeded = Math.ceil(remainingPages / effectiveRemWeeks);
+  document.getElementById('statPace').textContent = `~${fmtNum(paceNeeded)}/sem`;
+  document.getElementById('statPaceSub').textContent = `${fmtNum(remainingPages)} págs · ${effectiveRemWeeks} sem. rest.`;
+
+  const footerEl = document.getElementById('sheetFooterTotal');
+  if (footerEl) {
+    footerEl.textContent = `Total acumulado lido: ${fmtNum(computed.totalReadAllWeeks)} páginas · Meta: ${fmtNum(state.metaSemanal)}/sem`;
+  }
+}
+
+function getFormatBadge(fmt) {
+  if (fmt === 'kindle') return '<span class="badge badge-kindle">⚡ Kindle</span>';
+  if (fmt === 'fisico') return '<span class="badge badge-fisico">📖 Físico</span>';
+  return '<span class="badge badge-epub">📱 ePub</span>';
+}
+
+function renderBooks() {
+  const readingBooks = state.books.filter(b => b.read > 0 && b.read < b.total);
+  const spotBox = document.getElementById('readingNowBox');
+  const spotCards = document.getElementById('readingNowCards');
+  if (readingBooks.length > 0) {
+    spotBox.style.display = 'block';
+    document.getElementById('readingNowCount').textContent = `${readingBooks.length} ${readingBooks.length === 1 ? 'livro' : 'livros'}`;
+    spotCards.innerHTML = readingBooks.map(b => {
+      const pct = b.total > 0 ? Math.round((b.read / b.total) * 100) : 0;
+      return `
+        <div class="reading-card">
+          <div class="reading-card-top">
+            <div>
+              <div class="reading-card-title">${escapeHtml(b.title)}</div>
+              <div style="margin-top:4px;display:flex;gap:6px;align-items:center;">
+                ${getFormatBadge(b.format)}
+                <span style="font-size:0.74rem;color:var(--text-dim);">Ciclo ${b.cycle}</span>
+              </div>
+            </div>
+            <button class="btn btn-xs btn-primary" onclick="openLogModal('${b.id}')">+ Ler</button>
+          </div>
+          <div>
+            <div class="reading-card-meta num">
+              <span>${fmtNum(b.read)} / ${fmtNum(b.total)} págs</span>
+              <strong>${pct}%</strong>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  } else {
+    spotBox.style.display = 'none';
+  }
+
+  const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+  const container = document.getElementById('cyclesContainer');
+  let html = '';
+  let globalIndexMap = {};
+  state.books.forEach((b, i) => { globalIndexMap[b.id] = i + 1; });
+
+  CYCLES.forEach(cycle => {
+    const allCycleBooks = state.books.filter(b => b.cycle === cycle.id);
+    if (allCycleBooks.length === 0) return;
+
+    const filtered = allCycleBooks.filter(b => {
+      const isDone = b.read >= b.total && b.total > 0;
+      const isReading = b.read > 0 && b.read < b.total;
+      const isPending = b.read === 0;
+      if (statusFilter === 'done' && !isDone) return false;
+      if (statusFilter === 'reading' && !isReading) return false;
+      if (statusFilter === 'pending' && !isPending) return false;
+      if (fmtFilter !== 'all' && b.format !== fmtFilter) return false;
+      if (q && !b.title.toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    if (filtered.length === 0) return;
+
+    const subTotal = allCycleBooks.reduce((s, b) => s + b.total, 0);
+    const subRead = allCycleBooks.reduce((s, b) => s + Math.min(b.read, b.total), 0);
+    const subDone = allCycleBooks.filter(b => b.read >= b.total && b.total > 0).length;
+    const subPct = subTotal > 0 ? Math.round((subRead / subTotal) * 100) : 0;
+    const isCollapsed = !!collapsedCycles[cycle.id] && !q && statusFilter === 'all' && fmtFilter === 'all';
+
+    html += `
+      <div class="cycle-card ${isCollapsed ? 'collapsed' : ''}" id="cycle-${cycle.id}">
+        <div class="cycle-header" onclick="toggleCycle(${cycle.id})">
+          <div class="cycle-title-wrap">
+            <span class="cycle-dot" style="background:${cycle.color}"></span>
+            <span class="cycle-name">${escapeHtml(cycle.name)}</span>
+          </div>
+          <div class="cycle-right">
+            <div class="cycle-sub num">
+              <div><strong>${subDone}/${allCycleBooks.length}</strong> · ${fmtNum(subRead)} / ${fmtNum(subTotal)} p. (${subPct}%)</div>
+            </div>
+            <span class="cycle-chevron">▾</span>
+          </div>
+        </div>
+        <div class="cycle-body">
+          ${filtered.map(b => {
+            const isDone = b.read >= b.total && b.total > 0;
+            const pct = b.total > 0 ? Math.min(100, Math.round((b.read / b.total) * 100)) : 0;
+            return `
+              <div class="book-row ${isDone ? 'is-done' : ''}">
+                <div class="book-num num">${globalIndexMap[b.id]}</div>
+                <div class="book-info">
+                  <div class="book-title-line">
+                    <span class="book-title">${escapeHtml(b.title)}</span>
+                    ${getFormatBadge(b.format)}
+                    ${isDone ? '<span class="badge badge-done">✓ Concluído</span>' : ''}
+                  </div>
+                </div>
+                <div class="book-progress-col">
+                  <div class="book-pages-text num">
+                    <span>${fmtNum(b.read)} / ${fmtNum(b.total)} p.</span>
+                    <span>${pct}%</span>
+                  </div>
+                  <div class="progress-bar">
+                    <div class="progress-fill ${isDone ? 'done' : ''}" style="width:${pct}%"></div>
+                  </div>
+                </div>
+                <div class="book-actions">
+                  ${!isDone ? `<button class="btn btn-xs btn-primary" onclick="openLogModal('${b.id}')">+ Ler</button>` : ''}
+                  <button class="btn btn-xs" onclick="openBookModal('${b.id}')" title="Editar livro">✎</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  });
+
+  if (!html) {
+    html = '<div class="empty-state">Nenhum livro encontrado com os filtros atuais.</div>';
+  }
+  container.innerHTML = html;
+}
+
+function buildSaldoHtml(val) {
+  if (val === null) return '<span style="color:var(--text-dim)">—</span>';
+  const cls = val > 0 ? 'pill-pos' : (val < 0 ? 'pill-neg' : 'pill-zero');
+  return `<span class="${cls} num">${fmtSigned(val)}</span>`;
+}
+
+function renderSheet(computed) {
+  const currW = getCurrentWeekNumber();
+  const tbody = document.getElementById('sheetBody');
+
+  const visibleRows = computed.rows.filter(r => {
+    if (sheetView === 'recent') return r.weekNum <= Math.min(TOTAL_WEEKS, currW + 4);
+    if (sheetView === '2026') return r.yearStart === 2026 || r.yearEnd === 2026;
+    if (sheetView === '2027') return r.yearStart === 2027 || r.yearEnd === 2027;
+    if (sheetView === '2028') return r.yearStart === 2028 || r.yearEnd === 2028;
+    return true;
+  });
+
+  tbody.innerHTML = visibleRows.map(r => {
+    const trClasses = [];
+    if (r.isCurrentWeek) trClasses.push('current-week');
+    else if (!r.isCounted) trClasses.push('future-week');
+
+    const dayCells = [0, 1, 2, 3, 4, 5, 6].map(dIdx => {
+      const rawVal = r.days[dIdx];
+      const displayVal = (rawVal === null || rawVal === undefined || rawVal === '')
+        ? (r.isCounted ? '0' : '')
+        : String(rawVal);
+      const cls = displayVal === '' || displayVal === '0' ? 'is-zero' : 'has-val';
+      return `<td><input type="number" min="0" class="day-input ${cls}" value="${displayVal}" placeholder="·" aria-label="Semana ${r.weekNum} ${DAY_NAMES[dIdx]}" oninput="onCellInput(${r.weekNum}, ${dIdx}, this)" onchange="onCellCommit(${r.weekNum}, ${dIdx}, this)"></td>`;
+    }).join('');
+
+    const totalHtml = r.isCounted ? `<span class="cell-total num">${fmtNum(r.total)}</span>` : '<span style="color:var(--text-dim)">—</span>';
+
+    return `
+      <tr id="week-row-${r.weekNum}" class="${trClasses.join(' ')}">
+        <td class="num"><strong>Semana ${String(r.weekNum).padStart(2, '0')}</strong>${r.isCurrentWeek ? ' <span style="color:var(--accent);font-size:0.7rem;">●</span>' : ''}</td>
+        <td class="period-cell num">${r.period}</td>
+        ${dayCells}
+        <td id="week-total-${r.weekNum}">${totalHtml}</td>
+        <td id="week-saldo-${r.weekNum}" class="cell-saldo">${buildSaldoHtml(r.saldo)}</td>
+        <td id="week-bank-${r.weekNum}" class="cell-banco">${buildSaldoHtml(r.bank)}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+// Live update while typing without stealing input focus
+function onCellInput(weekNum, dayIdx, inputEl) {
+  const trimmed = String(inputEl.value).trim();
+  if (!Array.isArray(state.weeks[weekNum])) {
+    state.weeks[weekNum] = [0, 0, 0, 0, 0, 0, 0];
+  }
+  const n = trimmed === '' ? 0 : Math.max(0, Math.round(Number(trimmed) || 0));
+  state.weeks[weekNum][dayIdx] = n;
+  inputEl.classList.toggle('is-zero', n === 0);
+  inputEl.classList.toggle('has-val', n > 0);
+  saveState(500);
+
+  const computed = computeWeeksTable();
+  renderHeaderAndStats(computed);
+
+  computed.rows.forEach(r => {
+    const tr = document.getElementById('week-row-' + r.weekNum);
+    if (!tr) return;
+    tr.classList.toggle('future-week', !r.isCurrentWeek && !r.isCounted);
+    const tEl = document.getElementById('week-total-' + r.weekNum);
+    const sEl = document.getElementById('week-saldo-' + r.weekNum);
+    const bEl = document.getElementById('week-bank-' + r.weekNum);
+    if (tEl) tEl.innerHTML = r.isCounted ? `<span class="cell-total num">${fmtNum(r.total)}</span>` : '<span style="color:var(--text-dim)">—</span>';
+    if (sEl) sEl.innerHTML = buildSaldoHtml(r.saldo);
+    if (bEl) bEl.innerHTML = buildSaldoHtml(r.bank);
+  });
+}
+
+function onCellCommit(weekNum, dayIdx, inputEl) {
+  const trimmed = String(inputEl.value).trim();
+  const n = trimmed === '' ? 0 : Math.max(0, Math.round(Number(trimmed) || 0));
+  inputEl.value = String(n);
+  if (!Array.isArray(state.weeks[weekNum])) {
+    state.weeks[weekNum] = [0, 0, 0, 0, 0, 0, 0];
+  }
+  state.weeks[weekNum][dayIdx] = n;
+  saveState(0);
+  const computed = computeWeeksTable();
+  renderHeaderAndStats(computed);
+  showToast(`Semana ${String(weekNum).padStart(2, '0')} (${DAY_NAMES[dayIdx]}) atualizada`);
+}
+
+function renderHistory() {
+  const list = document.getElementById('historyList');
+  document.getElementById('historyCount').textContent = `${state.logs.length} ${state.logs.length === 1 ? 'registro' : 'registros'}`;
+
+  if (state.logs.length === 0) {
+    list.innerHTML = '<div class="empty-state">Os registros que você lançar pelo botão <strong>+ Registrar Leitura</strong> aparecerão aqui, com opção de desfazer caso erre algum número.<br><br><span style="font-size:0.78rem;color:var(--text-dim);">O histórico anterior (Semanas 01 a 17 · 1.850 págs) já está salvo na aba Planilha Semanal.</span></div>';
+    return;
+  }
+
+  list.innerHTML = state.logs.slice().reverse().map(log => {
+    const [y, m, d] = log.date.split('-');
+    const dateBr = `${d}/${m}/${y.slice(-2)}`;
+    const sign = log.delta >= 0 ? '+' : '';
+    const color = log.delta >= 0 ? 'var(--green)' : 'var(--red)';
+    return `
+      <div class="log-item">
+        <div>
+          <strong>${escapeHtml(log.bookTitle)}</strong>
+          <div class="log-meta num">
+            ${dateBr} (S${String(log.weekNum).padStart(2, '0')} · ${DAY_NAMES[log.dayIdx].slice(0, 3)}) ·
+            ${fmtNum(log.prevRead)} → ${fmtNum(log.newRead)} p.
+            <strong style="color:${color}">${sign}${fmtNum(log.delta)} págs</strong>
+            ${log.syncedSheet ? '' : ' · <em>só no livro</em>'}
+          </div>
+        </div>
+        <button class="btn btn-xs btn-danger" onclick="undoLog('${log.id}')" title="Desfazer lançamento">Desfazer</button>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderSettings() {
+  document.getElementById('settingMeta').value = state.metaSemanal;
+  document.getElementById('settingAutoZero').checked = state.autoZeroPastWeeks;
+}
+
+// Navigation & Filters
+function switchTab(tabName) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tabName));
+}
+
+function setStatusFilter(val) {
+  statusFilter = val;
+  document.querySelectorAll('[data-status]').forEach(p => p.classList.toggle('active', p.dataset.status === val));
+  renderBooks();
+}
+
+function setFmtFilter(val) {
+  fmtFilter = val;
+  document.querySelectorAll('[data-fmt]').forEach(p => p.classList.toggle('active', p.dataset.fmt === val));
+  renderBooks();
+}
+
+function setSheetView(val) {
+  sheetView = val;
+  document.querySelectorAll('[data-view]').forEach(p => p.classList.toggle('active', p.dataset.view === val));
+  renderSheet(computeWeeksTable());
+}
+
+function toggleCycle(cycleId) {
+  collapsedCycles[cycleId] = !collapsedCycles[cycleId];
+  const el = document.getElementById('cycle-' + cycleId);
+  if (el) el.classList.toggle('collapsed', !!collapsedCycles[cycleId]);
+}
+
+function scrollToCurrentWeek() {
+  const currW = getCurrentWeekNumber();
+  let row = document.getElementById('week-row-' + currW);
+  if (!row) {
+    setSheetView('recent');
+    row = document.getElementById('week-row-' + currW);
+  }
+  if (row) row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+// Modal: Registrar Leitura
+function openLogModal(preselectBookId) {
+  const sel = document.getElementById('logBookSelect');
+  const reading = state.books.filter(b => b.read > 0 && b.read < b.total);
+  const pending = state.books.filter(b => b.read === 0);
+  const done = state.books.filter(b => b.read >= b.total && b.total > 0);
+
+  let opts = '';
+  if (reading.length) {
+    opts += `<optgroup label="Em Andamento">${reading.map(b => `<option value="${b.id}">${escapeHtml(b.title)} (${b.read}/${b.total})</option>`).join('')}</optgroup>`;
+  }
+  if (pending.length) {
+    opts += `<optgroup label="Próximos da Trilha">${pending.map(b => `<option value="${b.id}">${escapeHtml(b.title)} (0/${b.total})</option>`).join('')}</optgroup>`;
+  }
+  if (done.length) {
+    opts += `<optgroup label="Concluídos">${done.map(b => `<option value="${b.id}">${escapeHtml(b.title)} (Concluído)</option>`).join('')}</optgroup>`;
+  }
+  sel.innerHTML = opts;
+
+  if (preselectBookId) {
+    sel.value = preselectBookId;
+  } else if (reading.length) {
+    sel.value = reading[0].id;
+  } else if (pending.length) {
+    sel.value = pending[0].id;
+  }
+
+  const today = getTodayLocal();
+  const minD = parseYMD(START_DATE_STR);
+  const maxD = parseYMD('2028-12-31');
+  const clamped = today < minD ? minD : (today > maxD ? maxD : today);
+  document.getElementById('logDate').value = formatYMD(clamped);
+  document.getElementById('logValue').value = '';
+  document.getElementById('logSyncSheet').checked = true;
+
+  onLogBookChange();
+  document.getElementById('logModal').classList.add('open');
+  setTimeout(() => document.getElementById('logValue').focus(), 60);
+}
+
+function onLogBookChange() {
+  const book = state.books.find(b => b.id === document.getElementById('logBookSelect').value);
+  if (!book) return;
+  setLogMode(book.format === 'fisico' ? 'page' : 'percent');
+}
+
+function setLogMode(mode) {
+  logMode = mode;
+  document.querySelectorAll('.mode-tab').forEach(t => t.classList.toggle('active', t.dataset.mode === mode));
+  const book = state.books.find(b => b.id === document.getElementById('logBookSelect').value);
+  const label = document.getElementById('logValueLabel');
+  const input = document.getElementById('logValue');
+
+  if (mode === 'percent') {
+    const curPct = book && book.total > 0 ? ((book.read / book.total) * 100).toFixed(1) : '0';
+    label.textContent = `Porcentagem atual no app (atual: ${curPct}%)`;
+    input.placeholder = 'Ex: 45';
+    input.max = '100';
+  } else if (mode === 'page') {
+    label.textContent = `Página onde parou (atual: ${book ? book.read : 0} de ${book ? book.total : 0})`;
+    input.placeholder = book ? `Ex: ${Math.min(book.total, book.read + 30)}` : 'Ex: 200';
+    input.max = book ? String(book.total) : '';
+  } else {
+    label.textContent = 'Quantas páginas você leu nesta sessão?';
+    input.placeholder = 'Ex: 25';
+    input.max = '';
+  }
+  updateLogPreview();
+}
+
+function computeLogOutcome() {
+  const book = state.books.find(b => b.id === document.getElementById('logBookSelect').value);
+  const dateStr = document.getElementById('logDate').value;
+  const rawVal = document.getElementById('logValue').value;
+  const mapped = dateStr ? getWeekAndDayForDate(dateStr) : null;
+
+  if (!book || !mapped) return { valid: false, book, mapped };
+  if (rawVal === '' || isNaN(Number(rawVal))) return { valid: false, book, mapped, empty: true };
+
+  const val = Number(rawVal);
+  let newRead = book.read;
+  let delta = 0;
+
+  if (logMode === 'percent') {
+    const pct = Math.max(0, Math.min(100, val));
+    newRead = Math.round((pct / 100) * book.total);
+    delta = newRead - book.read;
+  } else if (logMode === 'page') {
+    newRead = Math.max(0, Math.min(book.total, Math.round(val)));
+    delta = newRead - book.read;
+  } else {
+    const add = Math.max(0, Math.round(val));
+    newRead = Math.max(0, Math.min(book.total, book.read + add));
+    delta = newRead - book.read;
+  }
+
+  return { valid: delta > 0, book, mapped, newRead, delta };
+}
+
+function updateLogPreview() {
+  const dateStr = document.getElementById('logDate').value;
+  const mapped = dateStr ? getWeekAndDayForDate(dateStr) : null;
+  const hint = document.getElementById('logDateWeekHint');
+  if (mapped) {
+    hint.textContent = `· Semana ${String(mapped.weekNum).padStart(2, '0')} (${DAY_NAMES[mapped.dayIdx]})`;
+  } else {
+    hint.textContent = '· Data fora do intervalo 2026–2028';
+  }
+
+  const out = computeLogOutcome();
+  const box = document.getElementById('logPreview');
+
+  if (!out.book) {
+    box.innerHTML = '<span style="color:var(--text-muted)">Selecione um livro.</span>';
+    return;
+  }
+
+  if (out.empty) {
+    const curPct = out.book.total > 0 ? ((out.book.read / out.book.total) * 100).toFixed(1).replace('.', ',') : '0';
+    box.innerHTML = `<span class="num" style="color:var(--text-muted)">Progresso atual: <strong>${fmtNum(out.book.read)} / ${fmtNum(out.book.total)} págs</strong> (${curPct}%)</span>`;
+    return;
+  }
+
+  if (out.delta <= 0) {
+    box.innerHTML = `<span style="color:var(--red)">O valor informado não avança além das ${fmtNum(out.book.read)} páginas já lidas. (Para corrigir para menos, use o botão ✎ Editar no livro.)</span>`;
+    return;
+  }
+
+  const oldPct = ((out.book.read / out.book.total) * 100).toFixed(1).replace('.', ',');
+  const newPct = ((out.newRead / out.book.total) * 100).toFixed(1).replace('.', ',');
+  const doneMsg = out.newRead >= out.book.total ? ' · 🎉 Livro concluído!' : '';
+
+  box.innerHTML = `
+    <div class="preview-highlight num">+${fmtNum(out.delta)} páginas lidas${doneMsg}</div>
+    <div class="num" style="color:var(--text-muted)">Livro: ${fmtNum(out.book.read)} p. (${oldPct}%) → <strong>${fmtNum(out.newRead)} p. (${newPct}%)</strong></div>
+    ${out.mapped ? `<div class="num" style="color:var(--text-muted)">Planilha: Semana ${String(out.mapped.weekNum).padStart(2, '0')} · ${DAY_NAMES[out.mapped.dayIdx]} (+${fmtNum(out.delta)} p.)</div>` : ''}
+  `;
+}
+
+function saveReadingLog() {
+  const out = computeLogOutcome();
+  if (!out.valid) {
+    showToast('Informe um avanço válido maior que 0 páginas');
+    return;
+  }
+
+  const prevRead = out.book.read;
+  out.book.read = out.newRead;
+
+  const syncSheet = document.getElementById('logSyncSheet').checked;
+  if (syncSheet && out.mapped) {
+    const w = out.mapped.weekNum;
+    const d = out.mapped.dayIdx;
+    if (!Array.isArray(state.weeks[w])) {
+      state.weeks[w] = [0, 0, 0, 0, 0, 0, 0];
+    }
+    state.weeks[w][d] = (Number(state.weeks[w][d]) || 0) + out.delta;
+  }
+
+  state.logs.push({
+    id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    date: document.getElementById('logDate').value,
+    weekNum: out.mapped.weekNum,
+    dayIdx: out.mapped.dayIdx,
+    bookId: out.book.id,
+    bookTitle: out.book.title,
+    prevRead,
+    newRead: out.newRead,
+    delta: out.delta,
+    syncedSheet: syncSheet
+  });
+
+  saveState();
+  closeModal('logModal');
+  renderAll();
+  showToast(`+${fmtNum(out.delta)} páginas registradas em ${out.book.title}`);
+}
+
+function undoLog(logId) {
+  const idx = state.logs.findIndex(l => l.id === logId);
+  if (idx === -1) return;
+  const log = state.logs[idx];
+
+  openConfirmModal(
+    'Desfazer registro?',
+    `Deseja desfazer o lançamento de ${log.delta >= 0 ? '+' : ''}${log.delta} páginas em "${log.bookTitle}"?`,
+    () => {
+      const currentIdx = state.logs.findIndex(l => l.id === logId);
+      if (currentIdx === -1) return;
+      const book = state.books.find(b => b.id === log.bookId);
+      if (book) {
+        book.read = Math.max(0, Math.min(book.total, book.read - log.delta));
+      }
+      if (log.syncedSheet && Array.isArray(state.weeks[log.weekNum])) {
+        state.weeks[log.weekNum][log.dayIdx] = Math.max(0, (Number(state.weeks[log.weekNum][log.dayIdx]) || 0) - log.delta);
+      }
+      state.logs.splice(currentIdx, 1);
+      saveState();
+      renderAll();
+      showToast('Registro desfeito com sucesso');
+    }
+  );
+}
+
+// Modal: Add / Edit Book
+function openBookModal(bookId) {
+  const isEdit = !!bookId;
+  document.getElementById('bookModalTitle').textContent = isEdit ? 'Editar Livro' : 'Adicionar Livro à Trilha';
+  document.getElementById('editBookId').value = bookId || '';
+  document.getElementById('bookOrderRow').style.display = isEdit ? 'flex' : 'none';
+  document.getElementById('bookSyncSheet').checked = false;
+
+  if (isEdit) {
+    const b = state.books.find(x => x.id === bookId);
+    if (!b) return;
+    document.getElementById('editBookOrigRead').value = String(b.read);
+    document.getElementById('bookTitleInput').value = b.title;
+    document.getElementById('bookCycleInput').value = String(b.cycle);
+    document.getElementById('bookFmtInput').value = b.format;
+    document.getElementById('bookReadInput').value = b.read;
+    document.getElementById('bookTotalInput').value = b.total;
+  } else {
+    document.getElementById('editBookOrigRead').value = '0';
+    document.getElementById('bookTitleInput').value = '';
+    document.getElementById('bookCycleInput').value = '5';
+    document.getElementById('bookFmtInput').value = 'epub';
+    document.getElementById('bookReadInput').value = '0';
+    document.getElementById('bookTotalInput').value = '320';
+  }
+  updateBookEditSyncHint();
+  document.getElementById('bookModal').classList.add('open');
+}
+
+function updateBookEditSyncHint() {
+  const id = document.getElementById('editBookId').value;
+  const syncRow = document.getElementById('bookSyncRow');
+  if (!id) {
+    syncRow.style.display = 'none';
+    return;
+  }
+  const origRead = Number(document.getElementById('editBookOrigRead').value) || 0;
+  const total = Math.max(1, Math.round(Number(document.getElementById('bookTotalInput').value) || 1));
+  const newRead = Math.max(0, Math.min(total, Math.round(Number(document.getElementById('bookReadInput').value) || 0)));
+  const diff = newRead - origRead;
+
+  if (diff !== 0) {
+    syncRow.style.display = 'flex';
+    document.getElementById('bookSyncLabel').textContent =
+      `Também ajustar ${fmtSigned(diff)} págs na Planilha Semanal de hoje`;
+  } else {
+    syncRow.style.display = 'none';
+  }
+}
+
+function saveBookModal() {
+  const id = document.getElementById('editBookId').value;
+  const title = document.getElementById('bookTitleInput').value.trim();
+  const cycle = Number(document.getElementById('bookCycleInput').value);
+  const format = document.getElementById('bookFmtInput').value;
+  const total = Math.max(1, Math.round(Number(document.getElementById('bookTotalInput').value) || 1));
+  const read = Math.max(0, Math.min(total, Math.round(Number(document.getElementById('bookReadInput').value) || 0)));
+
+  if (!title) {
+    showToast('Digite o título do livro');
+    return;
+  }
+
+  if (id) {
+    const b = state.books.find(x => x.id === id);
+    if (b) {
+      const prevRead = b.read;
+      const diff = read - prevRead;
+      b.title = title;
+      b.cycle = cycle;
+      b.format = format;
+      b.read = read;
+      b.total = total;
+
+      if (diff !== 0 && document.getElementById('bookSyncSheet').checked) {
+        const todayStr = formatYMD(getTodayLocal());
+        const mapped = getWeekAndDayForDate(todayStr);
+        if (mapped) {
+          if (!Array.isArray(state.weeks[mapped.weekNum])) {
+            state.weeks[mapped.weekNum] = [0, 0, 0, 0, 0, 0, 0];
+          }
+          state.weeks[mapped.weekNum][mapped.dayIdx] = Math.max(0, (Number(state.weeks[mapped.weekNum][mapped.dayIdx]) || 0) + diff);
+          state.logs.push({
+            id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            date: todayStr,
+            weekNum: mapped.weekNum,
+            dayIdx: mapped.dayIdx,
+            bookId: b.id,
+            bookTitle: b.title,
+            prevRead,
+            newRead: read,
+            delta: diff,
+            syncedSheet: true
+          });
+        }
+      }
+    }
+    showToast('Livro atualizado');
+  } else {
+    const newBook = {
+      id: 'b_' + Date.now(),
+      cycle,
+      title,
+      read,
+      total,
+      format
+    };
+    let insertIdx = state.books.length;
+    for (let i = state.books.length - 1; i >= 0; i--) {
+      if (state.books[i].cycle <= cycle) {
+        insertIdx = i + 1;
+        break;
+      }
+    }
+    state.books.splice(insertIdx, 0, newBook);
+    showToast('Livro adicionado à trilha');
+  }
+
+  saveState();
+  closeModal('bookModal');
+  renderAll();
+}
+
+function moveEditingBook(dir) {
+  const id = document.getElementById('editBookId').value;
+  const idx = state.books.findIndex(b => b.id === id);
+  if (idx === -1) return;
+  const bookCycle = state.books[idx].cycle;
+  let target = idx + dir;
+  while (target >= 0 && target < state.books.length && state.books[target].cycle !== bookCycle) {
+    target += dir;
+  }
+  if (target < 0 || target >= state.books.length) return;
+  const temp = state.books[idx];
+  state.books[idx] = state.books[target];
+  state.books[target] = temp;
+  saveState();
+  renderBooks();
+  showToast('Ordem atualizada');
+}
+
+function deleteEditingBook() {
+  const id = document.getElementById('editBookId').value;
+  const idx = state.books.findIndex(b => b.id === id);
+  if (idx === -1) return;
+  const title = state.books[idx].title;
+
+  openConfirmModal(
+    'Remover livro?',
+    `Deseja remover "${title}" da sua trilha de leitura?`,
+    () => {
+      const currentIdx = state.books.findIndex(b => b.id === id);
+      if (currentIdx === -1) return;
+      state.books.splice(currentIdx, 1);
+      saveState();
+      closeModal('bookModal');
+      renderAll();
+      showToast('Livro removido');
+    }
+  );
+}
+
+// Settings & Backup
+function updateSettings() {
+  const meta = Math.max(10, Math.round(Number(document.getElementById('settingMeta').value) || 185));
+  state.metaSemanal = meta;
+  state.autoZeroPastWeeks = document.getElementById('settingAutoZero').checked;
+  saveState();
+  renderAll();
+  showToast('Configurações salvas');
+}
+
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `trilha-leitura-backup-${formatYMD(getTodayLocal())}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('Backup .json exportado');
+}
+
+function importBackup(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (!parsed || !Array.isArray(parsed.books) || !parsed.weeks) {
+        throw new Error('Formato inválido');
+      }
+      state = normalizeState(parsed);
+      saveState();
+      renderAll();
+      showToast('Backup importado e sincronizado na nuvem!');
+    } catch (err) {
+      showToast('Arquivo inválido! Selecione um backup .json deste app.');
+    }
+    event.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+function exportCSV() {
+  const computed = computeWeeksTable();
+  const header = ['Semana', 'Período', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo', 'Total Lido', 'Saldo Semana', 'Banco Acumulado'];
+  const lines = [header.join(';')];
+  computed.rows.forEach(r => {
+    const days = r.days.map(v => (v === null || v === undefined ? (r.isCounted ? 0 : '') : v));
+    lines.push([
+      `Semana ${String(r.weekNum).padStart(2, '0')}`,
+      r.period,
+      ...days,
+      r.total !== null ? r.total : '',
+      r.saldo !== null ? fmtSigned(r.saldo) : '',
+      r.bank !== null ? fmtSigned(r.bank) : ''
+    ].join(';'));
+  });
+  const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `planilha-leitura-${formatYMD(getTodayLocal())}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('Planilha .csv exportada');
+}
+
+function resetToDefault() {
+  openConfirmModal(
+    'Restaurar dados iniciais?',
+    'Tem certeza que deseja restaurar para os dados iniciais de 20/12/2026 (1.850 págs)? Alterações feitas depois disso serão perdidas em todos os dispositivos.',
+    () => {
+      state = getDefaultData();
+      saveState();
+      renderAll();
+      showToast('Dados iniciais restaurados');
+    }
+  );
+}
+
+// Theme & Utilities
+function initTheme() {
+  const saved = localStorage.getItem('trilha_literaria_theme') || 'dark';
+  document.documentElement.setAttribute('data-theme', saved);
+  document.getElementById('themeBtn').textContent = saved === 'dark' ? '☀️' : '🌙';
+}
+
+function toggleTheme() {
+  const curr = document.documentElement.getAttribute('data-theme') || 'dark';
+  const next = curr === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('trilha_literaria_theme', next);
+  document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function backdropClose(e, id) {
+  if (e.target.id === id) closeModal(id);
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+}
+
+// Keyboard shortcuts
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeModal('logModal');
+    closeModal('bookModal');
+    closeModal('confirmModal');
+  }
+});
+
+initTheme();
+renderAll();
+initFirebaseSync();
+</script>
+</body>
+</html>
