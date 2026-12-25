@@ -1,0 +1,3163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DC Universe — Tracker de Sagas</title>
+
+  <!-- Favicon SVG embutido (emblema DC no mesmo estilo Opção 1) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230476f2'/%3E%3Cstop offset='100%25' stop-color='%23024ea2'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='white' stroke-opacity='0.35' stroke-width='2.5'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-weight='900' font-size='24' letter-spacing='-1' fill='white'%3EDC%3C/text%3E%3C/svg%3E" />
+
+  <!-- Firebase SDK (Compat) para sincronização em nuvem -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & BASE
+    ========================================================================= */
+    :root {
+      --bg-base: #090d16;
+      --bg-surface: #111827;
+      --bg-elevated: #161f33;
+      --bg-hover: #1b263d;
+      --border: #1f2937;
+      --border-strong: #334155;
+
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --dc-blue: #0476f2;
+      --dc-blue-soft: rgba(4, 118, 242, 0.16);
+      --dc-blue-border: rgba(4, 118, 242, 0.45);
+
+      --crisis-gold: #f59e0b;
+      --crisis-gold-soft: rgba(245, 158, 11, 0.15);
+      --crisis-gold-border: rgba(245, 158, 11, 0.4);
+
+      --sky-cyan: #38bdf8;
+      --sky-cyan-soft: rgba(56, 189, 248, 0.14);
+      --sky-cyan-border: rgba(56, 189, 248, 0.35);
+
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.15);
+      --emerald-border: rgba(16, 185, 129, 0.4);
+
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.15);
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.25);
+      --shadow-modal: 0 24px 60px rgba(0, 0, 0, 0.6);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      color-scheme: dark;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(ellipse 80% 45% at 50% -15%, rgba(4, 118, 242, 0.14), transparent),
+        radial-gradient(ellipse 50% 35% at 95% 10%, rgba(245, 158, 11, 0.06), transparent);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.22);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.4);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =========================================================================
+       LAYOUT PRINCIPAL (SIDEBAR STICKY DESKTOP + BARRA HORIZONTAL MOBILE/TABLET)
+    ========================================================================= */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    /* Sidebar Desktop */
+    .sidebar {
+      width: 300px;
+      flex-shrink: 0;
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      z-index: 20;
+    }
+
+    .sidebar-brand {
+      padding: 20px 18px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .dc-emblem {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0476f2 0%, #024ea2 100%);
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 0 20px rgba(4, 118, 242, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-weight: 900;
+      font-size: 16px;
+      letter-spacing: -0.5px;
+      color: #fff;
+    }
+
+    .brand-text h1 {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .brand-text p {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .phase-nav-desktop {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .phase-btn {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      background: transparent;
+      transition: all 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .phase-btn:hover {
+      background: var(--bg-elevated);
+      border-color: var(--border);
+    }
+
+    .phase-btn.active {
+      background: var(--dc-blue-soft);
+      border-color: var(--dc-blue-border);
+    }
+
+    .phase-btn-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .phase-btn-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .phase-btn-count {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .phase-btn.done .phase-btn-count {
+      color: var(--emerald);
+      background: var(--emerald-soft);
+    }
+
+    .mini-bar {
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14);
+      overflow: hidden;
+    }
+
+    .mini-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--dc-blue);
+      transition: width 0.25s ease;
+    }
+
+    .phase-btn.done .mini-bar-fill {
+      background: var(--emerald);
+    }
+
+    .sidebar-footer {
+      padding: 12px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--bg-surface);
+    }
+
+    .btn-side {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      transition: all 0.15s ease;
+    }
+
+    .btn-side:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn-side.primary {
+      background: var(--dc-blue);
+      border-color: var(--dc-blue);
+      color: #fff;
+    }
+
+    .btn-side.primary:hover {
+      background: #1a85fa;
+    }
+
+    .btn-side.danger {
+      color: #fca5a5;
+    }
+
+    .btn-side.danger:hover {
+      background: var(--danger-soft);
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+
+    .btn-side.full {
+      grid-column: 1 / -1;
+    }
+
+    /* Main Content Area */
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .main-inner {
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 20px 24px 64px;
+    }
+
+    /* Mobile/Tablet Top Brand + Horizontal Phase Bar */
+    .mobile-topbar {
+      display: none;
+      background: rgba(17, 24, 39, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .mobile-topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+    }
+
+    .mobile-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .phase-bar-mobile {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 0 16px 12px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .phase-bar-mobile::-webkit-scrollbar {
+      display: none;
+    }
+
+    .phase-pill-mobile {
+      flex-shrink: 0;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .phase-pill-mobile.active {
+      background: var(--dc-blue);
+      border-color: var(--dc-blue);
+      color: #fff;
+    }
+
+    .phase-pill-mobile .pill-cnt {
+      font-size: 11px;
+      opacity: 0.85;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =========================================================================
+       DASHBOARD HEADER & STATS
+    ========================================================================= */
+    .dashboard-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .header-title-group h2 {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .header-title-group p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .header-cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Indicador de sincronização na nuvem */
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--crisis-gold);
+      flex-shrink: 0;
+    }
+    .sync-dot.synced { background: var(--emerald); }
+    .sync-dot.saving { background: var(--sky-cyan); animation: syncPulse 1s infinite; }
+    .sync-dot.connecting { background: var(--crisis-gold); animation: syncPulse 1s infinite; }
+    .sync-dot.offline { background: var(--danger); }
+
+    @keyframes syncPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    .btn-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 15px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+
+    .btn-cta.blue {
+      background: linear-gradient(135deg, #0476f2 0%, #0360c9 100%);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(4, 118, 242, 0.3);
+    }
+
+    .btn-cta.blue:hover {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+    }
+
+    .btn-cta.ghost {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+    }
+
+    .btn-cta.ghost:hover {
+      background: var(--bg-elevated);
+      border-color: var(--border-strong);
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: all 0.16s ease;
+    }
+
+    .stat-card.clickable {
+      cursor: pointer;
+    }
+
+    .stat-card.clickable:hover {
+      border-color: var(--dc-blue-border);
+      background: var(--bg-elevated);
+      transform: translateY(-1px);
+    }
+
+    .stat-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .stat-value {
+      font-size: 22px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .stat-value small {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .stat-bar {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14);
+      overflow: hidden;
+    }
+
+    .stat-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .fill-blue { background: linear-gradient(90deg, #0476f2, #38bdf8); }
+    .fill-gold { background: linear-gradient(90deg, #d97706, #f59e0b); }
+    .fill-emerald { background: linear-gradient(90deg, #059669, #10b981); }
+
+    /* =========================================================================
+       BARRA DE BUSCA E FILTROS
+    ========================================================================= */
+    .filter-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .search-box {
+      position: relative;
+      width: 100%;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 11px 38px 11px 40px;
+      border-radius: var(--radius-md);
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      font-size: 13.5px;
+      color: var(--text-primary);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--dc-blue);
+      box-shadow: 0 0 0 3px rgba(4, 118, 242, 0.18);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .search-clear:hover {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+
+    .filter-rows {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .segmented-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      padding: 3px;
+      border-radius: 11px;
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+
+    .seg-btn {
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .seg-btn.active {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    }
+
+    .seg-btn.active.gold {
+      background: var(--crisis-gold-soft);
+      color: #fbbf24;
+    }
+
+    .seg-btn.active.cyan {
+      background: var(--sky-cyan-soft);
+      color: var(--sky-cyan);
+    }
+
+    .seg-btn.active.blue {
+      background: var(--dc-blue-soft);
+      color: #60a5fa;
+    }
+
+    .seg-btn.active.emerald {
+      background: var(--emerald-soft);
+      color: #34d399;
+    }
+
+    /* =========================================================================
+       SEÇÕES DE FASE E CARDS DE SAGA
+    ========================================================================= */
+    .phase-section {
+      margin-bottom: 28px;
+    }
+
+    .phase-section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .phase-section-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+    }
+
+    .phase-section-meta {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sagas-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .saga-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+      overflow: hidden;
+    }
+
+    .saga-card.tier-core {
+      border-left-color: var(--crisis-gold);
+    }
+
+    .saga-card.tier-bonus {
+      border-left-color: var(--sky-cyan);
+    }
+
+    .saga-card.status-reading {
+      border-color: var(--dc-blue-border);
+      border-left-color: var(--dc-blue);
+      background: linear-gradient(180deg, rgba(4, 118, 242, 0.06) 0%, var(--bg-surface) 100%);
+      box-shadow: 0 0 0 1px rgba(4, 118, 242, 0.15);
+    }
+
+    .saga-card.status-done {
+      border-left-color: var(--emerald);
+      background: rgba(17, 24, 39, 0.65);
+    }
+
+    .saga-card.highlight-pulse {
+      animation: cardPulse 1.6s ease-out 2;
+      border-color: var(--dc-blue) !important;
+    }
+
+    @keyframes cardPulse {
+      0% { box-shadow: 0 0 0 0 rgba(4, 118, 242, 0.75); }
+      50% { box-shadow: 0 0 0 8px rgba(4, 118, 242, 0.18); }
+      100% { box-shadow: 0 0 0 0 rgba(4, 118, 242, 0); }
+    }
+
+    .saga-main {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .saga-top-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .saga-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .saga-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .badge.core {
+      background: var(--crisis-gold-soft);
+      color: #fbbf24;
+      border: 1px solid var(--crisis-gold-border);
+    }
+
+    .badge.bonus {
+      background: var(--sky-cyan-soft);
+      color: var(--sky-cyan);
+      border: 1px solid var(--sky-cyan-border);
+    }
+
+    .badge.subcount {
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .badge.format {
+      background: var(--dc-blue-soft);
+      color: #93c5fd;
+    }
+
+    .badge.note-pill {
+      background: rgba(168, 85, 247, 0.16);
+      color: #d8b4fe;
+    }
+
+    .badge.issues-pill {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .saga-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .saga-card.status-done .saga-title {
+      color: var(--text-secondary);
+      text-decoration: line-through;
+      text-decoration-color: rgba(16, 185, 129, 0.6);
+    }
+
+    .saga-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      line-height: 1.45;
+    }
+
+    /* 3-State Segmented Status Control */
+    .status-pills {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 10px;
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      gap: 2px;
+    }
+
+    .status-pill-btn {
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .status-pill-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .status-pill-btn.active-pending {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+
+    .status-pill-btn.active-reading {
+      background: var(--dc-blue);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(4, 118, 242, 0.35);
+    }
+
+    .status-pill-btn.active-done {
+      background: var(--emerald);
+      color: #042f2e;
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+    }
+
+    /* Inline Issue Progress when Reading */
+    .inline-reading-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: rgba(4, 118, 242, 0.08);
+      border: 1px solid rgba(4, 118, 242, 0.22);
+    }
+
+    .issue-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .step-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-size: 15px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.12s ease;
+    }
+
+    .step-btn:hover {
+      background: var(--dc-blue);
+      border-color: var(--dc-blue);
+      color: #fff;
+    }
+
+    .issue-num-input {
+      width: 52px;
+      padding: 4px 6px;
+      border-radius: 7px;
+      background: var(--bg-base);
+      border: 1px solid var(--border-strong);
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .issue-num-input:focus {
+      outline: none;
+      border-color: var(--dc-blue);
+    }
+
+    .inline-progress-wrap {
+      flex: 1;
+      min-width: 120px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .inline-progress-track {
+      flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.18);
+      overflow: hidden;
+    }
+
+    .inline-progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--dc-blue);
+      transition: width 0.2s ease;
+    }
+
+    /* Card Bottom Toggle Row */
+    .saga-footer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 2px;
+    }
+
+    .expand-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      padding: 5px 8px;
+      margin-left: -8px;
+      border-radius: 8px;
+      transition: all 0.15s ease;
+    }
+
+    .expand-btn:hover {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+
+    .expand-btn svg {
+      transition: transform 0.2s ease;
+    }
+
+    .expand-btn.open svg {
+      transform: rotate(180deg);
+    }
+
+    /* Expandable Details Drawer */
+    .saga-drawer {
+      border-top: 1px solid var(--border);
+      background: var(--bg-elevated);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .drawer-section-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    /* Sub-Arcs Checklist */
+    .subarcs-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .subarc-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .subarc-item:hover {
+      border-color: var(--border-strong);
+    }
+
+    .subarc-checkbox {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 2px solid var(--border-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .subarc-item.checked .subarc-checkbox {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #042f2e;
+    }
+
+    .subarc-tier-dot {
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .subarc-tier-dot.core { color: var(--crisis-gold); }
+    .subarc-tier-dot.bonus { color: var(--sky-cyan); }
+
+    .subarc-title {
+      flex: 1;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .subarc-item.checked .subarc-title {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .subarc-ed {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Format Chips */
+    .format-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip-btn {
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .chip-btn.active {
+      background: var(--dc-blue-soft);
+      border-color: var(--dc-blue-border);
+      color: #93c5fd;
+    }
+
+    /* Notes Textarea */
+    .notes-textarea {
+      width: 100%;
+      min-height: 70px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-primary);
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    .notes-textarea:focus {
+      outline: none;
+      border-color: var(--dc-blue);
+    }
+
+    .drawer-footer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .btn-subtle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+    }
+
+    .btn-subtle:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .btn-subtle.emerald:hover {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      color: #34d399;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      background: var(--bg-surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      color: var(--text-secondary);
+    }
+
+    .empty-state h3 {
+      font-size: 16px;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    /* =========================================================================
+       MODAIS & TOASTS
+    ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 6, 12, 0.78);
+      backdrop-filter: blur(4px);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 480px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-modal);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-header h3 {
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg-base);
+      border: 1px solid var(--border-strong);
+      font-size: 13.5px;
+      color: var(--text-primary);
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--dc-blue);
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .modal-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .dropzone {
+      border: 2px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 24px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      background: var(--bg-base);
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--dc-blue);
+      background: var(--dc-blue-soft);
+    }
+
+    .dropzone p {
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+
+    .dropzone small {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    /* Toasts */
+    .toast-stack {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: min(380px, calc(100vw - 32px));
+    }
+
+    .toast {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      animation: toastIn 0.22s ease;
+    }
+
+    .toast.success { border-left: 4px solid var(--emerald); }
+    .toast.info { border-left: 4px solid var(--dc-blue); }
+    .toast.warning { border-left: 4px solid var(--crisis-gold); }
+    .toast.error { border-left: 4px solid var(--danger); }
+
+    .toast-undo {
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--dc-blue);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =========================================================================
+       RESPONSIVIDADE (TABLET & MOBILE)
+    ========================================================================= */
+    @media (max-width: 960px) {
+      .sidebar {
+        display: none;
+      }
+      .mobile-topbar {
+        display: block;
+      }
+      .main-inner {
+        padding: 16px 14px 64px;
+      }
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .saga-top-row {
+        flex-direction: column;
+      }
+      .status-pills {
+        width: 100%;
+      }
+      .status-pill-btn {
+        flex: 1;
+        text-align: center;
+        padding: 8px 6px;
+      }
+      .form-row-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Inputs ocultos para upload -->
+  <input type="file" id="txtUploadInput" accept=".txt,text/plain" class="hidden" />
+  <input type="file" id="jsonUploadInput" accept=".json,application/json" class="hidden" />
+
+  <div class="app-shell">
+    <!-- =======================================================================
+         SIDEBAR DESKTOP
+    ======================================================================= -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="dc-emblem" aria-hidden="true">DC</div>
+        <div class="brand-text">
+          <h1>DC Universe</h1>
+          <p>Tracker de Sagas</p>
+        </div>
+      </div>
+
+      <nav id="phaseNavDesktop" class="phase-nav-desktop" aria-label="Fases da DC"></nav>
+
+      <div class="sidebar-footer">
+        <button id="btnAddSagaDesktop" type="button" class="btn-side primary full">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          Adicionar Saga
+        </button>
+        <button id="btnImportTxtDesktop" type="button" class="btn-side">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          DC.txt
+        </button>
+        <button id="btnBackupDesktop" type="button" class="btn-side">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Backup
+        </button>
+        <button id="btnRestoreDesktop" type="button" class="btn-side">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+          Restaurar
+        </button>
+        <button id="btnResetDesktop" type="button" class="btn-side danger">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+          Resetar
+        </button>
+      </div>
+    </aside>
+
+    <!-- =======================================================================
+         ÁREA PRINCIPAL
+    ======================================================================= -->
+    <main class="main-area">
+      <!-- Topbar Mobile / Tablet -->
+      <div class="mobile-topbar">
+        <div class="mobile-topbar-row">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="dc-emblem" style="width:34px;height:34px;font-size:13px;">DC</div>
+            <div class="brand-text">
+              <h1 style="font-size:15px;">DC Universe</h1>
+              <p style="font-size:11px;">Tracker de Sagas</p>
+            </div>
+          </div>
+          <div class="mobile-actions">
+            <button id="btnAddSagaMobile" type="button" class="icon-btn" title="Adicionar Saga" aria-label="Adicionar Saga">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+            <button id="btnDataMenuMobile" type="button" class="icon-btn" title="Dados e Backup" aria-label="Dados e Backup">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </button>
+          </div>
+        </div>
+        <div id="phaseBarMobile" class="phase-bar-mobile" aria-label="Fases da DC"></div>
+      </div>
+
+      <div class="main-inner">
+        <!-- Cabeçalho do Dashboard -->
+        <header class="dashboard-header">
+          <div class="header-title-group">
+            <h2 id="activeViewTitle">Todas as Fases</h2>
+            <p id="activeViewSubtitle">Cronologia de Sagas DC Comics (1985–2026)</p>
+          </div>
+          <div class="header-cta-group">
+            <span id="syncBadge" class="sync-pill" title="Status da sincronização em nuvem">
+              <span id="syncDot" class="sync-dot connecting"></span>
+              <span id="syncText">Conectando...</span>
+            </span>
+            <button id="btnWhereLeftOff" type="button" class="btn-cta blue">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              Onde Parei
+            </button>
+          </div>
+        </header>
+
+        <!-- Cards de Estatísticas -->
+        <section class="stats-grid" aria-label="Resumo do Progresso">
+          <div class="stat-card">
+            <div class="stat-label">
+              <span>Progresso Geral</span>
+              <span id="statOverallPct" style="color:var(--sky-cyan);">0%</span>
+            </div>
+            <div class="stat-value">
+              <span id="statOverallDone">0</span>
+              <small id="statOverallTotal">/ 69 sagas</small>
+            </div>
+            <div class="stat-bar">
+              <div id="statOverallBar" class="stat-bar-fill fill-blue" style="width:0%"></div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-label">
+              <span style="color:var(--crisis-gold);">★ Espinha Dorsal</span>
+              <span id="statCorePct" style="color:var(--crisis-gold);">0%</span>
+            </div>
+            <div class="stat-value">
+              <span id="statCoreDone">0</span>
+              <small id="statCoreTotal">/ 0 essenciais</small>
+            </div>
+            <div class="stat-bar">
+              <div id="statCoreBar" class="stat-bar-fill fill-gold" style="width:0%"></div>
+            </div>
+          </div>
+
+          <div id="statReadingCard" class="stat-card clickable" title="Clique para filtrar por Lendo Agora">
+            <div class="stat-label">
+              <span>Lendo Agora</span>
+              <span style="color:var(--dc-blue);font-size:10px;">Filtrar →</span>
+            </div>
+            <div class="stat-value" style="color:#60a5fa;">
+              <span id="statReadingCount">0</span>
+              <small>ativas</small>
+            </div>
+            <div class="stat-bar">
+              <div id="statReadingBar" class="stat-bar-fill fill-blue" style="width:0%"></div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-label">
+              <span>Edições Lidas</span>
+              <span style="color:var(--emerald);">Estimativa</span>
+            </div>
+            <div class="stat-value" style="color:#34d399;">
+              <span id="statIssuesRead">0</span>
+              <small id="statIssuesTotal">/ 0 ed.</small>
+            </div>
+            <div class="stat-bar">
+              <div id="statIssuesBar" class="stat-bar-fill fill-emerald" style="width:0%"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Barra de Busca e Filtros -->
+        <section class="filter-panel" aria-label="Busca e Filtros">
+          <div class="search-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="searchInput" type="text" class="search-input" placeholder="Buscar por título, sub-arco, ano, descrição ou suas anotações..." />
+            <button id="clearSearchBtn" type="button" class="search-clear hidden" aria-label="Limpar busca">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+
+          <div class="filter-rows">
+            <!-- Filtro de Nível -->
+            <div class="segmented-group" role="group" aria-label="Filtrar por nível">
+              <button type="button" class="seg-btn" data-tier="all">Todas</button>
+              <button type="button" class="seg-btn gold" data-tier="core">★ Espinha Dorsal</button>
+              <button type="button" class="seg-btn cyan" data-tier="bonus">○ Enriquecimento</button>
+            </div>
+
+            <!-- Filtro de Status -->
+            <div class="segmented-group" role="group" aria-label="Filtrar por status">
+              <button type="button" class="seg-btn" data-status="all">Todos</button>
+              <button type="button" class="seg-btn" data-status="pending">Pendentes</button>
+              <button type="button" class="seg-btn blue" data-status="reading">Lendo</button>
+              <button type="button" class="seg-btn emerald" data-status="done">Concluídos</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Lista de Sagas -->
+        <div id="sagasContainer"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: ADICIONAR SAGA PERSONALIZADA
+  ========================================================================= -->
+  <div id="addSagaModal" class="modal-backdrop hidden">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="addSagaTitle">
+      <div class="modal-header">
+        <h3 id="addSagaTitle">Adicionar Saga</h3>
+        <button type="button" class="icon-btn" data-close-modal="addSagaModal" aria-label="Fechar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="addSagaForm">
+        <div class="form-group">
+          <label for="newSagaPhase">Fase</label>
+          <select id="newSagaPhase" class="form-control" required></select>
+        </div>
+        <div class="form-group">
+          <label for="newSagaTitle">Título da Saga</label>
+          <input id="newSagaTitle" type="text" class="form-control" placeholder="Ex: Jack Kirby's Fourth World (1970–1973)" required />
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="newSagaTier">Categoria</label>
+            <select id="newSagaTier" class="form-control">
+              <option value="core">★ Espinha Dorsal</option>
+              <option value="bonus">○ Enriquecimento</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="newSagaIssues">Total de Edições</label>
+            <input id="newSagaIssues" type="number" min="0" value="12" class="form-control" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="newSagaDesc">Descrição / Contexto</label>
+          <textarea id="newSagaDesc" class="form-control" rows="3" placeholder="Breve resumo do papel desta saga na cronologia..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-side" data-close-modal="addSagaModal">Cancelar</button>
+          <button type="submit" class="btn-side primary">Salvar Saga</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: IMPORTAR DC.TXT / GERENCIAR DADOS
+  ========================================================================= -->
+  <div id="dataModal" class="modal-backdrop hidden">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="dataModalTitle">
+      <div class="modal-header">
+        <h3 id="dataModalTitle">Importar DC.txt &amp; Backup</h3>
+        <button type="button" class="icon-btn" data-close-modal="dataModal" aria-label="Fechar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div id="txtDropzone" class="dropzone" tabindex="0">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#0476f2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="margin:0 auto;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg>
+        <p>Clique ou arraste um novo DC.txt aqui</p>
+        <small>Seu progresso, sub-arcos, edições e notas serão preservados e sincronizados na nuvem.</small>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;">
+        <button id="btnExportJsonModal" type="button" class="btn-side">Exportar Backup (.json)</button>
+        <button id="btnImportJsonModal" type="button" class="btn-side">Restaurar Backup (.json)</button>
+        <button id="btnRestoreDefaultTxt" type="button" class="btn-side full">Restaurar DC.txt Padrão Embutido</button>
+        <button id="btnResetModal" type="button" class="btn-side danger full">Resetar Todo o Progresso</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: CONFIRMAÇÃO GENÉRICA (SEM confirm()/alert())
+  ========================================================================= -->
+  <div id="confirmModal" class="modal-backdrop hidden">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+      <div class="modal-header">
+        <h3 id="confirmModalTitle">Confirmar</h3>
+      </div>
+      <p id="confirmModalMsg" style="font-size:13.5px;color:var(--text-secondary);line-height:1.5;"></p>
+      <div class="modal-actions">
+        <button id="confirmCancelBtn" type="button" class="btn-side">Cancelar</button>
+        <button id="confirmOkBtn" type="button" class="btn-side primary">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Container de Toasts -->
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =====================================================================
+         CONFIGURAÇÃO DO FIREBASE (Sincronização em Tempo Real)
+      ===================================================================== */
+      const firebaseConfig = {
+        apiKey: "AIzaSyDGsikoZDzzLG7DyEFfmCn08K7pcJxwXf0",
+        authDomain: "meus-projetos-5b163.firebaseapp.com",
+        projectId: "meus-projetos-5b163",
+        storageBucket: "meus-projetos-5b163.firebasestorage.app",
+        messagingSenderId: "675375874776",
+        appId: "1:675375874776:web:aadf99ab28c3ac542c8dad",
+        measurementId: "G-7W9XKTR9MS"
+      };
+
+      let db = null;
+      let cloudDocRef = null;
+      let cloudSaveTimer = null;
+
+      function setSyncStatus(status) {
+        const dot = document.getElementById('syncDot');
+        const text = document.getElementById('syncText');
+        if (!dot || !text) return;
+
+        dot.className = 'sync-dot ' + status;
+        if (status === 'synced') {
+          text.textContent = 'Sincronizado';
+        } else if (status === 'saving') {
+          text.textContent = 'Salvando...';
+        } else if (status === 'connecting') {
+          text.textContent = 'Conectando...';
+        } else {
+          text.textContent = 'Offline (local)';
+        }
+      }
+
+      /* =====================================================================
+         DATASET EMBUTIDO (DC.txt EXATO — 7 FASES, 69 SAGAS)
+      ===================================================================== */
+      const DEFAULT_DC_TXT = `Fase 1: Fundação Pós-Crise (1985–1991)
+
+★ Crisis on Infinite Earths (1985) (LoCG: 63 ed.) — Reinicia a DC e funde o Multiverso em uma única Terra.
+○ Watchmen (1986) (minissérie: 12 ed.) — Obra fechada essencial para o futuro encontro em Doomsday Clock.
+○ Batman: Year One & The Dark Knight Returns (1986) (4 + 4 ed.) — Definem o tom moderno do Batman.
+★ Legends (1986) (LoCG: 28 ed.) — Primeira grande reunião pós-Crise contra Darkseid; funda a Liga da Justiça Internacional e o Esquadrão Suicida moderno.
+★ Millennium (1987–1988) (LoCG: 45 ed.) — Guardiões do Universo e Caçadores Cósmicos.
+★ Cosmic Odyssey (1988) (minissérie: 4 ed.) — Darkseid e heróis contra a Equação Antivida.
+★ Invasion! (1988–1989) (LoCG: 47 ed.) — Invasão alienígena que oficializa o conceito de metagene na DC.
+○ The Janus Directive (1989) (LoCG: 11 ed.) — Thriller de espionagem com Esquadrão Suicida, Amanda Waller e Xeque-Mate.
+○ Batman: A Lonely Place of Dying (1989) (5 ed.) — Apresenta Tim Drake (terceiro Robin) no luto pós-Morte em Família.
+○ Armageddon 2001 (1991) (LoCG: 15 ed.) — Crise temporal envolvendo o Monarca.
+○ War of the Gods (1991) (LoCG: 34 ed.) — Guerra mitológica centrada na Mulher-Maravilha.
+
+Fase 2: A Década de 90 e a Virada do Milênio (1992–2003)
+
+★ The Death of Superman (1992) (LoCG: 11 ed.) → Funeral for a Friend (LoCG: 9 ed.) → Reign of the Supermen! (1993) (LoCG: 22 ed.) — Morte/retorno do Superman e destruição de Coast City.
+○ Knightfall (LoCG: 36 ed.) → Knightquest: The Crusade / The Search (LoCG: 30 + 9 ed.) → KnightsEnd (1993–1994) (LoCG: 13 ed.) — A queda e o retorno do Batman contra Bane e Azrael.
+★ Green Lantern: Emerald Twilight (1994) (arco solo: 3 ed.) → Zero Hour (1994) (LoCG: 42 ed.) — Hal Jordan vira Parallax e tenta reiniciar o tempo; Wally West descobre a Força de Aceleração.
+○ Underworld Unleashed (1995) (LoCG: 47 ed.) — O demônio Neron oferece pactos e turbina os vilões da DC.
+★ The Final Night (1996) (LoCG: 26 ed.) — O Devorador de Sóis e o sacrifício de Hal Jordan.
+○ Kingdom Come (1996) (minissérie: 4 ed.) — Futuro alternativo (Terra-22) cujos elementos voltam à cronologia principal.
+★ JLA: New World Order (1997) (arco solo: 4 ed.) → DC One Million (1998) (LoCG: 39 ed.) — A fase clássica da Liga da Justiça de Grant Morrison.
+○ Cataclysm (1998) (LoCG: 18 ed.) → Aftershock (1998) (LoCG: 16 ed.) → No Man's Land (1998–1999) (LoCG: 100 ed.) — Terremoto que isola Gotham por um ano.
+★ Day of Judgment (1999) (LoCG: 21 ed.) — Hal Jordan assume o manto do Espectro (ponte obrigatória para 2004).
+○ The Justice Society Returns! (1999) (9 ed.) — Retorno moderno da Sociedade da Justiça (SJA).
+★ JLA: Earth 2 (2000) (graphic novel) — Introduz a versão moderna do Sindicato do Crime da Terra-3.
+★ Our Worlds At War (2001) (LoCG: 43 ed.) — Megaevento espacial contra Imperiex envolvendo toda a Terra.
+
+Fase 3: A Era de Ouro das Crises Modernas (2004–2011)
+
+★ Identity Crisis (2004) (LoCG: 23 ed.) — Segredos sombrios da Liga que destroem a confiança entre os heróis.
+★ Green Lantern: Rebirth (2004) (minissérie: 6 ed.) — Retorno de Hal Jordan e início da fase cósmica de Geoff Johns.
+○ Seven Soldiers of Victory (2005–2006) (minissérie: 30 ed.) — Preparação de Grant Morrison para Crise Final.
+★ Countdown to Infinite Crisis (2005): The OMAC Project (LoCG: 24 ed.), Day of Vengeance (LoCG: 13 ed.), Villains United (6 ed.) e Rann-Thanagar War (6 ed.) → Infinite Crisis (2005–2006) (LoCG: 125 ed. — já engloba boa parte dos prelúdios e tie-ins).
+★ 52 (2006–2007) (52 ed. — inclui World War III) — Um ano sem a Trindade e o nascimento oficial do Multiverso de 52 Terras.
+○ Lightning Saga (2007) (6 ed.) — Crossover entre Liga, SJA e Legião que traz Wally West de volta.
+★ The Sinestro Corps War (2007) (LoCG: 18 ed.) — Guerra dos Lanternas Amarelos; preparação direta para A Noite Mais Densa.
+○ Batman R.I.P. (2008) (LoCG: 23 ed.) → ★ Final Crisis (2008–2009) (LoCG: 43 ed.) → ○ Battle for the Cowl (2009) (LoCG: 18 ed.) → Return of Bruce Wayne (2010) (LoCG: 25 ed.) — Darkseid conquista a Terra; ciclo completo da "morte" e retorno de Bruce Wayne.
+★ Blackest Night (2009–2010) (LoCG: 97 ed.) — Clímax da mitologia do Espectro Emocional dos Lanternas.
+★ Flash: Rebirth (2009) (minissérie: 6 ed.) — Retorno de Barry Allen e revelação da origem do Flash Reverso.
+★ Brightest Day (2010–2011) (LoCG: 127 ed.) — Consequências das ressurreições da Lanterna Branca.
+★ War of the Green Lanterns (2011) (LoCG: 14 ed.) — Ponte obrigatória entre Dia Mais Claro e a fase dos Lanternas nos Novos 52.
+★ Flashpoint (2011) (LoCG: 66 ed.) — Barry altera o passado e gera o reboot dos Novos 52.
+
+Fase 4: Os Novos 52 (2011–2016)
+
+★ Justice League Vol. 1: Origin (2011) (arco solo: 6 ed.) — Fundação da nova Liga contra Darkseid.
+○ Night of the Owls (2012) (LoCG: 14 ed.) — Corte das Corujas ataca Gotham.
+○ Rotworld (2012) (LoCG: 18 ed.) — Crossover de Monstro do Pântano e Homem-Animal (um dos pontos altos dos Novos 52).
+○ Rise of the Third Army (2012) (LoCG: 18 ed.) → Wrath of the First Lantern (2013) (LoCG: 16 ed.) — Encerramento da longa saga de Geoff Johns nos Lanternas.
+★ Throne of Atlantis (2013) (7 ed.) — Guerra entre Atlântida e a superfície.
+○ Death of the Family (2012–2013) (LoCG: 27 ed.) → Batman: Requiem (2013) (9 ed.) — Retorno do Coringa seguido pelo luto pela morte de Damian Wayne.
+○ Batman: Zero Year (2013–2014) (LoCG: 25 ed.) — História de origem em flashback do Batman nos Novos 52.
+★ Trinity War (2013) (LoCG: 12 ed.) → Forever Evil (2013–2014) (LoCG: 70 ed.) — Sindicato do Crime toma a Terra e os vilões precisam salvá-la.
+○ Green Lantern: Godhead (2014) (LoCG: 20 ed.) — Confronto entre todas as Tropas de Lanternas e os Novos Deuses.
+○ Robin Rises (2014) (11 ed.) — Retorno de Damian Wayne (fecha o arco iniciado em Requiem).
+○ Batman: Endgame (2014–2015) (LoCG: 11 ed.) — Confronto final da fase Scott Snyder contra o Coringa.
+★ The Multiversity (2014–2015) (minissérie: 9 ed.) — Mapa definitivo das 52 Terras por Grant Morrison.
+★ Convergence (2015) (LoCG: 89 ed.) — Encerramento do selo Novos 52 e resgate de heróis pré-Flashpoint.
+★ Justice League: The Darkseid War (2015–2016) (LoCG: 18 ed.) → The Final Days of Superman (2016) (LoCG: 8 ed.) — A verdadeira ponte para o Renascimento.
+
+Fase 5: Renascimento e a Saga Metal (2016–2021)
+
+★ DC Universe: Rebirth #1 (2016) (especial) → ○ Justice League vs. Suicide Squad (2016) (LoCG: 11 ed.) → ★ Superman: Reborn (2017) (LoCG: 13 ed.) → ★ Batman/The Flash: The Button (2017) (4 ed.) — Restaura o legado pré-Novos 52 e inicia o mistério de Watchmen.
+★ Dark Nights: Metal (2017–2018) (LoCG: 26 ed.) → Justice League: No Justice (2018) (4 ed.) → ○ Drowned Earth (2018) (LoCG: 8 ed.) — Apresenta o Multiverso Sombrio e o Batman Que Ri.
+★ Heroes in Crisis (2018–2019) (LoCG: 27 ed.) → Flash Forward (2019) (6 ed.) — Consequências psicológicas e redenção de Wally West.
+○ Event Leviathan (2019) (LoCG: 31 ed.) & City of Bane (2019) (15 ed.) — Espionagem no Universo DC e o clímax impactante da fase Tom King no Batman.
+★ Doomsday Clock (2017–2019) (minissérie: 12 ed.) — Encontro definitivo entre o Universo DC e Watchmen (fecha a trama do Rebirth).
+★ Year of the Villain: The Infected / Hell Arisen (2019–2020) (~23 ed.) → ○ Joker War (2020) (LoCG: 26 ed.) — Preparação para o clímax da fase Snyder e guerra do Coringa em Gotham.
+★ Dark Nights: Death Metal (2020–2021) (LoCG: 24 ed.) — Desfaz as barreiras de continuidade e cria o Omniverso.
+○ DC Future State (2021) (antologia — 52 ed. no total, dá para ler só o núcleo principal) — Visões de futuros possíveis pós-Death Metal.
+
+Fase 6: Fronteira Infinita e Amanhecer da DC (2021–2024)
+
+★ Infinite Frontier (2021) (7 ed.) → Justice League Incarnate (2021–2022) (5 ed.) → Death of the Justice League (JL #75, 2022) — Preparação direta para a próxima Crise.
+○ Shadow War (2022) (LoCG: 9 ed.) — Ponte curta que explica a motivação do Exterminador em Dark Crisis.
+★ Dark Crisis on Infinite Earths (2022) (LoCG: 31 ed.) — Restauração do Multiverso Infinito.
+○ Lazarus Planet (2023) (LoCG: 16 ed.) & Knight Terrors (2023) (LoCG: 48 ed.) — Eventos intermediários opcionais.
+★ Titans: Beast World (2023) (LoCG: 22 ed.) → ○ House of Brainiac (2024) (LoCG: 14 ed.) — Escalada política de Amanda Waller contra os heróis.
+★ Absolute Power (2024) (LoCG: 40 ed.) — Amanda Waller rouba os poderes de toda a Terra; fecha a fase Dawn of DC.
+
+Fase 7: DC All In, Universo Absolute e Next Level (2024–2026)
+
+★ DC All In Special #1 (2024) — Reforma a Liga da Justiça Sem Limites na Terra principal e cria o Universo Absolute a partir da energia de Darkseid.
+○ Absolute DC Universe (2024–atual) — Linha paralela elogiadíssima (Absolute Batman, Absolute Wonder Woman, Absolute Superman).
+★ We Are Yesterday (2025) (LoCG: 8 ed.) — Crossover que prepara o grande evento seguinte.
+★ DC K.O. (2025–2026) (LoCG: 43 ed.) — Torneio cósmico brutal comandado por Darkseid.
+○ Desdobramentos de 2026: Reign of the Superboys (LoCG: 20 ed.), Kingdom of Zod (LoCG: 10 ed.) e Batman: Bad Seeds (LoCG: 26 ed.).`;
+
+      const STORAGE_KEY = 'dc_sagas_tracker_v1';
+      const FORMAT_OPTIONS = ['LoCG Completo', 'Núcleo / Minissérie', 'Encadernado', 'Outro'];
+
+      /* =====================================================================
+         UTILITÁRIOS
+      ===================================================================== */
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function normalizeTitleKey(str) {
+        return String(str ?? '')
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^a-z0-9]+/g, ' ')
+          .trim();
+      }
+
+      /* =====================================================================
+         PARSER INTELIGENTE DE DC.txt (PAREN-AWARE + SUB-ARCOS + EDIÇÕES)
+      ===================================================================== */
+
+      function splitTitleAndDesc(line) {
+        let depth = 0;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '(') depth++;
+          else if (ch === ')') depth = Math.max(0, depth - 1);
+          else if (depth === 0 && line.slice(i, i + 3) === ' — ') {
+            return [line.slice(0, i).trim(), line.slice(i + 3).trim()];
+          }
+        }
+        return [line.trim(), ''];
+      }
+
+      function extractIssueCount(text) {
+        const sumMatch = text.match(/(\d+)\s*\+\s*(\d+)\s*ed\.?/i);
+        if (sumMatch) {
+          return parseInt(sumMatch[1], 10) + parseInt(sumMatch[2], 10);
+        }
+        const edMatch = text.match(/~?(\d+)\s*ed\.?/i);
+        if (edMatch) {
+          return parseInt(edMatch[1], 10);
+        }
+        if (/\b(especial|graphic novel|JL\s*#\d+|#\d+)\b/i.test(text)) {
+          return 1;
+        }
+        return 0;
+      }
+
+      function extractSubArcs(titlePart, parentTier) {
+        const subArcs = [];
+        const arrowSegments = titlePart.split(/\s*→\s*/).map(s => s.trim()).filter(Boolean);
+
+        const pushSub = (rawText, inheritedTier) => {
+          let tier = inheritedTier;
+          let clean = rawText.trim();
+          if (clean.startsWith('★')) {
+            tier = 'core';
+            clean = clean.slice(1).trim();
+          } else if (clean.startsWith('○')) {
+            tier = 'bonus';
+            clean = clean.slice(1).trim();
+          }
+          clean = clean.replace(/\.$/, '').trim();
+          const issues = extractIssueCount(clean);
+          subArcs.push({
+            id: 'sub_' + normalizeTitleKey(clean).slice(0, 40) + '_' + subArcs.length,
+            title: clean,
+            tier,
+            issues,
+          });
+        };
+
+        let currentTier = parentTier;
+
+        for (const seg of arrowSegments) {
+          let segTier = currentTier;
+          let cleanSeg = seg;
+          if (cleanSeg.startsWith('★')) {
+            segTier = 'core';
+            cleanSeg = cleanSeg.slice(1).trim();
+          } else if (cleanSeg.startsWith('○')) {
+            segTier = 'bonus';
+            cleanSeg = cleanSeg.slice(1).trim();
+          }
+
+          if (/^(Countdown to Infinite Crisis|Desdobramentos de \d{4})/i.test(cleanSeg) && cleanSeg.includes(':')) {
+            const colonIdx = cleanSeg.indexOf(':');
+            const listPart = cleanSeg.slice(colonIdx + 1).trim();
+            const items = splitByCommaAndE(listPart);
+            if (items.length >= 2) {
+              items.forEach(item => pushSub(item, segTier));
+              continue;
+            }
+          }
+
+          if (arrowSegments.length === 1 && /\s&\s/.test(cleanSeg)) {
+            const ampersandIdx = cleanSeg.indexOf(' & ');
+            const left = cleanSeg.slice(0, ampersandIdx).trim();
+            const right = cleanSeg.slice(ampersandIdx + 3).trim();
+
+            if (/Batman:\s*Year One/i.test(left) && /Dark Knight Returns/i.test(right)) {
+              pushSub('Batman: Year One (1986) (4 ed.)', segTier);
+              pushSub('The Dark Knight Returns (1986) (4 ed.)', segTier);
+              continue;
+            }
+
+            if (/\(\d{4}/.test(left) && /\(\d{4}/.test(right)) {
+              pushSub(left, segTier);
+              pushSub(right, segTier);
+              continue;
+            }
+          }
+
+          if (arrowSegments.length > 1) {
+            pushSub(seg, segTier);
+          }
+        }
+
+        return subArcs;
+      }
+
+      function splitByCommaAndE(text) {
+        const parts = [];
+        let buf = '';
+        let depth = 0;
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          if (ch === '(') depth++;
+          else if (ch === ')') depth = Math.max(0, depth - 1);
+
+          if (depth === 0 && ch === ',') {
+            if (buf.trim()) parts.push(buf.trim());
+            buf = '';
+            continue;
+          }
+          if (depth === 0 && text.slice(i, i + 3) === ' e ') {
+            if (buf.trim()) parts.push(buf.trim());
+            buf = '';
+            i += 2;
+            continue;
+          }
+          buf += ch;
+        }
+        if (buf.trim()) parts.push(buf.trim());
+        return parts;
+      }
+
+      function parseDCTxt(rawText) {
+        const lines = String(rawText || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
+        const phases = [];
+        let currentPhase = null;
+        let globalOrder = 0;
+
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i].trim();
+          if (!line) continue;
+
+          const startsWithTier = line.startsWith('★') || line.startsWith('○');
+          const looksLikePhase = !startsWithTier && /^(Fase\s|Prólogo|Era\s|Bloco\s|Arco\s)/i.test(line);
+
+          if (looksLikePhase || (!startsWithTier && !currentPhase)) {
+            const phaseId = 'phase_' + (phases.length + 1);
+            const shortMatch = line.match(/^(Fase\s+\d+|Prólogo|Era\s+\d+)/i);
+            const shortLabel = shortMatch ? shortMatch[1] : line.slice(0, 18);
+            currentPhase = {
+              id: phaseId,
+              title: line,
+              shortLabel,
+              sagas: [],
+            };
+            phases.push(currentPhase);
+            continue;
+          }
+
+          if (!startsWithTier) continue;
+
+          if (!currentPhase) {
+            currentPhase = {
+              id: 'phase_1',
+              title: 'Sagas DC Comics',
+              shortLabel: 'Fase 1',
+              sagas: [],
+            };
+            phases.push(currentPhase);
+          }
+
+          const tier = line.startsWith('★') ? 'core' : 'bonus';
+          const withoutLead = line.slice(1).trim();
+          const [titlePart, descPart] = splitTitleAndDesc(withoutLead);
+
+          const subArcs = extractSubArcs(titlePart, tier);
+          const hasCore = tier === 'core' || subArcs.some(s => s.tier === 'core');
+
+          let defaultTotalIssues = 0;
+          if (subArcs.length >= 2) {
+            const hasOverlapNote = subArcs.some(s => /já engloba/i.test(s.title));
+            if (hasOverlapNote) {
+              const mainOverlap = subArcs.find(s => /já engloba/i.test(s.title));
+              defaultTotalIssues = mainOverlap ? mainOverlap.issues : subArcs.reduce((a, b) => a + b.issues, 0);
+            } else {
+              defaultTotalIssues = subArcs.reduce((a, b) => a + b.issues, 0);
+            }
+          } else {
+            defaultTotalIssues = extractIssueCount(titlePart);
+          }
+
+          globalOrder++;
+          const normKey = normalizeTitleKey(titlePart);
+
+          currentPhase.sagas.push({
+            id: `saga_${globalOrder}_${normKey.slice(0, 24).replace(/\s+/g, '_')}`,
+            normKey,
+            phaseId: currentPhase.id,
+            order: globalOrder,
+            tier,
+            hasCore,
+            title: titlePart,
+            description: descPart,
+            subArcs,
+            defaultTotalIssues,
+            isCustom: false,
+          });
+        }
+
+        return phases;
+      }
+
+      /* =====================================================================
+         ESTADO DA APLICAÇÃO & PERSISTÊNCIA (LOCAL + FIRESTORE)
+      ===================================================================== */
+      const state = {
+        rawTxt: DEFAULT_DC_TXT,
+        phases: [],
+        customSagas: [],
+        progress: {},
+        ui: {
+          activePhaseId: 'all',
+          tierFilter: 'all',
+          statusFilter: 'all',
+          searchQuery: '',
+          expandedIds: new Set(),
+        },
+      };
+
+      function getSagaProgress(saga) {
+        let p = state.progress[saga.normKey];
+        if (!p) {
+          p = {
+            status: 'pending',
+            currentIssues: 0,
+            totalIssues: saga.defaultTotalIssues || 0,
+            format: '',
+            notes: '',
+            subChecks: {},
+          };
+          state.progress[saga.normKey] = p;
+        }
+        if (typeof p.totalIssues !== 'number' || Number.isNaN(p.totalIssues)) {
+          p.totalIssues = saga.defaultTotalIssues || 0;
+        }
+        if (typeof p.currentIssues !== 'number' || Number.isNaN(p.currentIssues)) {
+          p.currentIssues = 0;
+        }
+        if (!p.subChecks || typeof p.subChecks !== 'object') {
+          p.subChecks = {};
+        }
+        return p;
+      }
+
+      function rebuildPhases() {
+        const parsed = parseDCTxt(state.rawTxt);
+        state.customSagas.forEach(cs => {
+          const target = parsed.find(ph => ph.id === cs.phaseId) || parsed[parsed.length - 1];
+          if (target) {
+            target.sagas.push({ ...cs, phaseId: target.id });
+          }
+        });
+        state.phases = parsed;
+        if (state.ui.activePhaseId !== 'all' && !state.phases.some(p => p.id === state.ui.activePhaseId)) {
+          state.ui.activePhaseId = 'all';
+        }
+      }
+
+      function getAllSagas() {
+        const list = [];
+        for (const ph of state.phases) {
+          for (const s of ph.sagas) list.push(s);
+        }
+        return list;
+      }
+
+      function saveLocalOnly() {
+        try {
+          const payload = {
+            version: 1,
+            rawTxt: state.rawTxt,
+            customSagas: state.customSagas,
+            progress: state.progress,
+            activePhaseId: state.ui.activePhaseId,
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        } catch (err) {
+          console.error('Erro ao salvar no localStorage:', err);
+        }
+      }
+
+      function pushStateToCloud() {
+        if (!cloudDocRef) return;
+        setSyncStatus('saving');
+        const cleanPayload = JSON.parse(JSON.stringify({
+          version: 1,
+          rawTxt: state.rawTxt,
+          customSagas: state.customSagas,
+          progress: state.progress,
+        }));
+        cloudDocRef
+          .set({
+            ...cleanPayload,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          })
+          .then(() => {
+            setSyncStatus('synced');
+          })
+          .catch(err => {
+            console.error('Erro ao salvar no Firestore:', err);
+            setSyncStatus('offline');
+          });
+      }
+
+      function saveState(debounceMs = 0) {
+        saveLocalOnly();
+        if (cloudSaveTimer) clearTimeout(cloudSaveTimer);
+        if (debounceMs > 0) {
+          setSyncStatus('saving');
+          cloudSaveTimer = setTimeout(() => pushStateToCloud(), debounceMs);
+        } else {
+          pushStateToCloud();
+        }
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed.rawTxt) state.rawTxt = parsed.rawTxt;
+            if (Array.isArray(parsed.customSagas)) state.customSagas = parsed.customSagas;
+            if (parsed.progress && typeof parsed.progress === 'object') state.progress = parsed.progress;
+            if (parsed.activePhaseId) state.ui.activePhaseId = parsed.activePhaseId;
+          }
+        } catch (err) {
+          console.error('Erro ao carregar dados salvos:', err);
+        }
+        rebuildPhases();
+      }
+
+      function initFirebaseSync() {
+        try {
+          firebase.initializeApp(firebaseConfig);
+          db = firebase.firestore();
+          cloudDocRef = db.collection('apps').doc('dc_sagas_tracker_v1');
+
+          cloudDocRef.onSnapshot(
+            doc => {
+              if (doc.exists) {
+                if (doc.metadata.hasPendingWrites) return;
+
+                const data = doc.data();
+                if (data.rawTxt) state.rawTxt = data.rawTxt;
+                state.customSagas = Array.isArray(data.customSagas) ? data.customSagas : [];
+                state.progress = (data.progress && typeof data.progress === 'object') ? data.progress : {};
+
+                rebuildPhases();
+                saveLocalOnly();
+
+                const activeEl = document.activeElement;
+                const isTyping =
+                  activeEl &&
+                  (activeEl.classList.contains('notes-textarea') ||
+                    activeEl.classList.contains('issue-num-input'));
+                const anyModalOpen =
+                  !document.getElementById('addSagaModal').classList.contains('hidden') ||
+                  !document.getElementById('dataModal').classList.contains('hidden');
+
+                if (isTyping || anyModalOpen) {
+                  renderStats();
+                  renderPhaseNav();
+                } else {
+                  renderAll();
+                }
+                setSyncStatus('synced');
+              } else {
+                // Primeiro uso na nuvem: envia o estado local atual
+                pushStateToCloud();
+              }
+            },
+            err => {
+              console.error('Erro na sincronização Firestore:', err);
+              setSyncStatus('offline');
+            }
+          );
+        } catch (err) {
+          console.error('Erro ao inicializar Firebase:', err);
+          setSyncStatus('offline');
+        }
+      }
+
+      /* =====================================================================
+         TOASTS & MODAL DE CONFIRMAÇÃO
+      ===================================================================== */
+      const toastStack = document.getElementById('toastStack');
+
+      function showToast(message, type = 'info', undoAction = null) {
+        const el = document.createElement('div');
+        el.className = `toast ${type}`;
+        const span = document.createElement('span');
+        span.textContent = message;
+        el.appendChild(span);
+
+        if (typeof undoAction === 'function') {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'toast-undo';
+          btn.textContent = 'Desfazer';
+          btn.addEventListener('click', () => {
+            undoAction();
+            el.remove();
+          });
+          el.appendChild(btn);
+        }
+
+        toastStack.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(8px)';
+          el.style.transition = 'all 0.2s ease';
+          setTimeout(() => el.remove(), 220);
+        }, undoAction ? 5200 : 3200);
+      }
+
+      let confirmCallback = null;
+      const confirmModal = document.getElementById('confirmModal');
+      const confirmModalTitle = document.getElementById('confirmModalTitle');
+      const confirmModalMsg = document.getElementById('confirmModalMsg');
+      const confirmOkBtn = document.getElementById('confirmOkBtn');
+      const confirmCancelBtn = document.getElementById('confirmCancelBtn');
+
+      function openConfirm(title, msg, okLabel, onOk, isDanger = false) {
+        confirmModalTitle.textContent = title;
+        confirmModalMsg.textContent = msg;
+        confirmOkBtn.textContent = okLabel || 'Confirmar';
+        confirmOkBtn.className = isDanger ? 'btn-side danger' : 'btn-side primary';
+        confirmCallback = onOk;
+        confirmModal.classList.remove('hidden');
+      }
+
+      function closeConfirm() {
+        confirmModal.classList.add('hidden');
+        confirmCallback = null;
+      }
+
+      confirmCancelBtn.addEventListener('click', closeConfirm);
+      confirmModal.addEventListener('click', (e) => {
+        if (e.target === confirmModal) closeConfirm();
+      });
+      confirmOkBtn.addEventListener('click', () => {
+        const cb = confirmCallback;
+        closeConfirm();
+        if (typeof cb === 'function') cb();
+      });
+
+      /* =====================================================================
+         RENDERIZAÇÃO: NAVEGAÇÃO DE FASES & ESTATÍSTICAS
+      ===================================================================== */
+      const phaseNavDesktop = document.getElementById('phaseNavDesktop');
+      const phaseBarMobile = document.getElementById('phaseBarMobile');
+      const sagasContainer = document.getElementById('sagasContainer');
+
+      function computeStats() {
+        const all = getAllSagas();
+        let total = all.length;
+        let done = 0;
+        let reading = 0;
+        let coreTotal = 0;
+        let coreDone = 0;
+        let issuesRead = 0;
+        let issuesTotal = 0;
+
+        for (const s of all) {
+          const p = getSagaProgress(s);
+          if (p.status === 'done') done++;
+          else if (p.status === 'reading') reading++;
+
+          if (s.hasCore) {
+            coreTotal++;
+            if (p.status === 'done') coreDone++;
+          }
+
+          const t = Math.max(0, p.totalIssues || 0);
+          const c = Math.max(0, p.currentIssues || 0);
+          issuesTotal += t;
+          if (p.status === 'done') {
+            issuesRead += (c > 0 ? c : t);
+          } else {
+            issuesRead += Math.min(c, t > 0 ? t : c);
+          }
+        }
+
+        return { total, done, reading, coreTotal, coreDone, issuesRead, issuesTotal };
+      }
+
+      function renderStats() {
+        const st = computeStats();
+        const overallPct = st.total > 0 ? Math.round((st.done / st.total) * 100) : 0;
+        const corePct = st.coreTotal > 0 ? Math.round((st.coreDone / st.coreTotal) * 100) : 0;
+        const issuesPct = st.issuesTotal > 0 ? Math.min(100, Math.round((st.issuesRead / st.issuesTotal) * 100)) : 0;
+        const readingPct = st.total > 0 ? Math.min(100, Math.round((st.reading / Math.max(1, st.total)) * 100)) : 0;
+
+        document.getElementById('statOverallDone').textContent = st.done;
+        document.getElementById('statOverallTotal').textContent = `/ ${st.total} sagas`;
+        document.getElementById('statOverallPct').textContent = `${overallPct}%`;
+        document.getElementById('statOverallBar').style.width = `${overallPct}%`;
+
+        document.getElementById('statCoreDone').textContent = st.coreDone;
+        document.getElementById('statCoreTotal').textContent = `/ ${st.coreTotal} essenciais`;
+        document.getElementById('statCorePct').textContent = `${corePct}%`;
+        document.getElementById('statCoreBar').style.width = `${corePct}%`;
+
+        document.getElementById('statReadingCount').textContent = st.reading;
+        document.getElementById('statReadingBar').style.width = `${st.reading > 0 ? Math.max(12, readingPct) : 0}%`;
+
+        document.getElementById('statIssuesRead').textContent = st.issuesRead.toLocaleString('pt-BR');
+        document.getElementById('statIssuesTotal').textContent = `/ ${st.issuesTotal.toLocaleString('pt-BR')} ed.`;
+        document.getElementById('statIssuesBar').style.width = `${issuesPct}%`;
+      }
+
+      function renderPhaseNav() {
+        const allSagas = getAllSagas();
+        const allDone = allSagas.filter(s => getSagaProgress(s).status === 'done').length;
+        const allPct = allSagas.length > 0 ? Math.round((allDone / allSagas.length) * 100) : 0;
+
+        const fragDesk = document.createDocumentFragment();
+        const createDeskBtn = (id, title, done, total, pct) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `phase-btn ${state.ui.activePhaseId === id ? 'active' : ''} ${total > 0 && done === total ? 'done' : ''}`;
+          btn.innerHTML = `
+            <div class="phase-btn-top">
+              <span class="phase-btn-title">${escapeHtml(title)}</span>
+              <span class="phase-btn-count">${done}/${total}</span>
+            </div>
+            <div class="mini-bar"><div class="mini-bar-fill" style="width:${pct}%"></div></div>
+          `;
+          btn.addEventListener('click', () => {
+            state.ui.activePhaseId = id;
+            saveLocalOnly();
+            renderAll();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+          return btn;
+        };
+
+        fragDesk.appendChild(createDeskBtn('all', 'Todas as Fases', allDone, allSagas.length, allPct));
+        for (const ph of state.phases) {
+          const d = ph.sagas.filter(s => getSagaProgress(s).status === 'done').length;
+          const t = ph.sagas.length;
+          const pct = t > 0 ? Math.round((d / t) * 100) : 0;
+          fragDesk.appendChild(createDeskBtn(ph.id, ph.title, d, t, pct));
+        }
+        phaseNavDesktop.innerHTML = '';
+        phaseNavDesktop.appendChild(fragDesk);
+
+        const fragMob = document.createDocumentFragment();
+        const createMobPill = (id, label, done, total) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `phase-pill-mobile ${state.ui.activePhaseId === id ? 'active' : ''}`;
+          btn.innerHTML = `<span>${escapeHtml(label)}</span><span class="pill-cnt">${done}/${total}</span>`;
+          btn.addEventListener('click', () => {
+            state.ui.activePhaseId = id;
+            saveLocalOnly();
+            renderAll();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+          return btn;
+        };
+
+        fragMob.appendChild(createMobPill('all', 'Todas', allDone, allSagas.length));
+        for (const ph of state.phases) {
+          const d = ph.sagas.filter(s => getSagaProgress(s).status === 'done').length;
+          fragMob.appendChild(createMobPill(ph.id, ph.shortLabel, d, ph.sagas.length));
+        }
+        phaseBarMobile.innerHTML = '';
+        phaseBarMobile.appendChild(fragMob);
+      }
+
+      /* =====================================================================
+         RENDERIZAÇÃO: FILTROS & CARDS DE SAGA
+      ===================================================================== */
+      function renderFilterButtons() {
+        document.querySelectorAll('[data-tier]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tier === state.ui.tierFilter);
+        });
+        document.querySelectorAll('[data-status]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.status === state.ui.statusFilter);
+        });
+      }
+
+      function matchesFilters(saga) {
+        const p = getSagaProgress(saga);
+
+        if (state.ui.tierFilter === 'core' && !saga.hasCore) return false;
+        if (state.ui.tierFilter === 'bonus' && saga.tier !== 'bonus') return false;
+
+        if (state.ui.statusFilter !== 'all' && p.status !== state.ui.statusFilter) return false;
+
+        const q = state.ui.searchQuery.trim().toLowerCase();
+        if (q) {
+          const haystack = [
+            saga.title,
+            saga.description,
+            p.notes || '',
+            p.format || '',
+            ...saga.subArcs.map(sa => sa.title),
+          ].join(' ').toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+        return true;
+      }
+
+      function renderSagas() {
+        const titleEl = document.getElementById('activeViewTitle');
+        const subEl = document.getElementById('activeViewSubtitle');
+        if (state.ui.activePhaseId === 'all') {
+          titleEl.textContent = 'Todas as Fases';
+          subEl.textContent = 'Cronologia Completa de Sagas DC Comics (1985–2026)';
+        } else {
+          const ph = state.phases.find(p => p.id === state.ui.activePhaseId);
+          if (ph) {
+            titleEl.textContent = ph.title;
+            const d = ph.sagas.filter(s => getSagaProgress(s).status === 'done').length;
+            subEl.textContent = `${d} de ${ph.sagas.length} sagas concluídas nesta fase`;
+          }
+        }
+
+        const phasesToShow = state.ui.activePhaseId === 'all'
+          ? state.phases
+          : state.phases.filter(p => p.id === state.ui.activePhaseId);
+
+        const frag = document.createDocumentFragment();
+        let totalRendered = 0;
+
+        for (const ph of phasesToShow) {
+          const filtered = ph.sagas.filter(matchesFilters);
+          if (filtered.length === 0) continue;
+          totalRendered += filtered.length;
+
+          const section = document.createElement('section');
+          section.className = 'phase-section';
+
+          if (state.ui.activePhaseId === 'all') {
+            const phDone = ph.sagas.filter(s => getSagaProgress(s).status === 'done').length;
+            const header = document.createElement('div');
+            header.className = 'phase-section-header';
+            header.innerHTML = `
+              <h3 class="phase-section-title">${escapeHtml(ph.title)}</h3>
+              <span class="phase-section-meta">${phDone}/${ph.sagas.length} concluídas</span>
+            `;
+            section.appendChild(header);
+          }
+
+          const listEl = document.createElement('div');
+          listEl.className = 'sagas-list';
+          for (const saga of filtered) {
+            listEl.appendChild(createSagaCard(saga));
+          }
+          section.appendChild(listEl);
+          frag.appendChild(section);
+        }
+
+        sagasContainer.innerHTML = '';
+        if (totalRendered === 0) {
+          sagasContainer.innerHTML = `
+            <div class="empty-state">
+              <h3>Nenhuma saga encontrada</h3>
+              <p style="font-size:13px;">Tente limpar a busca ou ajustar os filtros de categoria e status.</p>
+            </div>
+          `;
+        } else {
+          sagasContainer.appendChild(frag);
+        }
+      }
+
+      function createSagaCard(saga) {
+        const p = getSagaProgress(saga);
+        const isExpanded = state.ui.expandedIds.has(saga.id);
+        const hasSubs = saga.subArcs.length >= 2;
+        const checkedSubsCount = hasSubs
+          ? saga.subArcs.filter((_, idx) => Boolean(p.subChecks[idx])).length
+          : 0;
+
+        const card = document.createElement('article');
+        card.className = `saga-card tier-${saga.tier} status-${p.status}`;
+        card.dataset.sagaId = saga.id;
+
+        const pctIssues = p.totalIssues > 0
+          ? Math.min(100, Math.round((p.currentIssues / p.totalIssues) * 100))
+          : 0;
+
+        const tierBadgeHtml = saga.tier === 'core'
+          ? `<span class="badge core">★ Espinha Dorsal</span>`
+          : `<span class="badge bonus">○ Enriquecimento</span>`;
+
+        const mixedCoreBadge = (saga.tier === 'bonus' && saga.hasCore)
+          ? `<span class="badge core">★ Contém Crise</span>`
+          : '';
+
+        const subBadgeHtml = hasSubs
+          ? `<span class="badge subcount">${checkedSubsCount}/${saga.subArcs.length} sub-arcos</span>`
+          : '';
+
+        const issuesBadgeHtml = p.totalIssues > 0
+          ? `<span class="badge issues-pill">${p.status === 'done' ? (p.currentIssues || p.totalIssues) : p.currentIssues}/${p.totalIssues} ed.</span>`
+          : '';
+
+        const formatBadgeHtml = p.format
+          ? `<span class="badge format">${escapeHtml(p.format)}</span>`
+          : '';
+
+        const noteBadgeHtml = (p.notes && p.notes.trim())
+          ? `<span class="badge note-pill">📝 Nota</span>`
+          : '';
+
+        const mainDiv = document.createElement('div');
+        mainDiv.className = 'saga-main';
+        mainDiv.innerHTML = `
+          <div class="saga-top-row">
+            <div class="saga-info">
+              <div class="saga-badges">
+                ${tierBadgeHtml}
+                ${mixedCoreBadge}
+                ${subBadgeHtml}
+                ${issuesBadgeHtml}
+                ${formatBadgeHtml}
+                ${noteBadgeHtml}
+              </div>
+              <div class="saga-title">${escapeHtml(saga.title)}</div>
+              ${saga.description ? `<p class="saga-desc">${escapeHtml(saga.description)}</p>` : ''}
+            </div>
+
+            <div class="status-pills" role="group" aria-label="Status da saga">
+              <button type="button" class="status-pill-btn ${p.status === 'pending' ? 'active-pending' : ''}" data-set-status="pending">Pendente</button>
+              <button type="button" class="status-pill-btn ${p.status === 'reading' ? 'active-reading' : ''}" data-set-status="reading">Lendo</button>
+              <button type="button" class="status-pill-btn ${p.status === 'done' ? 'active-done' : ''}" data-set-status="done">Concluído</button>
+            </div>
+          </div>
+
+          ${p.status === 'reading' ? `
+            <div class="inline-reading-bar">
+              <div class="issue-stepper">
+                <span style="color:var(--text-secondary);">Edições:</span>
+                <button type="button" class="step-btn" data-step="-1" aria-label="Diminuir edição">−</button>
+                <input type="number" min="0" class="issue-num-input" data-field="current" value="${p.currentIssues}" aria-label="Edição atual" />
+                <span style="color:var(--text-muted);">/</span>
+                <input type="number" min="0" class="issue-num-input" data-field="total" value="${p.totalIssues}" aria-label="Total de edições" />
+                <button type="button" class="step-btn" data-step="1" aria-label="Avançar edição">+</button>
+              </div>
+              <div class="inline-progress-wrap">
+                <div class="inline-progress-track">
+                  <div class="inline-progress-fill" style="width:${pctIssues}%"></div>
+                </div>
+                <span style="font-size:11.5px;font-weight:700;color:#60a5fa;font-variant-numeric:tabular-nums;">${pctIssues}%</span>
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="saga-footer-row">
+            <button type="button" class="expand-btn ${isExpanded ? 'open' : ''}">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              <span>${isExpanded ? 'Ocultar detalhes' : (hasSubs ? `Sub-arcos (${checkedSubsCount}/${saga.subArcs.length}) & Detalhes` : 'Detalhes, Edições & Notas')}</span>
+            </button>
+          </div>
+        `;
+
+        mainDiv.querySelectorAll('[data-set-status]').forEach(btn => {
+          btn.addEventListener('click', () => setSagaStatus(saga, btn.dataset.setStatus));
+        });
+
+        bindIssueControls(mainDiv, saga);
+
+        mainDiv.querySelector('.expand-btn').addEventListener('click', () => {
+          if (state.ui.expandedIds.has(saga.id)) state.ui.expandedIds.delete(saga.id);
+          else state.ui.expandedIds.add(saga.id);
+          renderSagas();
+        });
+
+        card.appendChild(mainDiv);
+
+        if (isExpanded) {
+          const drawer = document.createElement('div');
+          drawer.className = 'saga-drawer';
+
+          if (hasSubs) {
+            const subSection = document.createElement('div');
+            subSection.innerHTML = `<div class="drawer-section-label">Sub-arcos em Ordem (${checkedSubsCount}/${saga.subArcs.length})</div>`;
+            const subList = document.createElement('div');
+            subList.className = 'subarcs-list';
+
+            saga.subArcs.forEach((sa, idx) => {
+              const isChecked = Boolean(p.subChecks[idx]);
+              const item = document.createElement('div');
+              item.className = `subarc-item ${isChecked ? 'checked' : ''}`;
+              item.innerHTML = `
+                <span class="subarc-checkbox">
+                  ${isChecked ? `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>` : ''}
+                </span>
+                <span class="subarc-tier-dot ${sa.tier}" title="${sa.tier === 'core' ? 'Espinha Dorsal' : 'Enriquecimento'}">${sa.tier === 'core' ? '★' : '○'}</span>
+                <span class="subarc-title">${escapeHtml(sa.title)}</span>
+                ${sa.issues > 0 ? `<span class="subarc-ed">${sa.issues} ed.</span>` : ''}
+              `;
+              item.addEventListener('click', () => toggleSubArc(saga, idx));
+              subList.appendChild(item);
+            });
+
+            subSection.appendChild(subList);
+            drawer.appendChild(subSection);
+          }
+
+          if (p.status !== 'reading') {
+            const edSection = document.createElement('div');
+            edSection.innerHTML = `
+              <div class="drawer-section-label">Progresso de Edições (Editável)</div>
+              <div class="inline-reading-bar" style="background:var(--bg-surface);border-color:var(--border);">
+                <div class="issue-stepper">
+                  <span style="color:var(--text-secondary);">Edições:</span>
+                  <button type="button" class="step-btn" data-step="-1" aria-label="Diminuir edição">−</button>
+                  <input type="number" min="0" class="issue-num-input" data-field="current" value="${p.currentIssues}" aria-label="Edição atual" />
+                  <span style="color:var(--text-muted);">/</span>
+                  <input type="number" min="0" class="issue-num-input" data-field="total" value="${p.totalIssues}" aria-label="Total de edições" />
+                  <button type="button" class="step-btn" data-step="1" aria-label="Avançar edição">+</button>
+                </div>
+                <div class="inline-progress-wrap">
+                  <div class="inline-progress-track">
+                    <div class="inline-progress-fill" style="width:${pctIssues}%;background:${p.status === 'done' ? 'var(--emerald)' : 'var(--dc-blue)'}"></div>
+                  </div>
+                  <span style="font-size:11.5px;font-weight:700;color:var(--text-secondary);font-variant-numeric:tabular-nums;">${pctIssues}%</span>
+                </div>
+              </div>
+            `;
+            bindIssueControls(edSection, saga);
+            drawer.appendChild(edSection);
+          }
+
+          const fmtSection = document.createElement('div');
+          fmtSection.innerHTML = `<div class="drawer-section-label">Formato / Fonte de Leitura</div>`;
+          const chipsWrap = document.createElement('div');
+          chipsWrap.className = 'format-chips';
+          FORMAT_OPTIONS.forEach(fmt => {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = `chip-btn ${p.format === fmt ? 'active' : ''}`;
+            chip.textContent = fmt;
+            chip.addEventListener('click', () => {
+              p.format = p.format === fmt ? '' : fmt;
+              saveState();
+              renderSagas();
+            });
+            chipsWrap.appendChild(chip);
+          });
+          fmtSection.appendChild(chipsWrap);
+          drawer.appendChild(fmtSection);
+
+          const notesSection = document.createElement('div');
+          notesSection.innerHTML = `
+            <div class="drawer-section-label">Anotações Pessoais</div>
+            <textarea class="notes-textarea" placeholder="Ex: Parei na edição 12/63 do LoCG, gostei muito do final...">${escapeHtml(p.notes || '')}</textarea>
+          `;
+          const ta = notesSection.querySelector('textarea');
+          ta.addEventListener('input', (e) => {
+            p.notes = e.target.value;
+            saveState(500);
+          });
+          drawer.appendChild(notesSection);
+
+          const footerActions = document.createElement('div');
+          footerActions.className = 'drawer-footer-actions';
+          footerActions.innerHTML = `
+            <button type="button" class="btn-subtle emerald" data-mark-prev="1">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Marcar anteriores como concluídas
+            </button>
+            ${saga.isCustom ? `<button type="button" class="btn-subtle" style="color:#fca5a5;" data-delete-custom="1">Remover Saga</button>` : ''}
+          `;
+
+          footerActions.querySelector('[data-mark-prev]').addEventListener('click', () => markPreviousAsDone(saga));
+
+          const delBtn = footerActions.querySelector('[data-delete-custom]');
+          if (delBtn) {
+            delBtn.addEventListener('click', () => {
+              openConfirm('Remover saga personalizada?', `Deseja remover "${saga.title}" da sua lista?`, 'Remover', () => {
+                state.customSagas = state.customSagas.filter(cs => cs.id !== saga.id);
+                rebuildPhases();
+                saveState();
+                renderAll();
+                showToast('Saga removida.', 'info');
+              }, true);
+            });
+          }
+
+          drawer.appendChild(footerActions);
+          card.appendChild(drawer);
+        }
+
+        return card;
+      }
+
+      /* =====================================================================
+         LÓGICA DE INTERAÇÃO DOS CARDS
+      ===================================================================== */
+      function bindIssueControls(container, saga) {
+        const p = getSagaProgress(saga);
+        const curInput = container.querySelector('[data-field="current"]');
+        const totInput = container.querySelector('[data-field="total"]');
+
+        container.querySelectorAll('[data-step]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const delta = parseInt(btn.dataset.step, 10);
+            updateIssueCount(saga, Math.max(0, p.currentIssues + delta), p.totalIssues);
+          });
+        });
+
+        if (curInput) {
+          curInput.addEventListener('change', (e) => {
+            const val = Math.max(0, parseInt(e.target.value, 10) || 0);
+            updateIssueCount(saga, val, p.totalIssues);
+          });
+        }
+        if (totInput) {
+          totInput.addEventListener('change', (e) => {
+            const val = Math.max(0, parseInt(e.target.value, 10) || 0);
+            p.totalIssues = val;
+            saveState();
+            renderAll();
+          });
+        }
+      }
+
+      function updateIssueCount(saga, newCurrent, total) {
+        const p = getSagaProgress(saga);
+        p.currentIssues = newCurrent;
+
+        if (total > 0 && newCurrent >= total && p.status !== 'done') {
+          p.status = 'done';
+          if (saga.subArcs.length >= 2) {
+            saga.subArcs.forEach((_, idx) => { p.subChecks[idx] = true; });
+          }
+          showToast(`Saga concluída: ${saga.title.slice(0, 42)}!`, 'success');
+        } else if (newCurrent > 0 && p.status === 'pending') {
+          p.status = 'reading';
+        }
+
+        saveState();
+        renderAll();
+      }
+
+      function setSagaStatus(saga, newStatus) {
+        const p = getSagaProgress(saga);
+        p.status = newStatus;
+
+        if (newStatus === 'done') {
+          if (saga.subArcs.length >= 2) {
+            saga.subArcs.forEach((_, idx) => { p.subChecks[idx] = true; });
+          }
+          if (p.totalIssues > 0 && p.currentIssues < p.totalIssues) {
+            p.currentIssues = p.totalIssues;
+          }
+        } else if (newStatus === 'pending') {
+          if (saga.subArcs.length >= 2) {
+            p.subChecks = {};
+          }
+          p.currentIssues = 0;
+        }
+
+        saveState();
+        renderAll();
+      }
+
+      function toggleSubArc(saga, idx) {
+        const p = getSagaProgress(saga);
+        p.subChecks[idx] = !p.subChecks[idx];
+
+        const totalSubs = saga.subArcs.length;
+        const checkedCount = saga.subArcs.filter((_, i) => Boolean(p.subChecks[i])).length;
+
+        if (checkedCount === totalSubs) {
+          p.status = 'done';
+          if (p.totalIssues > 0) p.currentIssues = p.totalIssues;
+          showToast('Todos os sub-arcos concluídos!', 'success');
+        } else if (checkedCount > 0) {
+          p.status = 'reading';
+        } else {
+          p.status = 'pending';
+        }
+
+        saveState();
+        renderAll();
+      }
+
+      function markPreviousAsDone(targetSaga) {
+        const all = getAllSagas();
+        const targetIdx = all.findIndex(s => s.id === targetSaga.id);
+        if (targetIdx <= 0) {
+          showToast('Esta já é a primeira saga da lista.', 'info');
+          return;
+        }
+
+        const snapshot = JSON.stringify(state.progress);
+        let changed = 0;
+
+        for (let i = 0; i < targetIdx; i++) {
+          const s = all[i];
+          const p = getSagaProgress(s);
+          if (p.status !== 'done') {
+            p.status = 'done';
+            if (s.subArcs.length >= 2) {
+              s.subArcs.forEach((_, idx) => { p.subChecks[idx] = true; });
+            }
+            if (p.totalIssues > 0 && p.currentIssues < p.totalIssues) {
+              p.currentIssues = p.totalIssues;
+            }
+            changed++;
+          }
+        }
+
+        if (changed === 0) {
+          showToast('Todas as sagas anteriores já estão concluídas!', 'info');
+          return;
+        }
+
+        saveState();
+        renderAll();
+        showToast(`${changed} saga(s) anterior(es) marcada(s) como concluída(s).`, 'success', () => {
+          state.progress = JSON.parse(snapshot);
+          saveState();
+          renderAll();
+          showToast('Alteração desfeita.', 'info');
+        });
+      }
+
+      /* =====================================================================
+         BOTÃO "ONDE PAREI"
+      ===================================================================== */
+      function jumpToWhereLeftOff() {
+        const all = getAllSagas();
+        let target = all.find(s => getSagaProgress(s).status === 'reading');
+        if (!target) {
+          target = all.find(s => getSagaProgress(s).status === 'pending');
+        }
+        if (!target) {
+          showToast('Parabéns! Você concluiu todas as sagas da DC!', 'success');
+          return;
+        }
+
+        state.ui.activePhaseId = target.phaseId;
+        state.ui.tierFilter = 'all';
+        state.ui.statusFilter = 'all';
+        state.ui.searchQuery = '';
+        document.getElementById('searchInput').value = '';
+        document.getElementById('clearSearchBtn').classList.add('hidden');
+        saveLocalOnly();
+        renderAll();
+
+        requestAnimationFrame(() => {
+          const el = sagasContainer.querySelector(`[data-saga-id="${CSS.escape(target.id)}"]`);
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            el.classList.add('highlight-pulse');
+            setTimeout(() => el.classList.remove('highlight-pulse'), 3400);
+          }
+        });
+      }
+
+      /* =====================================================================
+         IMPORTAÇÃO DE DC.txt, BACKUP JSON E RESET
+      ===================================================================== */
+      function handleImportTxt(text, fileName) {
+        const testPhases = parseDCTxt(text);
+        const total = testPhases.reduce((acc, ph) => acc + ph.sagas.length, 0);
+        if (total === 0) {
+          showToast('Nenhuma saga válida encontrada no arquivo .txt.', 'error');
+          return;
+        }
+
+        state.rawTxt = text;
+        rebuildPhases();
+        saveState();
+        renderAll();
+        closeModal('dataModal');
+        showToast(`${fileName}: ${testPhases.length} fases e ${total} sagas importadas e sincronizadas!`, 'success');
+      }
+
+      function exportBackupJson() {
+        const payload = {
+          app: 'DC Universe — Tracker de Sagas',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          rawTxt: state.rawTxt,
+          customSagas: state.customSagas,
+          progress: state.progress,
+          activePhaseId: state.ui.activePhaseId,
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `dc-sagas-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Backup JSON baixado com sucesso!', 'success');
+      }
+
+      function handleImportJson(text) {
+        try {
+          const data = JSON.parse(text);
+          if (!data || typeof data.progress !== 'object') {
+            throw new Error('Formato inválido');
+          }
+          if (data.rawTxt) state.rawTxt = data.rawTxt;
+          state.customSagas = Array.isArray(data.customSagas) ? data.customSagas : [];
+          state.progress = data.progress;
+          if (data.activePhaseId) state.ui.activePhaseId = data.activePhaseId;
+
+          rebuildPhases();
+          saveState();
+          renderAll();
+          closeModal('dataModal');
+          showToast('Backup JSON restaurado e sincronizado na nuvem!', 'success');
+        } catch (err) {
+          console.error(err);
+          showToast('Arquivo de backup JSON inválido.', 'error');
+        }
+      }
+
+      function triggerReset() {
+        openConfirm(
+          'Resetar todo o progresso?',
+          'Isso limpará todos os status, sub-arcos marcados, contadores de edições e anotações pessoais em todos os dispositivos. Recomenda-se exportar um backup antes.',
+          'Sim, resetar tudo',
+          () => {
+            state.progress = {};
+            state.ui.expandedIds.clear();
+            saveState();
+            renderAll();
+            closeModal('dataModal');
+            showToast('Progresso resetado em todos os dispositivos.', 'info');
+          },
+          true
+        );
+      }
+
+      /* =====================================================================
+         MODAIS AUXILIARES
+      ===================================================================== */
+      function openModal(id) {
+        document.getElementById(id).classList.remove('hidden');
+      }
+      function closeModal(id) {
+        document.getElementById(id).classList.add('hidden');
+      }
+
+      function openAddSagaModal() {
+        const select = document.getElementById('newSagaPhase');
+        select.innerHTML = state.phases
+          .map(ph => `<option value="${ph.id}">${escapeHtml(ph.title)}</option>`)
+          .join('');
+        if (state.ui.activePhaseId !== 'all') {
+          select.value = state.ui.activePhaseId;
+        }
+        document.getElementById('addSagaForm').reset();
+        if (state.ui.activePhaseId !== 'all') select.value = state.ui.activePhaseId;
+        openModal('addSagaModal');
+      }
+
+      /* =====================================================================
+         RENDER ALL & BINDING DE EVENTOS
+      ===================================================================== */
+      function renderAll() {
+        renderStats();
+        renderPhaseNav();
+        renderFilterButtons();
+        renderSagas();
+      }
+
+      function bindGlobalEvents() {
+        document.querySelectorAll('[data-close-modal]').forEach(btn => {
+          btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+        });
+        ['addSagaModal', 'dataModal'].forEach(id => {
+          const el = document.getElementById(id);
+          el.addEventListener('click', (e) => {
+            if (e.target === el) closeModal(id);
+          });
+        });
+
+        document.getElementById('btnAddSagaDesktop').addEventListener('click', openAddSagaModal);
+        document.getElementById('btnAddSagaMobile').addEventListener('click', openAddSagaModal);
+        document.getElementById('btnImportTxtDesktop').addEventListener('click', () => openModal('dataModal'));
+        document.getElementById('btnDataMenuMobile').addEventListener('click', () => openModal('dataModal'));
+        document.getElementById('btnBackupDesktop').addEventListener('click', exportBackupJson);
+        document.getElementById('btnRestoreDesktop').addEventListener('click', () => document.getElementById('jsonUploadInput').click());
+        document.getElementById('btnResetDesktop').addEventListener('click', triggerReset);
+
+        document.getElementById('btnExportJsonModal').addEventListener('click', exportBackupJson);
+        document.getElementById('btnImportJsonModal').addEventListener('click', () => document.getElementById('jsonUploadInput').click());
+        document.getElementById('btnResetModal').addEventListener('click', triggerReset);
+        document.getElementById('btnRestoreDefaultTxt').addEventListener('click', () => {
+          openConfirm(
+            'Restaurar lista DC.txt padrão?',
+            'Isso recarregará as 7 fases e 69 sagas originais embutidas, preservando seu progresso nas sagas correspondentes.',
+            'Restaurar padrão',
+            () => handleImportTxt(DEFAULT_DC_TXT, 'DC.txt Padrão')
+          );
+        });
+
+        const txtDropzone = document.getElementById('txtDropzone');
+        const txtUploadInput = document.getElementById('txtUploadInput');
+        txtDropzone.addEventListener('click', () => txtUploadInput.click());
+        txtDropzone.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            txtUploadInput.click();
+          }
+        });
+        ['dragenter', 'dragover'].forEach(ev => {
+          txtDropzone.addEventListener(ev, (e) => {
+            e.preventDefault();
+            txtDropzone.classList.add('dragover');
+          });
+        });
+        ['dragleave', 'drop'].forEach(ev => {
+          txtDropzone.addEventListener(ev, (e) => {
+            e.preventDefault();
+            txtDropzone.classList.remove('dragover');
+          });
+        });
+        txtDropzone.addEventListener('drop', (e) => {
+          const file = e.dataTransfer?.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => handleImportTxt(String(reader.result || ''), file.name);
+          reader.readAsText(file, 'UTF-8');
+        });
+        txtUploadInput.addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => handleImportTxt(String(reader.result || ''), file.name);
+          reader.readAsText(file, 'UTF-8');
+          e.target.value = '';
+        });
+
+        document.getElementById('jsonUploadInput').addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => handleImportJson(String(reader.result || ''));
+          reader.readAsText(file, 'UTF-8');
+          e.target.value = '';
+        });
+
+        document.getElementById('addSagaForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const phaseId = document.getElementById('newSagaPhase').value;
+          const title = document.getElementById('newSagaTitle').value.trim();
+          const tier = document.getElementById('newSagaTier').value;
+          const totalIssues = Math.max(0, parseInt(document.getElementById('newSagaIssues').value, 10) || 0);
+          const description = document.getElementById('newSagaDesc').value.trim();
+
+          if (!title) return;
+          const normKey = normalizeTitleKey(title);
+          const newSaga = {
+            id: `custom_${Date.now()}`,
+            normKey,
+            phaseId,
+            order: 9999,
+            tier,
+            hasCore: tier === 'core',
+            title,
+            description,
+            subArcs: [],
+            defaultTotalIssues: totalIssues,
+            isCustom: true,
+          };
+
+          state.customSagas.push(newSaga);
+          rebuildPhases();
+          saveState();
+          renderAll();
+          closeModal('addSagaModal');
+          showToast(`Saga "${title}" adicionada!`, 'success');
+        });
+
+        document.getElementById('btnWhereLeftOff').addEventListener('click', jumpToWhereLeftOff);
+        document.getElementById('statReadingCard').addEventListener('click', () => {
+          state.ui.statusFilter = state.ui.statusFilter === 'reading' ? 'all' : 'reading';
+          renderAll();
+        });
+
+        document.querySelectorAll('[data-tier]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.ui.tierFilter = btn.dataset.tier;
+            renderAll();
+          });
+        });
+        document.querySelectorAll('[data-status]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.ui.statusFilter = btn.dataset.status;
+            renderAll();
+          });
+        });
+
+        const searchInput = document.getElementById('searchInput');
+        const clearSearchBtn = document.getElementById('clearSearchBtn');
+        searchInput.addEventListener('input', (e) => {
+          state.ui.searchQuery = e.target.value;
+          clearSearchBtn.classList.toggle('hidden', !e.target.value);
+          renderSagas();
+        });
+        clearSearchBtn.addEventListener('click', () => {
+          state.ui.searchQuery = '';
+          searchInput.value = '';
+          clearSearchBtn.classList.add('hidden');
+          renderSagas();
+        });
+      }
+
+      /* =====================================================================
+         INICIALIZAÇÃO
+      ===================================================================== */
+      loadState();
+      bindGlobalEvents();
+      renderAll();
+      initFirebaseSync();
+    })();
+  </script>
+</body>
+</html>
