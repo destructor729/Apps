@@ -1,0 +1,1779 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>X-Men Reading Order Tracker</title>
+
+  <!-- Favicon SVG embutido (ícone X-Men no mesmo estilo Opção 1) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23facc15'/%3E%3Cstop offset='100%25' stop-color='%23f59e0b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cg transform='translate(10,10) scale(1.83)' fill='none' stroke='%230f172a' stroke-width='2.6' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9.5' stroke-width='2.2'/%3E%3Cline x1='7.5' y1='7.5' x2='16.5' y2='16.5'/%3E%3Cline x1='16.5' y1='7.5' x2='7.5' y2='16.5'/%3E%3C/g%3E%3C/svg%3E" />
+
+  <!-- Firebase SDK (Compat) para sincronização em nuvem -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+  <!-- Fonte Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            xmen: {
+              gold: '#FACC15',
+              goldDark: '#CA8A04',
+              blue: '#38BDF8',
+              deep: '#0B0F19',
+              card: '#111827',
+              border: '#1F2937',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Barra de rolagem discreta */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.45);
+    }
+
+    /* Animação de destaque ao pular para próxima edição */
+    @keyframes pulseHighlight {
+      0% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.7); }
+      50% { box-shadow: 0 0 0 6px rgba(250, 204, 21, 0.25); }
+      100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0); }
+    }
+    .highlight-jump {
+      animation: pulseHighlight 1.6s ease-out 2;
+      border-color: #FACC15 !important;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-xmen-deep dark:text-slate-100 font-sans antialiased selection:bg-yellow-400 selection:text-slate-950 min-h-screen overflow-x-hidden">
+
+  <!-- =====================================================================
+       INPUTS OCULTOS PARA UPLOAD DE ARQUIVOS (.TXT e .JSON)
+  ===================================================================== -->
+  <input type="file" id="txtFileInput" accept=".txt,text/plain" class="hidden" />
+  <input type="file" id="jsonFileInput" accept=".json,application/json" class="hidden" />
+
+  <!-- =====================================================================
+       BACKDROP DO MENU LATERAL NO MOBILE
+  ===================================================================== -->
+  <div id="mobileBackdrop" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-30 hidden lg:hidden transition-opacity"></div>
+
+  <!-- =====================================================================
+       LAYOUT PRINCIPAL (SIDEBAR + CONTEÚDO)
+  ===================================================================== -->
+  <div class="flex min-h-screen w-full">
+
+    <!-- SIDEBAR DE ERAS -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-80 max-w-[85vw] bg-white dark:bg-xmen-card border-r border-slate-200 dark:border-xmen-border flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out shrink-0">
+      
+      <!-- Logo / Cabeçalho da Sidebar -->
+      <div class="p-4 border-b border-slate-200 dark:border-xmen-border flex items-center justify-between gap-2">
+        <div class="flex items-center gap-3 min-w-0">
+          <!-- Ícone X-Men estilizado em SVG -->
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-yellow-400 to-amber-500 text-slate-950 flex items-center justify-center shadow-md shadow-yellow-500/20 shrink-0">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round">
+              <circle cx="12" cy="12" r="9.5" stroke-width="2.2" />
+              <line x1="7.5" y1="7.5" x2="16.5" y2="16.5" />
+              <line x1="16.5" y1="7.5" x2="7.5" y2="16.5" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="font-extrabold text-base tracking-tight truncate">X-Men Tracker</h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Ultimate Reading Order</p>
+          </div>
+        </div>
+
+        <!-- Botão fechar sidebar no mobile -->
+        <button id="closeSidebarBtn" type="button" class="lg:hidden p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Fechar menu">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Resumo Geral na Sidebar -->
+      <div id="sidebarStats" class="p-4 border-b border-slate-200 dark:border-xmen-border bg-slate-50/70 dark:bg-slate-900/40 hidden">
+        <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+          <span class="text-slate-600 dark:text-slate-300">Progresso Total</span>
+          <span id="globalPercentText" class="text-amber-600 dark:text-yellow-400 tabular-nums">0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div id="globalProgressBar" class="h-full bg-gradient-to-r from-yellow-400 to-amber-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div class="flex items-center justify-between mt-2 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+          <span id="globalCountText">0 / 0 edições</span>
+          <span id="globalErasDoneText">0 / 0 eras</span>
+        </div>
+      </div>
+
+      <!-- Busca rápida de Eras -->
+      <div id="eraFilterWrap" class="px-3 pt-3 pb-2 hidden">
+        <div class="relative">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
+          </svg>
+          <input id="eraSearchInput" type="text" placeholder="Filtrar eras..." class="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-transparent focus:border-yellow-400 focus:outline-none transition" />
+        </div>
+      </div>
+
+      <!-- Lista de Eras -->
+      <nav id="eraList" class="flex-1 overflow-y-auto px-3 py-2 space-y-1">
+        <div class="text-center py-10 px-4 text-xs text-slate-400">
+          Importe seu arquivo <span class="font-semibold text-slate-600 dark:text-slate-300">X-Men.txt</span> para carregar todas as eras aqui.
+        </div>
+      </nav>
+
+      <!-- Rodapé da Sidebar: Importar / Exportar -->
+      <div class="p-3 border-t border-slate-200 dark:border-xmen-border space-y-2 bg-white dark:bg-xmen-card">
+        <div class="grid grid-cols-2 gap-2">
+          <button id="importTxtBtn" type="button" class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold bg-yellow-400 hover:bg-yellow-300 text-slate-950 transition shadow-xs cursor-pointer">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            <span>Lista .TXT</span>
+          </button>
+          <button id="exportJsonBtn" type="button" class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Backup</span>
+          </button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="importJsonBtn" type="button" class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-slate-100/70 hover:bg-slate-200/80 dark:bg-slate-800/60 dark:hover:bg-slate-700/80 text-slate-600 dark:text-slate-300 transition cursor-pointer">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+            </svg>
+            <span>Restaurar</span>
+          </button>
+          <button id="themeToggleBtn" type="button" class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-slate-100/70 hover:bg-slate-200/80 dark:bg-slate-800/60 dark:hover:bg-slate-700/80 text-slate-600 dark:text-slate-300 transition cursor-pointer">
+            <span id="themeIcon">☀️</span>
+            <span id="themeLabel">Modo Claro</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ÁREA PRINCIPAL -->
+    <main class="flex-1 min-w-0 flex flex-col">
+
+      <!-- TOP BAR FIXA -->
+      <header class="sticky top-0 z-20 bg-white/90 dark:bg-xmen-deep/90 backdrop-blur-md border-b border-slate-200 dark:border-xmen-border px-4 sm:px-6 py-3">
+        <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-3">
+          
+          <div class="flex items-center gap-2.5 min-w-0 flex-1">
+            <!-- Botão menu mobile -->
+            <button id="openSidebarBtn" type="button" class="lg:hidden p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition shrink-0" aria-label="Abrir eras">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+
+            <!-- Barra de Busca Global -->
+            <div id="globalSearchWrap" class="relative flex-1 max-w-md hidden">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
+              </svg>
+              <input id="globalSearchInput" type="text" placeholder="Buscar HQ em todas as eras (ex: House of M, #137)..." class="w-full pl-10 pr-9 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700/80 focus:border-yellow-400 focus:ring-2 focus:ring-yellow-400/20 focus:outline-none transition" />
+              <button id="clearGlobalSearchBtn" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200" aria-label="Limpar busca">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <!-- Título mobile quando vazio -->
+            <div id="emptyHeaderTitle" class="lg:hidden font-bold text-base truncate">
+              X-Men Reading Order
+            </div>
+          </div>
+
+          <!-- Status de Sincronização + Botão Continuar Leitura -->
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="syncBadge" title="Status da sincronização em nuvem" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700/80 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+              <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+              <span id="syncText" class="hidden sm:inline">Conectando...</span>
+            </span>
+
+            <div id="headerActions" class="hidden items-center gap-2 shrink-0">
+              <button id="continueReadingBtn" type="button" class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-yellow-400 to-amber-400 hover:from-yellow-300 hover:to-amber-300 text-slate-950 shadow-sm shadow-yellow-500/20 transition cursor-pointer">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z" />
+                </svg>
+                <span class="hidden sm:inline">Onde parei</span>
+                <span class="sm:hidden">Continuar</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- CONTEÚDO DINÂMICO -->
+      <div class="flex-1 px-4 sm:px-6 py-6">
+        <div class="max-w-4xl mx-auto">
+
+          <!-- =============================================================
+               TELA INICIAL (SEM LISTA IMPORTADA)
+          ============================================================= -->
+          <section id="emptyState" class="py-8 sm:py-14">
+            <div class="max-w-xl mx-auto text-center">
+              <div class="w-16 h-16 mx-auto mb-5 rounded-2xl bg-gradient-to-br from-yellow-400 to-amber-500 text-slate-950 flex items-center justify-center shadow-xl shadow-yellow-500/20">
+                <svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                  <circle cx="12" cy="12" r="9.5" stroke-width="2" />
+                  <line x1="7.5" y1="7.5" x2="16.5" y2="16.5" />
+                  <line x1="16.5" y1="7.5" x2="7.5" y2="16.5" />
+                </svg>
+              </div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">
+                Seu Guia Definitivo dos X-Men
+              </h2>
+              <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 mb-8">
+                Carregue seu arquivo <code class="px-1.5 py-0.5 rounded-md bg-slate-200 dark:bg-slate-800 text-amber-600 dark:text-yellow-400 font-semibold">X-Men.txt</code> uma única vez para organizar automaticamente todas as eras e sincronizar com PC, celular e tablet.
+              </p>
+
+              <!-- Zona de Arrastar e Soltar -->
+              <div id="dropZone" class="group border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-yellow-400 dark:hover:border-yellow-400 rounded-2xl p-8 sm:p-10 bg-white dark:bg-xmen-card transition cursor-pointer">
+                <svg class="w-12 h-12 mx-auto mb-4 text-slate-400 group-hover:text-yellow-400 transition" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m6.75 12l-3-3m0 0l-3 3m3-3v6m-1.5-15H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+                </svg>
+                <p class="font-bold text-base mb-1">Clique ou arraste o arquivo X-Men.txt aqui</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400">
+                  Suporta 5.000+ edições com fluidez • Sincroniza lista e progresso na nuvem
+                </p>
+              </div>
+
+              <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+                <button id="emptyRestoreBtn" type="button" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-200/80 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer">
+                  Restaurar Backup (.json)
+                </button>
+                <button id="loadSampleBtn" type="button" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 dark:border-slate-700 hover:border-yellow-400 dark:hover:border-yellow-400 text-slate-600 dark:text-slate-300 transition cursor-pointer">
+                  Testar com amostra
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- =============================================================
+               VISUALIZAÇÃO DE BUSCA GLOBAL
+          ============================================================= -->
+          <section id="searchResultsView" class="hidden space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-xmen-card border border-slate-200 dark:border-xmen-border rounded-2xl p-4">
+              <div>
+                <h2 class="font-bold text-lg">Resultados da Busca</h2>
+                <p id="searchSummaryText" class="text-xs text-slate-500 dark:text-slate-400"></p>
+              </div>
+              <button id="exitSearchBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition cursor-pointer">
+                Voltar para a Era
+              </button>
+            </div>
+
+            <div id="searchResultsList" class="space-y-2"></div>
+
+            <div id="searchLoadMoreWrap" class="hidden text-center pt-2">
+              <button id="searchLoadMoreBtn" type="button" class="px-5 py-2.5 rounded-xl text-xs font-semibold bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 transition cursor-pointer">
+                Carregar mais resultados
+              </button>
+            </div>
+          </section>
+
+          <!-- =============================================================
+               VISUALIZAÇÃO DA ERA ATIVA
+          ============================================================= -->
+          <section id="eraView" class="hidden space-y-5">
+
+            <!-- Card de Cabeçalho da Era -->
+            <div class="bg-white dark:bg-xmen-card border border-slate-200 dark:border-xmen-border rounded-2xl p-5 shadow-xs">
+              <div class="flex flex-wrap items-start justify-between gap-4">
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                    <span id="eraBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-yellow-400/20 text-amber-700 dark:text-yellow-300">
+                      Era
+                    </span>
+                    <span id="eraYearsBadge" class="hidden inline-flex items-center px-2.5 py-0.5 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                    </span>
+                  </div>
+                  <h2 id="eraTitle" class="text-xl sm:text-2xl font-extrabold tracking-tight leading-snug"></h2>
+                </div>
+
+                <!-- Navegação Era Anterior / Próxima -->
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button id="prevEraBtn" type="button" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 disabled:opacity-35 disabled:cursor-not-allowed transition cursor-pointer" title="Era anterior" aria-label="Era anterior">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+                    </svg>
+                  </button>
+                  <button id="nextEraBtn" type="button" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 disabled:opacity-35 disabled:cursor-not-allowed transition cursor-pointer" title="Próxima era" aria-label="Próxima era">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Progresso da Era -->
+              <div class="mt-4">
+                <div class="flex items-center justify-between text-xs font-semibold mb-1.5 tabular-nums">
+                  <span id="eraProgressText" class="text-slate-600 dark:text-slate-300">0 de 0 edições lidas</span>
+                  <span id="eraPercentText" class="text-amber-600 dark:text-yellow-400">0%</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                  <div id="eraProgressBar" class="h-full bg-gradient-to-r from-yellow-400 to-amber-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <!-- Controles de Filtro e Ações da Era -->
+              <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                
+                <!-- Filtros de status -->
+                <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800/90">
+                  <button data-filter="all" type="button" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">Todas</button>
+                  <button data-filter="unread" type="button" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">Pendentes</button>
+                  <button data-filter="read" type="button" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">Lidas</button>
+                </div>
+
+                <!-- Busca local + Ações em massa -->
+                <div class="flex flex-wrap items-center gap-2 flex-1 sm:flex-initial justify-end">
+                  <input id="localFilterInput" type="text" placeholder="Filtrar nesta era..." class="w-full sm:w-44 px-3 py-1.5 text-xs rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-yellow-400 focus:outline-none transition" />
+                  
+                  <button id="markEraAllBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-400 transition cursor-pointer">
+                    Marcar Era
+                  </button>
+                  <button id="unmarkEraAllBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition cursor-pointer">
+                    Limpar Era
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Lista de Edições da Era -->
+            <div id="issuesList" class="space-y-1.5 pb-10"></div>
+
+          </section>
+
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- =====================================================================
+       MODAL DE CONFIRMAÇÃO PERSONALIZADO (SEM confirm()/alert())
+  ===================================================================== -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/65 backdrop-blur-xs">
+    <div class="w-full max-w-md bg-white dark:bg-xmen-card border border-slate-200 dark:border-xmen-border rounded-2xl p-6 shadow-2xl">
+      <h3 id="modalTitle" class="text-lg font-bold mb-2">Confirmar ação</h3>
+      <p id="modalMessage" class="text-sm text-slate-600 dark:text-slate-300 mb-6 leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-2.5">
+        <button id="modalCancelBtn" type="button" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer">
+          Cancelar
+        </button>
+        <button id="modalConfirmBtn" type="button" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-yellow-400 hover:bg-yellow-300 text-slate-950 transition cursor-pointer">
+          Confirmar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       TOAST DE NOTIFICAÇÕES
+  ===================================================================== -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-[90vw] pointer-events-none"></div>
+
+  <!-- =====================================================================
+       LÓGICA DA APLICAÇÃO
+  ===================================================================== -->
+  <script>
+    (() => {
+      'use strict';
+
+      // Chaves de armazenamento local
+      const STORAGE_DATA_KEY = 'xmen_tracker_data_v1';
+      const STORAGE_READ_KEY = 'xmen_tracker_read_v1';
+      const STORAGE_UI_KEY = 'xmen_tracker_ui_v1';
+      const STORAGE_THEME_KEY = 'xmen_tracker_theme_v1';
+      const STORAGE_VERSION_KEY = 'xmen_tracker_cloud_ver_v1';
+
+      // Tamanho seguro de bloco para o Firestore (limite por documento = 1 MB)
+      const CLOUD_CHUNK_SIZE = 450000;
+
+      // Configuração do Firebase
+      const firebaseConfig = {
+        apiKey: "AIzaSyDGsikoZDzzLG7DyEFfmCn08K7pcJxwXf0",
+        authDomain: "meus-projetos-5b163.firebaseapp.com",
+        projectId: "meus-projetos-5b163",
+        storageBucket: "meus-projetos-5b163.firebasestorage.app",
+        messagingSenderId: "675375874776",
+        appId: "1:675375874776:web:aadf99ab28c3ac542c8dad",
+        measurementId: "G-7W9XKTR9MS"
+      };
+
+      let db = null;
+      let progressDocRef = null;
+      let isLoadingChunks = false;
+
+      // Estado em memória
+      const state = {
+        eras: [],                // [{ id, title, shortTitle, years, type, items: [...] }]
+        readSet: new Set(),      // Conjunto de IDs das edições marcadas como lidas
+        activeEraId: null,       // Era atualmente selecionada
+        filter: 'all',           // 'all' | 'unread' | 'read'
+        localQuery: '',          // Filtro dentro da era
+        globalQuery: '',         // Busca global
+        searchLimit: 80,         // Limite inicial de resultados globais para performance
+        eraQuery: '',            // Filtro da sidebar de eras
+        cloudDataVersion: null,  // Versão da lista sincronizada na nuvem
+      };
+
+      // Referências de DOM
+      const dom = {
+        txtFileInput: document.getElementById('txtFileInput'),
+        jsonFileInput: document.getElementById('jsonFileInput'),
+        sidebar: document.getElementById('sidebar'),
+        mobileBackdrop: document.getElementById('mobileBackdrop'),
+        openSidebarBtn: document.getElementById('openSidebarBtn'),
+        closeSidebarBtn: document.getElementById('closeSidebarBtn'),
+        sidebarStats: document.getElementById('sidebarStats'),
+        globalPercentText: document.getElementById('globalPercentText'),
+        globalProgressBar: document.getElementById('globalProgressBar'),
+        globalCountText: document.getElementById('globalCountText'),
+        globalErasDoneText: document.getElementById('globalErasDoneText'),
+        eraFilterWrap: document.getElementById('eraFilterWrap'),
+        eraSearchInput: document.getElementById('eraSearchInput'),
+        eraList: document.getElementById('eraList'),
+        importTxtBtn: document.getElementById('importTxtBtn'),
+        exportJsonBtn: document.getElementById('exportJsonBtn'),
+        importJsonBtn: document.getElementById('importJsonBtn'),
+        themeToggleBtn: document.getElementById('themeToggleBtn'),
+        themeIcon: document.getElementById('themeIcon'),
+        themeLabel: document.getElementById('themeLabel'),
+        globalSearchWrap: document.getElementById('globalSearchWrap'),
+        globalSearchInput: document.getElementById('globalSearchInput'),
+        clearGlobalSearchBtn: document.getElementById('clearGlobalSearchBtn'),
+        emptyHeaderTitle: document.getElementById('emptyHeaderTitle'),
+        headerActions: document.getElementById('headerActions'),
+        continueReadingBtn: document.getElementById('continueReadingBtn'),
+        syncDot: document.getElementById('syncDot'),
+        syncText: document.getElementById('syncText'),
+        emptyState: document.getElementById('emptyState'),
+        dropZone: document.getElementById('dropZone'),
+        emptyRestoreBtn: document.getElementById('emptyRestoreBtn'),
+        loadSampleBtn: document.getElementById('loadSampleBtn'),
+        searchResultsView: document.getElementById('searchResultsView'),
+        searchSummaryText: document.getElementById('searchSummaryText'),
+        exitSearchBtn: document.getElementById('exitSearchBtn'),
+        searchResultsList: document.getElementById('searchResultsList'),
+        searchLoadMoreWrap: document.getElementById('searchLoadMoreWrap'),
+        searchLoadMoreBtn: document.getElementById('searchLoadMoreBtn'),
+        eraView: document.getElementById('eraView'),
+        eraBadge: document.getElementById('eraBadge'),
+        eraYearsBadge: document.getElementById('eraYearsBadge'),
+        eraTitle: document.getElementById('eraTitle'),
+        prevEraBtn: document.getElementById('prevEraBtn'),
+        nextEraBtn: document.getElementById('nextEraBtn'),
+        eraProgressText: document.getElementById('eraProgressText'),
+        eraPercentText: document.getElementById('eraPercentText'),
+        eraProgressBar: document.getElementById('eraProgressBar'),
+        localFilterInput: document.getElementById('localFilterInput'),
+        markEraAllBtn: document.getElementById('markEraAllBtn'),
+        unmarkEraAllBtn: document.getElementById('unmarkEraAllBtn'),
+        issuesList: document.getElementById('issuesList'),
+        confirmModal: document.getElementById('confirmModal'),
+        modalTitle: document.getElementById('modalTitle'),
+        modalMessage: document.getElementById('modalMessage'),
+        modalCancelBtn: document.getElementById('modalCancelBtn'),
+        modalConfirmBtn: document.getElementById('modalConfirmBtn'),
+        toastContainer: document.getElementById('toastContainer'),
+      };
+
+      /* ===================================================================
+         STATUS E SINCRONIZAÇÃO FIREBASE (PROGRESSO + LISTA EM BLOCOS)
+      =================================================================== */
+
+      function setSyncStatus(status, customLabel) {
+        if (!dom.syncDot || !dom.syncText) return;
+        if (status === 'synced') {
+          dom.syncDot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+          dom.syncText.textContent = customLabel || 'Sincronizado';
+        } else if (status === 'saving') {
+          dom.syncDot.className = 'w-2 h-2 rounded-full bg-sky-400 animate-pulse shrink-0';
+          dom.syncText.textContent = customLabel || 'Salvando...';
+        } else if (status === 'connecting') {
+          dom.syncDot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0';
+          dom.syncText.textContent = customLabel || 'Conectando...';
+        } else {
+          dom.syncDot.className = 'w-2 h-2 rounded-full bg-rose-500 shrink-0';
+          dom.syncText.textContent = customLabel || 'Offline (local)';
+        }
+      }
+
+      /**
+       * Envia somente o progresso (IDs lidos + era ativa) para o Firestore.
+       * Leve e instantâneo a cada clique em uma HQ.
+       */
+      function pushProgressToCloud() {
+        if (!progressDocRef) return;
+        setSyncStatus('saving');
+        progressDocRef
+          .set(
+            {
+              readIds: Array.from(state.readSet),
+              activeEraId: state.activeEraId,
+              filter: state.filter,
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+            },
+            { merge: true }
+          )
+          .then(() => setSyncStatus('synced'))
+          .catch((err) => {
+            console.error('Erro ao sincronizar progresso X-Men:', err);
+            setSyncStatus('offline');
+          });
+      }
+
+      /**
+       * Envia a lista completa (texto .txt ou JSON de eras) dividida em blocos seguros (<450 KB)
+       * para que qualquer outro dispositivo carregue a lista automaticamente sem precisar reimportar.
+       */
+      async function pushCatalogToCloud(payloadString, dataFormat) {
+        if (!db || !progressDocRef) return;
+        setSyncStatus('saving', 'Enviando lista...');
+        try {
+          const chunks = [];
+          for (let i = 0; i < payloadString.length; i += CLOUD_CHUNK_SIZE) {
+            chunks.push(payloadString.slice(i, i + CLOUD_CHUNK_SIZE));
+          }
+
+          const newVersion = 'v_' + Date.now();
+          await Promise.all(
+            chunks.map((chunkStr, idx) =>
+              db.collection('apps').doc(`xmen_tracker_chunk_${idx}`).set({
+                version: newVersion,
+                index: idx,
+                chunk: chunkStr,
+              })
+            )
+          );
+
+          state.cloudDataVersion = newVersion;
+          try {
+            localStorage.setItem(STORAGE_VERSION_KEY, newVersion);
+          } catch (_) {}
+
+          await progressDocRef.set(
+            {
+              readIds: Array.from(state.readSet),
+              activeEraId: state.activeEraId,
+              filter: state.filter,
+              dataVersion: newVersion,
+              dataFormat,
+              chunkCount: chunks.length,
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+            },
+            { merge: true }
+          );
+
+          setSyncStatus('synced');
+        } catch (err) {
+          console.error('Erro ao enviar lista para a nuvem:', err);
+          setSyncStatus('offline');
+          showToast('Lista salva localmente, mas falhou ao enviar para a nuvem.', 'warning');
+        }
+      }
+
+      /**
+       * Baixa os blocos da lista na nuvem quando a versão remota é mais nova
+       * ou quando o dispositivo atual ainda não tem a lista no cache local.
+       */
+      async function pullCatalogFromCloud(dataVersion, chunkCount, dataFormat) {
+        if (!db || isLoadingChunks || !chunkCount) return;
+        isLoadingChunks = true;
+        setSyncStatus('connecting', 'Baixando lista...');
+        try {
+          const docs = await Promise.all(
+            Array.from({ length: chunkCount }, (_, idx) =>
+              db.collection('apps').doc(`xmen_tracker_chunk_${idx}`).get()
+            )
+          );
+
+          const parts = [];
+          for (let i = 0; i < docs.length; i++) {
+            if (!docs[i].exists) throw new Error(`Bloco ${i} ausente na nuvem`);
+            parts.push(docs[i].data().chunk || '');
+          }
+          const fullStr = parts.join('');
+
+          let loadedEras = [];
+          if (dataFormat === 'txt') {
+            loadedEras = parseReadingOrderTxt(fullStr);
+          } else {
+            const parsed = JSON.parse(fullStr);
+            if (Array.isArray(parsed)) loadedEras = parsed;
+          }
+
+          if (loadedEras.length > 0) {
+            state.eras = loadedEras;
+            state.cloudDataVersion = dataVersion;
+            if (!state.eras.some((e) => e.id === state.activeEraId)) {
+              state.activeEraId = state.eras[0].id;
+            }
+            saveDataLocalOnly();
+            try {
+              localStorage.setItem(STORAGE_VERSION_KEY, dataVersion);
+            } catch (_) {}
+            renderAll();
+          }
+          setSyncStatus('synced');
+        } catch (err) {
+          console.error('Erro ao baixar lista da nuvem:', err);
+          setSyncStatus('offline');
+        } finally {
+          isLoadingChunks = false;
+        }
+      }
+
+      /**
+       * Inicializa a escuta em tempo real com o Firebase Firestore
+       */
+      function initFirebaseSync() {
+        try {
+          firebase.initializeApp(firebaseConfig);
+          db = firebase.firestore();
+          progressDocRef = db.collection('apps').doc('xmen_tracker_v1');
+
+          progressDocRef.onSnapshot(
+            (doc) => {
+              if (doc.exists) {
+                if (doc.metadata.hasPendingWrites) return;
+                const data = doc.data();
+
+                // Atualiza marcações de leitura
+                if (Array.isArray(data.readIds)) {
+                  state.readSet = new Set(data.readIds);
+                  saveReadSetLocalOnly();
+                }
+
+                // Se a nuvem tiver uma lista diferente (ou este aparelho estiver vazio), baixa os blocos
+                const needsCatalog =
+                  data.dataVersion &&
+                  data.chunkCount > 0 &&
+                  (state.eras.length === 0 || state.cloudDataVersion !== data.dataVersion);
+
+                if (needsCatalog) {
+                  if (data.activeEraId) state.activeEraId = data.activeEraId;
+                  pullCatalogFromCloud(data.dataVersion, data.chunkCount, data.dataFormat || 'txt');
+                } else {
+                  renderAll();
+                  setSyncStatus('synced');
+                }
+              } else {
+                // Primeiro uso na nuvem: se já houver lista local, sobe para a nuvem
+                if (state.eras.length > 0) {
+                  pushCatalogToCloud(JSON.stringify(state.eras), 'eras');
+                } else {
+                  setSyncStatus('synced');
+                }
+              }
+            },
+            (err) => {
+              console.error('Erro na sincronização Firestore:', err);
+              setSyncStatus('offline');
+            }
+          );
+        } catch (err) {
+          console.error('Erro ao inicializar Firebase:', err);
+          setSyncStatus('offline');
+        }
+      }
+
+      /* ===================================================================
+         UTILITÁRIOS
+      =================================================================== */
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function normalizeKey(str) {
+        return String(str)
+          .toLowerCase()
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function showToast(message, type = 'info') {
+        const colors = {
+          info: 'bg-slate-900 dark:bg-slate-800 text-white border-slate-700',
+          success: 'bg-emerald-600 text-white border-emerald-500',
+          warning: 'bg-amber-500 text-slate-950 border-amber-400',
+          error: 'bg-rose-600 text-white border-rose-500',
+        };
+        const toast = document.createElement('div');
+        toast.className = `pointer-events-auto px-4 py-3 rounded-xl border text-xs sm:text-sm font-semibold shadow-lg transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+        toast.textContent = message;
+        dom.toastContainer.appendChild(toast);
+
+        requestAnimationFrame(() => {
+          toast.classList.remove('translate-y-2', 'opacity-0');
+        });
+
+        setTimeout(() => {
+          toast.classList.add('translate-y-2', 'opacity-0');
+          setTimeout(() => toast.remove(), 300);
+        }, 3200);
+      }
+
+      let modalCallback = null;
+      function openConfirmModal(title, message, confirmLabel, onConfirm) {
+        dom.modalTitle.textContent = title;
+        dom.modalMessage.textContent = message;
+        dom.modalConfirmBtn.textContent = confirmLabel || 'Confirmar';
+        modalCallback = onConfirm;
+        dom.confirmModal.classList.remove('hidden');
+        dom.confirmModal.classList.add('flex');
+      }
+
+      function closeConfirmModal() {
+        dom.confirmModal.classList.add('hidden');
+        dom.confirmModal.classList.remove('flex');
+        modalCallback = null;
+      }
+
+      /* ===================================================================
+         PARSER DO ARQUIVO X-Men.txt
+      =================================================================== */
+
+      function countIndent(rawLine) {
+        let tabs = 0;
+        let spaces = 0;
+        for (let i = 0; i < rawLine.length; i++) {
+          const ch = rawLine[i];
+          if (ch === '\t') tabs++;
+          else if (ch === ' ') spaces++;
+          else break;
+        }
+        const level = tabs + Math.floor(spaces / 4);
+        return Math.min(level, 3);
+      }
+
+      function isEraHeaderLine(trimmed, prevEmpty, nextEmpty, indent) {
+        if (!trimmed || indent > 0) return false;
+        if (/^(X-Men\s+Era\s+|Interlude:|Ultimate\s+Marvel\s+Universe)/i.test(trimmed)) {
+          return true;
+        }
+        if (prevEmpty && nextEmpty && !trimmed.includes('#') && !trimmed.startsWith('(')) {
+          return true;
+        }
+        return false;
+      }
+
+      function isStandaloneNote(trimmed) {
+        if (!trimmed) return false;
+        if (trimmed.startsWith('(')) return true;
+        if (/^These page pairs cover/i.test(trimmed)) return true;
+        return false;
+      }
+
+      function parseEraMeta(headerText) {
+        let type = 'era';
+        if (/^Interlude:/i.test(headerText)) type = 'interlude';
+        else if (/^Ultimate\s+Marvel/i.test(headerText)) type = 'ultimate';
+
+        let years = '';
+        let cleanTitle = headerText;
+        const yearMatch = headerText.match(/\((\d{4}(?:-\d{4})?)\)\s*$/);
+        if (yearMatch) {
+          years = yearMatch[1];
+          cleanTitle = headerText.replace(yearMatch[0], '').trim();
+        }
+
+        let shortTitle = cleanTitle
+          .replace(/^X-Men\s+Era\s+/i, 'Era ')
+          .replace(/^Ultimate\s+Marvel\s+Universe\s+1610\s+X-Men\s+Reading\s+Order/i, 'Ultimate 1610 X-Men');
+
+        return { type, years, title: cleanTitle, shortTitle };
+      }
+
+      function splitIssueDetails(trimmed) {
+        const detailRegex = /\s*(\((?:Story:|Stories:|pgs?\.?\s|pages?\s|skip|Read|except|last\s+page|top\s+of|bottom\s+of|the\s+rest|Main\s+Story|contains|Not\s+sure|Rogue\s+story|This\s+is\s+a\s+series|during|serves\s+as|The\s+next\s+four|Bavaria|chapter|Free\s+Comic|One-shot|from\s+2010|ast\s+two)[^)]*\)?)\s*$/i;
+        const match = trimmed.match(detailRegex);
+        if (match) {
+          const main = trimmed.slice(0, match.index).trim();
+          const detail = match[1].trim();
+          if (main.length > 0) {
+            return { main, detail };
+          }
+        }
+        return { main: trimmed, detail: '' };
+      }
+
+      function parseReadingOrderTxt(text) {
+        const lines = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
+        const eras = [];
+        let currentEra = null;
+        let globalIssueCounter = 0;
+
+        for (let i = 0; i < lines.length; i++) {
+          const rawLine = lines[i];
+          const trimmed = rawLine.trim();
+          if (!trimmed) continue;
+
+          const indent = countIndent(rawLine);
+          const prevEmpty = i === 0 || lines[i - 1].trim() === '';
+          const nextEmpty = i === lines.length - 1 || lines[i + 1].trim() === '';
+
+          if (isEraHeaderLine(trimmed, prevEmpty, nextEmpty, indent)) {
+            const meta = parseEraMeta(trimmed);
+            const eraId = 'era_' + normalizeKey(meta.title).replace(/[^a-z0-9]+/g, '_');
+            currentEra = {
+              id: eraId,
+              title: meta.title,
+              shortTitle: meta.shortTitle,
+              years: meta.years,
+              type: meta.type,
+              items: [],
+              _occMap: {},
+            };
+            eras.push(currentEra);
+            continue;
+          }
+
+          if (!currentEra) {
+            currentEra = {
+              id: 'era_default',
+              title: 'Lista X-Men',
+              shortTitle: 'Lista X-Men',
+              years: '',
+              type: 'era',
+              items: [],
+              _occMap: {},
+            };
+            eras.push(currentEra);
+          }
+
+          if (isStandaloneNote(trimmed)) {
+            currentEra.items.push({
+              id: `${currentEra.id}_note_${currentEra.items.length}`,
+              type: 'note',
+              raw: trimmed,
+              main: trimmed.replace(/^\(/, '').replace(/\)$/, '').trim(),
+              detail: '',
+              indent,
+              globalIndex: null,
+            });
+          } else {
+            globalIssueCounter++;
+            const norm = normalizeKey(trimmed);
+            const occ = (currentEra._occMap[norm] || 0) + 1;
+            currentEra._occMap[norm] = occ;
+            const stableId = `${currentEra.id}::${norm}::${occ}`;
+
+            const { main, detail } = splitIssueDetails(trimmed);
+            currentEra.items.push({
+              id: stableId,
+              type: 'issue',
+              raw: trimmed,
+              main,
+              detail,
+              indent,
+              globalIndex: globalIssueCounter,
+            });
+          }
+        }
+
+        eras.forEach(e => delete e._occMap);
+        return eras;
+      }
+
+      /* ===================================================================
+         PERSISTÊNCIA (localStorage + Firestore)
+      =================================================================== */
+
+      function saveDataLocalOnly() {
+        try {
+          localStorage.setItem(STORAGE_DATA_KEY, JSON.stringify(state.eras));
+        } catch (err) {
+          console.error('Erro ao salvar lista localmente:', err);
+        }
+      }
+
+      function saveReadSetLocalOnly() {
+        try {
+          localStorage.setItem(STORAGE_READ_KEY, JSON.stringify(Array.from(state.readSet)));
+        } catch (err) {
+          console.error('Erro ao salvar progresso localmente:', err);
+        }
+      }
+
+      function saveReadSet() {
+        saveReadSetLocalOnly();
+        pushProgressToCloud();
+      }
+
+      function saveUiState() {
+        try {
+          localStorage.setItem(STORAGE_UI_KEY, JSON.stringify({
+            activeEraId: state.activeEraId,
+            filter: state.filter,
+          }));
+        } catch (err) {
+          console.error('Erro ao salvar UI:', err);
+        }
+      }
+
+      function loadFromStorage() {
+        try {
+          const rawEras = localStorage.getItem(STORAGE_DATA_KEY);
+          const rawRead = localStorage.getItem(STORAGE_READ_KEY);
+          const rawUi = localStorage.getItem(STORAGE_UI_KEY);
+          const rawVer = localStorage.getItem(STORAGE_VERSION_KEY);
+
+          if (rawVer) state.cloudDataVersion = rawVer;
+
+          if (rawEras) {
+            const parsed = JSON.parse(rawEras);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              state.eras = parsed;
+            }
+          }
+          if (rawRead) {
+            const arr = JSON.parse(rawRead);
+            if (Array.isArray(arr)) {
+              state.readSet = new Set(arr);
+            }
+          }
+          if (rawUi) {
+            const ui = JSON.parse(rawUi);
+            if (ui.activeEraId) state.activeEraId = ui.activeEraId;
+            if (ui.filter) state.filter = ui.filter;
+          }
+        } catch (err) {
+          console.error('Erro ao carregar dados salvos:', err);
+        }
+
+        if (state.eras.length > 0 && !state.eras.some(e => e.id === state.activeEraId)) {
+          state.activeEraId = state.eras[0].id;
+        }
+      }
+
+      /* ===================================================================
+         ESTATÍSTICAS
+      =================================================================== */
+
+      function getEraStats(era) {
+        let total = 0;
+        let read = 0;
+        for (let i = 0; i < era.items.length; i++) {
+          const item = era.items[i];
+          if (item.type === 'issue') {
+            total++;
+            if (state.readSet.has(item.id)) read++;
+          }
+        }
+        const percent = total > 0 ? Math.round((read / total) * 100) : 0;
+        return { total, read, percent };
+      }
+
+      function getGlobalStats() {
+        let total = 0;
+        let read = 0;
+        let erasDone = 0;
+        for (let i = 0; i < state.eras.length; i++) {
+          const s = getEraStats(state.eras[i]);
+          total += s.total;
+          read += s.read;
+          if (s.total > 0 && s.read === s.total) erasDone++;
+        }
+        const percent = total > 0 ? ((read / total) * 100).toFixed(1) : '0.0';
+        return { total, read, percent, erasDone, totalEras: state.eras.length };
+      }
+
+      /* ===================================================================
+         RENDERIZAÇÃO
+      =================================================================== */
+
+      function renderAll() {
+        const hasData = state.eras.length > 0;
+
+        dom.emptyState.classList.toggle('hidden', hasData);
+        dom.sidebarStats.classList.toggle('hidden', !hasData);
+        dom.eraFilterWrap.classList.toggle('hidden', !hasData);
+        dom.globalSearchWrap.classList.toggle('hidden', !hasData);
+        dom.emptyHeaderTitle.classList.toggle('hidden', hasData);
+
+        if (hasData) {
+          dom.headerActions.classList.remove('hidden');
+          dom.headerActions.classList.add('flex');
+        } else {
+          dom.headerActions.classList.add('hidden');
+          dom.headerActions.classList.remove('flex');
+        }
+
+        if (!hasData) {
+          dom.eraView.classList.add('hidden');
+          dom.searchResultsView.classList.add('hidden');
+          dom.eraList.innerHTML = `<div class="text-center py-10 px-4 text-xs text-slate-400">Importe seu arquivo <span class="font-semibold text-slate-600 dark:text-slate-300">X-Men.txt</span> para carregar todas as eras aqui.</div>`;
+          return;
+        }
+
+        renderGlobalStats();
+        renderSidebarEras();
+
+        if (state.globalQuery.trim().length > 0) {
+          dom.eraView.classList.add('hidden');
+          dom.searchResultsView.classList.remove('hidden');
+          renderGlobalSearchResults();
+        } else {
+          dom.searchResultsView.classList.add('hidden');
+          dom.eraView.classList.remove('hidden');
+          renderActiveEra();
+        }
+      }
+
+      function renderGlobalStats() {
+        const g = getGlobalStats();
+        dom.globalPercentText.textContent = `${g.percent}%`;
+        dom.globalProgressBar.style.width = `${g.percent}%`;
+        dom.globalCountText.textContent = `${g.read.toLocaleString('pt-BR')} / ${g.total.toLocaleString('pt-BR')} edições`;
+        dom.globalErasDoneText.textContent = `${g.erasDone} / ${g.totalEras} eras`;
+      }
+
+      function renderSidebarEras() {
+        const q = state.eraQuery.trim().toLowerCase();
+        const frag = document.createDocumentFragment();
+
+        state.eras.forEach(era => {
+          if (q && !era.title.toLowerCase().includes(q) && !era.years.includes(q)) {
+            return;
+          }
+
+          const stats = getEraStats(era);
+          const isActive = era.id === state.activeEraId && !state.globalQuery.trim();
+          const isDone = stats.total > 0 && stats.read === stats.total;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.eraId = era.id;
+
+          let typeDot = 'bg-yellow-400';
+          if (era.type === 'interlude') typeDot = 'bg-sky-400';
+          else if (era.type === 'ultimate') typeDot = 'bg-purple-400';
+          if (isDone) typeDot = 'bg-emerald-400';
+
+          btn.className = `w-full text-left px-3 py-2.5 rounded-xl transition cursor-pointer border ${
+            isActive
+              ? 'bg-yellow-400/15 dark:bg-yellow-400/10 border-yellow-400/60 text-slate-950 dark:text-white'
+              : 'bg-transparent border-transparent hover:bg-slate-100 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-300'
+          }`;
+
+          btn.innerHTML = `
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-start gap-2 min-w-0">
+                <span class="w-2 h-2 rounded-full mt-1.5 shrink-0 ${typeDot}"></span>
+                <span class="text-xs font-semibold leading-snug line-clamp-2">${escapeHtml(era.shortTitle)}</span>
+              </div>
+              <span class="text-[11px] font-bold tabular-nums shrink-0 ${isDone ? 'text-emerald-500' : 'text-slate-400 dark:text-slate-500'}">
+                ${stats.percent}%
+              </span>
+            </div>
+            <div class="mt-1.5 pl-4 flex items-center gap-2">
+              <div class="flex-1 h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-300 ${isDone ? 'bg-emerald-500' : 'bg-yellow-400'}" style="width: ${stats.percent}%"></div>
+              </div>
+              <span class="text-[10px] text-slate-400 tabular-nums shrink-0">${stats.read}/${stats.total}</span>
+            </div>
+          `;
+
+          btn.addEventListener('click', () => {
+            state.activeEraId = era.id;
+            state.globalQuery = '';
+            dom.globalSearchInput.value = '';
+            dom.clearGlobalSearchBtn.classList.add('hidden');
+            state.localQuery = '';
+            dom.localFilterInput.value = '';
+            saveUiState();
+            closeMobileSidebar();
+            renderAll();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+
+          frag.appendChild(btn);
+        });
+
+        dom.eraList.innerHTML = '';
+        if (!frag.childNodes.length) {
+          dom.eraList.innerHTML = `<div class="text-center py-6 text-xs text-slate-400">Nenhuma era encontrada.</div>`;
+        } else {
+          dom.eraList.appendChild(frag);
+        }
+      }
+
+      function renderActiveEra() {
+        const eraIndex = state.eras.findIndex(e => e.id === state.activeEraId);
+        if (eraIndex === -1) return;
+        const era = state.eras[eraIndex];
+        const stats = getEraStats(era);
+
+        if (era.type === 'interlude') {
+          dom.eraBadge.textContent = 'Interlúdio';
+          dom.eraBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-sky-500/15 text-sky-600 dark:text-sky-400';
+        } else if (era.type === 'ultimate') {
+          dom.eraBadge.textContent = 'Universo 1610';
+          dom.eraBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-purple-500/15 text-purple-600 dark:text-purple-400';
+        } else {
+          dom.eraBadge.textContent = 'Linha Principal 616';
+          dom.eraBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-yellow-400/20 text-amber-700 dark:text-yellow-300';
+        }
+
+        if (era.years) {
+          dom.eraYearsBadge.textContent = era.years;
+          dom.eraYearsBadge.classList.remove('hidden');
+        } else {
+          dom.eraYearsBadge.classList.add('hidden');
+        }
+
+        dom.eraTitle.textContent = era.title;
+        dom.prevEraBtn.disabled = eraIndex <= 0;
+        dom.nextEraBtn.disabled = eraIndex >= state.eras.length - 1;
+
+        dom.eraProgressText.textContent = `${stats.read} de ${stats.total} edições lidas`;
+        dom.eraPercentText.textContent = `${stats.percent}%`;
+        dom.eraProgressBar.style.width = `${stats.percent}%`;
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+          const active = btn.dataset.filter === state.filter;
+          btn.className = `filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+            active
+              ? 'bg-white dark:bg-slate-700 text-slate-950 dark:text-white shadow-xs'
+              : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+          }`;
+        });
+
+        const lq = state.localQuery.trim().toLowerCase();
+        const frag = document.createDocumentFragment();
+        let visibleCount = 0;
+
+        for (let i = 0; i < era.items.length; i++) {
+          const item = era.items[i];
+
+          if (item.type === 'note') {
+            if (lq && !item.raw.toLowerCase().includes(lq)) continue;
+            if (state.filter !== 'all') continue;
+            frag.appendChild(createNoteElement(item));
+            continue;
+          }
+
+          const isRead = state.readSet.has(item.id);
+          if (state.filter === 'read' && !isRead) continue;
+          if (state.filter === 'unread' && isRead) continue;
+          if (lq && !item.raw.toLowerCase().includes(lq)) continue;
+
+          visibleCount++;
+          frag.appendChild(createIssueElement(item, era, isRead, false));
+        }
+
+        dom.issuesList.innerHTML = '';
+        if (visibleCount === 0) {
+          dom.issuesList.innerHTML = `
+            <div class="text-center py-12 bg-white dark:bg-xmen-card border border-slate-200 dark:border-xmen-border rounded-2xl">
+              <p class="text-sm font-semibold text-slate-600 dark:text-slate-300">Nenhuma edição encontrada com este filtro.</p>
+              <p class="text-xs text-slate-400 mt-1">Tente mudar para "Todas" ou limpar o campo de filtro.</p>
+            </div>
+          `;
+        } else {
+          dom.issuesList.appendChild(frag);
+        }
+      }
+
+      function createNoteElement(item) {
+        const div = document.createElement('div');
+        const indentMargin = item.indent === 1 ? 'ml-5 sm:ml-8' : item.indent >= 2 ? 'ml-9 sm:ml-14' : 'ml-2 sm:ml-4';
+        div.className = `${indentMargin} flex items-start gap-2 px-3.5 py-2 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-500/25 text-xs text-amber-800 dark:text-amber-200`;
+        div.innerHTML = `
+          <svg class="w-4 h-4 shrink-0 mt-0.5 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
+          </svg>
+          <span class="leading-relaxed">${escapeHtml(item.main)}</span>
+        `;
+        return div;
+      }
+
+      function createIssueElement(item, era, isRead, showEraTag) {
+        const row = document.createElement('div');
+        row.dataset.issueId = item.id;
+
+        let indentClass = '';
+        if (!showEraTag) {
+          if (item.indent === 1) indentClass = 'ml-5 sm:ml-8 border-l-4 border-l-sky-400/70 dark:border-l-sky-500/60';
+          else if (item.indent === 2) indentClass = 'ml-9 sm:ml-14 border-l-4 border-l-purple-400/70 dark:border-l-purple-500/60';
+          else if (item.indent >= 3) indentClass = 'ml-12 sm:ml-20 border-l-4 border-l-amber-400/70 dark:border-l-amber-500/60';
+        }
+
+        row.className = `group flex items-center gap-3 px-3.5 py-3 rounded-xl border transition select-none cursor-pointer ${indentClass} ${
+          isRead
+            ? 'bg-slate-100/80 dark:bg-slate-900/50 border-slate-200/70 dark:border-slate-800/80'
+            : 'bg-white dark:bg-xmen-card border-slate-200 dark:border-xmen-border hover:border-yellow-400/70 dark:hover:border-yellow-400/50 shadow-2xs'
+        }`;
+
+        row.innerHTML = `
+          <div class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 transition border-2 ${
+            isRead
+              ? 'bg-emerald-500 border-emerald-500 text-white'
+              : 'border-slate-300 dark:border-slate-600 group-hover:border-yellow-400 bg-transparent'
+          }">
+            ${isRead ? `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>` : ''}
+          </div>
+
+          <div class="flex-1 min-w-0">
+            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+              <span class="text-[11px] font-mono text-slate-400 dark:text-slate-500 tabular-nums">#${item.globalIndex}</span>
+              <span class="text-sm font-semibold leading-snug break-words ${isRead ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-slate-100'}">
+                ${escapeHtml(item.main)}
+              </span>
+            </div>
+            ${item.detail ? `
+              <div class="mt-1">
+                <span class="inline-block text-[11px] px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 leading-snug">
+                  ${escapeHtml(item.detail)}
+                </span>
+              </div>
+            ` : ''}
+            ${showEraTag ? `
+              <div class="mt-1">
+                <span class="inline-block text-[11px] font-medium text-amber-600 dark:text-yellow-400/90">
+                  ${escapeHtml(era.shortTitle)}
+                </span>
+              </div>
+            ` : ''}
+          </div>
+
+          ${showEraTag ? `
+            <button type="button" class="go-era-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-yellow-400 hover:text-slate-950 dark:bg-slate-800 dark:hover:bg-yellow-400 dark:hover:text-slate-950 text-slate-600 dark:text-slate-300 transition shrink-0 cursor-pointer" title="Abrir nesta Era">
+              Abrir Era
+            </button>
+          ` : `
+            <button type="button" class="mark-upto-btn opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 p-2 rounded-lg text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-500/10 transition shrink-0 cursor-pointer" title="Marcar todas desta Era até esta edição">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l4 4 8-8.5M10.5 16.75l4 4 8-8.5" />
+              </svg>
+            </button>
+          `}
+        `;
+
+        row.addEventListener('click', (e) => {
+          if (e.target.closest('.mark-upto-btn') || e.target.closest('.go-era-btn')) return;
+          toggleIssueRead(item.id);
+        });
+
+        const markUpToBtn = row.querySelector('.mark-upto-btn');
+        if (markUpToBtn) {
+          markUpToBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const targetIdx = era.items.findIndex(x => x.id === item.id);
+            const unreadBefore = era.items.slice(0, targetIdx + 1).filter(x => x.type === 'issue' && !state.readSet.has(x.id));
+            if (unreadBefore.length === 0) {
+              showToast('Todas as edições até aqui já estão marcadas!', 'info');
+              return;
+            }
+            openConfirmModal(
+              'Marcar até esta edição?',
+              `Isso marcará ${unreadBefore.length} edição(ões) pendente(s) desta Era até "${item.main}" como lidas.`,
+              'Marcar como lidas',
+              () => {
+                unreadBefore.forEach(x => state.readSet.add(x.id));
+                saveReadSet();
+                renderAll();
+                showToast(`${unreadBefore.length} edições marcadas como lidas!`, 'success');
+              }
+            );
+          });
+        }
+
+        const goEraBtn = row.querySelector('.go-era-btn');
+        if (goEraBtn) {
+          goEraBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            jumpToIssue(era.id, item.id);
+          });
+        }
+
+        return row;
+      }
+
+      function renderGlobalSearchResults() {
+        const q = state.globalQuery.trim().toLowerCase();
+        const matches = [];
+
+        for (let eIdx = 0; eIdx < state.eras.length; eIdx++) {
+          const era = state.eras[eIdx];
+          for (let i = 0; i < era.items.length; i++) {
+            const item = era.items[i];
+            if (item.type === 'issue' && item.raw.toLowerCase().includes(q)) {
+              matches.push({ era, item });
+            }
+          }
+        }
+
+        dom.searchSummaryText.textContent = `${matches.length.toLocaleString('pt-BR')} edição(ões) encontrada(s) para "${state.globalQuery.trim()}"`;
+
+        const slice = matches.slice(0, state.searchLimit);
+        const frag = document.createDocumentFragment();
+        slice.forEach(({ era, item }) => {
+          const isRead = state.readSet.has(item.id);
+          frag.appendChild(createIssueElement(item, era, isRead, true));
+        });
+
+        dom.searchResultsList.innerHTML = '';
+        if (slice.length === 0) {
+          dom.searchResultsList.innerHTML = `
+            <div class="text-center py-12 bg-white dark:bg-xmen-card border border-slate-200 dark:border-xmen-border rounded-2xl">
+              <p class="text-sm font-semibold text-slate-600 dark:text-slate-300">Nenhuma HQ encontrada.</p>
+            </div>
+          `;
+        } else {
+          dom.searchResultsList.appendChild(frag);
+        }
+
+        dom.searchLoadMoreWrap.classList.toggle('hidden', matches.length <= state.searchLimit);
+      }
+
+      /* ===================================================================
+         AÇÕES DO USUÁRIO
+      =================================================================== */
+
+      function toggleIssueRead(issueId) {
+        if (state.readSet.has(issueId)) {
+          state.readSet.delete(issueId);
+        } else {
+          state.readSet.add(issueId);
+        }
+        saveReadSet();
+
+        renderGlobalStats();
+        renderSidebarEras();
+
+        if (state.globalQuery.trim()) {
+          renderGlobalSearchResults();
+        } else {
+          renderActiveEra();
+        }
+      }
+
+      function jumpToIssue(eraId, issueId) {
+        state.activeEraId = eraId;
+        state.globalQuery = '';
+        dom.globalSearchInput.value = '';
+        dom.clearGlobalSearchBtn.classList.add('hidden');
+        state.localQuery = '';
+        dom.localFilterInput.value = '';
+        if (state.filter === 'read') state.filter = 'all';
+
+        saveUiState();
+        closeMobileSidebar();
+        renderAll();
+
+        requestAnimationFrame(() => {
+          const targetEl = dom.issuesList.querySelector(`[data-issue-id="${CSS.escape(issueId)}"]`);
+          if (targetEl) {
+            targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            targetEl.classList.add('highlight-jump');
+            setTimeout(() => targetEl.classList.remove('highlight-jump'), 3400);
+          }
+        });
+      }
+
+      function continueReading() {
+        for (let eIdx = 0; eIdx < state.eras.length; eIdx++) {
+          const era = state.eras[eIdx];
+          for (let i = 0; i < era.items.length; i++) {
+            const item = era.items[i];
+            if (item.type === 'issue' && !state.readSet.has(item.id)) {
+              jumpToIssue(era.id, item.id);
+              showToast(`Indo para #${item.globalIndex}: ${item.main}`, 'info');
+              return;
+            }
+          }
+        }
+        showToast('Parabéns! Você completou todas as edições da lista!', 'success');
+      }
+
+      function handleTxtContent(text, filename = 'X-Men.txt') {
+        const parsedEras = parseReadingOrderTxt(text);
+        const totalIssues = parsedEras.reduce((acc, e) => acc + e.items.filter(x => x.type === 'issue').length, 0);
+
+        if (totalIssues === 0) {
+          showToast('Nenhuma edição válida foi encontrada nesse arquivo .txt.', 'error');
+          return;
+        }
+
+        const validIds = new Set();
+        parsedEras.forEach(e => e.items.forEach(it => {
+          if (it.type === 'issue') validIds.add(it.id);
+        }));
+        const preservedCount = Array.from(state.readSet).filter(id => validIds.has(id)).length;
+
+        state.eras = parsedEras;
+        if (!state.eras.some(e => e.id === state.activeEraId)) {
+          state.activeEraId = state.eras[0].id;
+        }
+        state.globalQuery = '';
+        dom.globalSearchInput.value = '';
+        dom.clearGlobalSearchBtn.classList.add('hidden');
+
+        saveDataLocalOnly();
+        saveUiState();
+        renderAll();
+
+        // Sincroniza o texto bruto na nuvem para que celular e tablet recebam automaticamente
+        pushCatalogToCloud(text, 'txt');
+
+        const extraMsg = preservedCount > 0 ? ` (${preservedCount} lidas preservadas!)` : '';
+        showToast(`${filename}: ${parsedEras.length} eras e ${totalIssues.toLocaleString('pt-BR')} edições carregadas${extraMsg}`, 'success');
+      }
+
+      function exportBackupJson() {
+        if (state.eras.length === 0) {
+          showToast('Importe sua lista antes de exportar o backup.', 'warning');
+          return;
+        }
+        const payload = {
+          app: 'X-Men Reading Order Tracker',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          activeEraId: state.activeEraId,
+          readIds: Array.from(state.readSet),
+          eras: state.eras,
+        };
+        const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const dateTag = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `xmen-tracker-backup-${dateTag}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Backup JSON baixado com sucesso!', 'success');
+      }
+
+      function importBackupJson(text) {
+        try {
+          const data = JSON.parse(text);
+          if (!data || !Array.isArray(data.eras) || !Array.isArray(data.readIds)) {
+            throw new Error('Formato inválido');
+          }
+          state.eras = data.eras;
+          state.readSet = new Set(data.readIds);
+          state.activeEraId = data.activeEraId && state.eras.some(e => e.id === data.activeEraId)
+            ? data.activeEraId
+            : (state.eras[0]?.id || null);
+
+          saveDataLocalOnly();
+          saveReadSetLocalOnly();
+          saveUiState();
+          renderAll();
+
+          // Sincroniza o backup restaurado na nuvem
+          pushCatalogToCloud(JSON.stringify(state.eras), 'eras');
+
+          showToast(`Backup restaurado e sincronizado! ${state.readSet.size.toLocaleString('pt-BR')} edições lidas recuperadas.`, 'success');
+        } catch (err) {
+          console.error(err);
+          showToast('Arquivo de backup JSON inválido ou corrompido.', 'error');
+        }
+      }
+
+      /* ===================================================================
+         TEMA CLARO / ESCURO E MENU MOBILE
+      =================================================================== */
+
+      function applyTheme(theme) {
+        const isDark = theme === 'dark';
+        document.documentElement.classList.toggle('dark', isDark);
+        dom.themeIcon.textContent = isDark ? '☀️' : '🌙';
+        dom.themeLabel.textContent = isDark ? 'Modo Claro' : 'Modo Escuro';
+        try {
+          localStorage.setItem(STORAGE_THEME_KEY, theme);
+        } catch (_) {}
+      }
+
+      function initTheme() {
+        let saved = null;
+        try { saved = localStorage.getItem(STORAGE_THEME_KEY); } catch (_) {}
+        if (saved === 'light' || saved === 'dark') {
+          applyTheme(saved);
+        } else {
+          applyTheme('dark');
+        }
+      }
+
+      function openMobileSidebar() {
+        dom.sidebar.classList.remove('-translate-x-full');
+        dom.mobileBackdrop.classList.remove('hidden');
+      }
+
+      function closeMobileSidebar() {
+        dom.sidebar.classList.add('-translate-x-full');
+        dom.mobileBackdrop.classList.add('hidden');
+      }
+
+      /* ===================================================================
+         AMOSTRA DE TESTE RÁPIDO
+      =================================================================== */
+
+      const SAMPLE_TXT = `X-Men Era One: The Silver Age (1963-1974)
+
+X-Men #1
+X-Men #2
+Tales of Suspense #49
+X-Men #3
+Strange Tales #120 (Story: “The Torch Meets The Iceman”)
+Fantastic Four Annual #3 (Story: “Bedlam at the Baxter Building”)
+
+X-Men Era Two: The Uncanny X-Men (1974-1983)
+
+Incredible Hulk #180
+Wolverine: Origin of an X-Man (Free Comic Book Day)
+Incredible Hulk #181
+Giant-Size X-Men #1 (pg 1)
+\tX-Men Classic #1 (pg 2-5)
+\tGSXM #1 (the rest)
+\tXMC #1 (pg 19-32)
+X-Men #94
+Uncanny X-Men #137
+\t(Exemplo de nota do autor exibida como aviso sem contar como edição)
+
+Ultimate Marvel Universe 1610 X-Men Reading Order (2001-2015)
+
+Ultimate Marvel Team-up #1
+Ultimate X-Men #1
+Ultimate X-Men #2`;
+
+      /* ===================================================================
+         EVENT LISTENERS
+      =================================================================== */
+
+      function bindEvents() {
+        dom.importTxtBtn.addEventListener('click', () => dom.txtFileInput.click());
+        dom.dropZone.addEventListener('click', () => dom.txtFileInput.click());
+
+        dom.txtFileInput.addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => handleTxtContent(String(reader.result || ''), file.name);
+          reader.onerror = () => showToast('Erro ao ler o arquivo .txt.', 'error');
+          reader.readAsText(file, 'UTF-8');
+          e.target.value = '';
+        });
+
+        ['dragenter', 'dragover'].forEach(evt => {
+          dom.dropZone.addEventListener(evt, (e) => {
+            e.preventDefault();
+            dom.dropZone.classList.add('border-yellow-400', 'bg-yellow-400/5');
+          });
+        });
+        ['dragleave', 'drop'].forEach(evt => {
+          dom.dropZone.addEventListener(evt, (e) => {
+            e.preventDefault();
+            dom.dropZone.classList.remove('border-yellow-400', 'bg-yellow-400/5');
+          });
+        });
+        dom.dropZone.addEventListener('drop', (e) => {
+          const file = e.dataTransfer?.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            if (file.name.toLowerCase().endsWith('.json')) {
+              importBackupJson(String(reader.result || ''));
+            } else {
+              handleTxtContent(String(reader.result || ''), file.name);
+            }
+          };
+          reader.readAsText(file, 'UTF-8');
+        });
+
+        dom.exportJsonBtn.addEventListener('click', exportBackupJson);
+        dom.importJsonBtn.addEventListener('click', () => dom.jsonFileInput.click());
+        dom.emptyRestoreBtn.addEventListener('click', () => dom.jsonFileInput.click());
+
+        dom.jsonFileInput.addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => importBackupJson(String(reader.result || ''));
+          reader.onerror = () => showToast('Erro ao ler o arquivo JSON.', 'error');
+          reader.readAsText(file, 'UTF-8');
+          e.target.value = '';
+        });
+
+        dom.loadSampleBtn.addEventListener('click', () => {
+          handleTxtContent(SAMPLE_TXT, 'Amostra');
+        });
+
+        dom.themeToggleBtn.addEventListener('click', () => {
+          const isDark = document.documentElement.classList.contains('dark');
+          applyTheme(isDark ? 'light' : 'dark');
+        });
+
+        dom.openSidebarBtn.addEventListener('click', openMobileSidebar);
+        dom.closeSidebarBtn.addEventListener('click', closeMobileSidebar);
+        dom.mobileBackdrop.addEventListener('click', closeMobileSidebar);
+
+        dom.continueReadingBtn.addEventListener('click', continueReading);
+
+        dom.prevEraBtn.addEventListener('click', () => {
+          const idx = state.eras.findIndex(e => e.id === state.activeEraId);
+          if (idx > 0) {
+            state.activeEraId = state.eras[idx - 1].id;
+            state.localQuery = '';
+            dom.localFilterInput.value = '';
+            saveUiState();
+            renderAll();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        });
+
+        dom.nextEraBtn.addEventListener('click', () => {
+          const idx = state.eras.findIndex(e => e.id === state.activeEraId);
+          if (idx >= 0 && idx < state.eras.length - 1) {
+            state.activeEraId = state.eras[idx + 1].id;
+            state.localQuery = '';
+            dom.localFilterInput.value = '';
+            saveUiState();
+            renderAll();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        });
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.filter = btn.dataset.filter;
+            saveUiState();
+            renderActiveEra();
+          });
+        });
+
+        dom.localFilterInput.addEventListener('input', (e) => {
+          state.localQuery = e.target.value;
+          renderActiveEra();
+        });
+
+        dom.eraSearchInput.addEventListener('input', (e) => {
+          state.eraQuery = e.target.value;
+          renderSidebarEras();
+        });
+
+        let searchTimer = null;
+        dom.globalSearchInput.addEventListener('input', (e) => {
+          const val = e.target.value;
+          dom.clearGlobalSearchBtn.classList.toggle('hidden', !val);
+          clearTimeout(searchTimer);
+          searchTimer = setTimeout(() => {
+            state.globalQuery = val;
+            state.searchLimit = 80;
+            renderAll();
+          }, 160);
+        });
+
+        const clearSearch = () => {
+          state.globalQuery = '';
+          dom.globalSearchInput.value = '';
+          dom.clearGlobalSearchBtn.classList.add('hidden');
+          renderAll();
+        };
+        dom.clearGlobalSearchBtn.addEventListener('click', clearSearch);
+        dom.exitSearchBtn.addEventListener('click', clearSearch);
+
+        dom.searchLoadMoreBtn.addEventListener('click', () => {
+          state.searchLimit += 80;
+          renderGlobalSearchResults();
+        });
+
+        dom.markEraAllBtn.addEventListener('click', () => {
+          const era = state.eras.find(e => e.id === state.activeEraId);
+          if (!era) return;
+          const issues = era.items.filter(x => x.type === 'issue');
+          openConfirmModal(
+            'Marcar Era inteira como lida?',
+            `Todas as ${issues.length} edições de "${era.shortTitle}" serão marcadas como lidas.`,
+            'Marcar todas',
+            () => {
+              issues.forEach(x => state.readSet.add(x.id));
+              saveReadSet();
+              renderAll();
+              showToast(`Era "${era.shortTitle}" marcada como concluída!`, 'success');
+            }
+          );
+        });
+
+        dom.unmarkEraAllBtn.addEventListener('click', () => {
+          const era = state.eras.find(e => e.id === state.activeEraId);
+          if (!era) return;
+          const issues = era.items.filter(x => x.type === 'issue');
+          openConfirmModal(
+            'Limpar progresso desta Era?',
+            `Todas as edições de "${era.shortTitle}" voltarão para o status pendente.`,
+            'Limpar Era',
+            () => {
+              issues.forEach(x => state.readSet.delete(x.id));
+              saveReadSet();
+              renderAll();
+              showToast(`Progresso de "${era.shortTitle}" limpo.`, 'info');
+            }
+          );
+        });
+
+        dom.modalCancelBtn.addEventListener('click', closeConfirmModal);
+        dom.confirmModal.addEventListener('click', (e) => {
+          if (e.target === dom.confirmModal) closeConfirmModal();
+        });
+        dom.modalConfirmBtn.addEventListener('click', () => {
+          const cb = modalCallback;
+          closeConfirmModal();
+          if (typeof cb === 'function') cb();
+        });
+      }
+
+      /* ===================================================================
+         INICIALIZAÇÃO
+      =================================================================== */
+      initTheme();
+      loadFromStorage();
+      bindEvents();
+      renderAll();
+      initFirebaseSync();
+    })();
+  </script>
+</body>
+</html>
