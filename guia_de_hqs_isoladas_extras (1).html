@@ -1,0 +1,1944 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guia de HQs Isoladas &amp; Extras — Checklist &amp; Encaixes</title>
+
+  <!-- Favicon SVG embutido (livro aberto no degradê índigo/violeta — estilo Opção 1) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cg transform='translate(11,11) scale(1.75)' fill='none' stroke='white' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25'/%3E%3C/g%3E%3C/svg%3E" />
+
+  <!-- Firebase SDK (Compat) para sincronização em nuvem -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+  <!-- Fonte Inter via Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-indigo-500/30 min-h-screen transition-colors duration-200 overflow-x-hidden">
+
+  <!-- =========================================================================
+       BARRA SUPERIOR FIXA
+  ========================================================================= -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-white/85 dark:bg-slate-950/85 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-md shadow-indigo-500/20 shrink-0">
+          <!-- Ícone de Livro/HQ -->
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">HQs Isoladas, Elseworlds &amp; Independentes</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Lista limpa (sem duplicatas) com pontos de encaixe nas outras 3 listas</p>
+        </div>
+      </div>
+
+      <!-- Ações Rápidas do Header + Status de Sincronização -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <span id="sync-badge" title="Status da sincronização em nuvem"
+          class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+          <span id="sync-text" class="hidden md:inline">Conectando...</span>
+        </span>
+
+        <button id="btn-alerts-guide" type="button" title="Resumo da Limpeza e Alertas"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/25 hover:bg-amber-500/20 transition cursor-pointer">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+          </svg>
+          <span class="hidden sm:inline">Alertas &amp; Pente Fino</span>
+        </button>
+
+        <button id="btn-add-hq" type="button" title="Adicionar nova HQ"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-500 shadow-sm shadow-indigo-600/20 transition cursor-pointer">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          <span class="hidden sm:inline">Adicionar</span>
+        </button>
+
+        <button id="btn-backup" type="button" title="Backup (Exportar / Importar)"
+          class="p-2 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+          </svg>
+        </button>
+
+        <button id="btn-theme" type="button" title="Alternar Tema Claro/Escuro"
+          class="p-2 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 transition cursor-pointer">
+          <svg id="icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+          </svg>
+          <svg id="icon-moon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       CONTEÚDO PRINCIPAL
+  ========================================================================= -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6 pb-20">
+
+    <!-- Dashboard de Progresso -->
+    <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Resumo da Coleção Limpa</span>
+          <h2 id="progress-headline" class="text-lg sm:text-xl font-bold mt-0.5">0% da lista principal concluída</h2>
+        </div>
+        <button id="btn-jump-next" type="button"
+          class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-slate-900 dark:bg-white text-white dark:text-slate-950 hover:opacity-90 transition shrink-0 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z" />
+          </svg>
+          <span>Ir para leitura atual</span>
+        </button>
+      </div>
+
+      <!-- Barra de Progresso -->
+      <div class="space-y-2">
+        <div class="w-full h-3 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden flex">
+          <div id="bar-done" class="h-full bg-emerald-500 transition-all duration-500" style="width: 0%"></div>
+          <div id="bar-reading" class="h-full bg-amber-400 transition-all duration-500" style="width: 0%"></div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+          <div class="flex flex-wrap items-center gap-4">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+              Concluídas: <strong id="stat-done" class="text-slate-900 dark:text-slate-100">0</strong>
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+              Lendo: <strong id="stat-reading" class="text-slate-900 dark:text-slate-100">0</strong>
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-slate-300 dark:bg-slate-700"></span>
+              Pendentes: <strong id="stat-todo" class="text-slate-900 dark:text-slate-100">0</strong>
+            </span>
+          </div>
+          <span class="inline-flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-indigo-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Arquivos conferidos: <strong id="stat-verified" class="text-slate-900 dark:text-slate-100">0/0</strong>
+          </span>
+        </div>
+      </div>
+
+      <!-- Cards Numéricos Compactos -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+        <div class="rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 p-3">
+          <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Sua Lista (Limpa)</div>
+          <div id="stat-owned" class="text-lg font-extrabold mt-0.5 text-slate-900 dark:text-white">0 / 33</div>
+        </div>
+        <div class="rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 p-3">
+          <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Extras &amp; Pontes [+]</div>
+          <div id="stat-extras" class="text-lg font-extrabold mt-0.5 text-indigo-600 dark:text-indigo-400">0 / 10</div>
+        </div>
+        <div class="rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 p-3">
+          <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Capítulos Lidos</div>
+          <div id="stat-chapters" class="text-lg font-extrabold mt-0.5 text-emerald-600 dark:text-emerald-400">0</div>
+        </div>
+        <div class="rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 p-3">
+          <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Total Filtrado</div>
+          <div id="stat-visible" class="text-lg font-extrabold mt-0.5 text-slate-900 dark:text-white">43</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Barra de Busca e Filtros -->
+    <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-3">
+      <div class="flex flex-col md:flex-row gap-2.5">
+        <!-- Input de Busca -->
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+          </svg>
+          <input id="search-input" type="text" placeholder="Buscar HQ, personagem, lista de encaixe (DC, Marvel, X-Men) ou nota..."
+            class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" />
+          <button id="btn-clear-search" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Seletores de Filtro -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <select id="filter-type" class="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="all">Todas (Lista + Extras)</option>
+            <option value="owned">Apenas Minha Lista (33)</option>
+            <option value="extra">Apenas Extras [+] (10)</option>
+          </select>
+
+          <select id="filter-sync" class="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="all">Qualquer Encaixe</option>
+            <option value="linked">Com Encaixe (Outras Listas)</option>
+            <option value="standalone">100% Independentes</option>
+            <option value="DC Sagas">Encaixe: DC Sagas</option>
+            <option value="Marvel Sagas">Encaixe: Marvel Sagas</option>
+            <option value="X-Men.txt">Encaixe: X-Men.txt</option>
+          </select>
+
+          <select id="filter-status" class="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="all">Qualquer Status</option>
+            <option value="reading">Lendo Agora</option>
+            <option value="todo">Pendentes</option>
+            <option value="done">Concluídas</option>
+            <option value="unverified">Arquivos a Conferir</option>
+          </select>
+
+          <select id="filter-universe" class="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="all">Todos os Universos</option>
+            <option value="DC">DC Comics</option>
+            <option value="Marvel">Marvel</option>
+            <option value="Vertigo">Vertigo / DC Black</option>
+            <option value="Independente">Independentes</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Pills de Navegação Rápida por Bloco -->
+      <div class="flex items-center gap-2 overflow-x-auto pb-1 -mx-1 px-1" id="phase-pills">
+        <!-- Gerado dinamicamente via JS -->
+      </div>
+    </section>
+
+    <!-- Lista de Blocos e HQs -->
+    <div id="phases-container" class="space-y-6">
+      <!-- Renderizado dinamicamente -->
+    </div>
+
+    <!-- Estado Vazio de Busca -->
+    <div id="empty-state" class="hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-10 text-center space-y-3">
+      <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 mx-auto flex items-center justify-center text-slate-400">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+        </svg>
+      </div>
+      <h3 class="font-bold text-base">Nenhuma HQ encontrada</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">Nenhuma HQ corresponde aos filtros atuais. Tente limpar a busca ou alterar o filtro de encaixe/status.</p>
+      <button id="btn-reset-filters" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-500 transition cursor-pointer">
+        Limpar Filtros
+      </button>
+    </div>
+
+  </main>
+
+  <!-- =========================================================================
+       MODAL: GUIA DE PENTE FINO, ENCAIXES & ALERTAS
+  ========================================================================= -->
+  <div id="modal-alerts" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-base">Pente Fino, Encaixes &amp; Alertas</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">O que foi removido por duplicidade e como esta lista conversa com as outras 3</p>
+        </div>
+        <button data-close-modal="modal-alerts" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4 text-sm leading-relaxed">
+        <div class="rounded-xl p-3.5 bg-emerald-500/10 border border-emerald-500/25 space-y-1.5">
+          <h4 class="font-bold text-emerald-700 dark:text-emerald-300 text-xs uppercase tracking-wider">Pente Fino Concluído (72 → 43 HQs)</h4>
+          <p class="text-xs text-slate-700 dark:text-slate-300">
+            Foram removidas <strong>29 duplicatas exatas</strong> que já estão cobertas integralmente nos trackers de <strong>DC Sagas (15)</strong> e <strong>X-Men / Marvel Sagas (14)</strong> — como <em>Batman: Ano Um</em>, <em>Watchmen</em>, <em>Morte/Retorno do Superman</em>, <em>Reino do Amanhã</em>, <em>Flashpoint</em>, <em>Metal / Death Metal</em>, <em>Desafio Infinito</em>, <em>Vingadores: A Queda</em>, <em>Dinastia M</em>, <em>Guerra Civil 1 e 2</em>, <em>Velho Logan (2008 / Secret Wars / Dead Man Logan)</em> e <em>Aranhaverso</em>.
+          </p>
+        </div>
+
+        <div class="rounded-xl p-3.5 bg-indigo-500/10 border border-indigo-500/20 space-y-1.5">
+          <h4 class="font-bold text-indigo-700 dark:text-indigo-300 text-xs uppercase tracking-wider">As 5 Sobreposições Parciais Mantidas &amp; Ajustadas</h4>
+          <ul class="space-y-1.5 text-xs text-slate-700 dark:text-slate-300">
+            <li><strong>1. Velho Logan Vol. 2 (50 ed. + Annual #1):</strong> Mantido completo, pois o <code>X-Men.txt</code> traz apenas 16 edições soltas.</li>
+            <li><strong>2. O Superior Homem-Aranha (33 ed. + 2 Anuais):</strong> Mantido completo; o <em>Marvel Sagas</em> cobre apenas o final (<em>Goblin Nation</em>).</li>
+            <li><strong>3. Batman: A Corte das Corujas (#1–#11):</strong> Mantido para cobrir o prelúdio <code>#1–#7</code> antes de <em>Night of the Owls</em> (DC Fase 4).</li>
+            <li><strong>4. Capitão América: A Morte do Capitão América:</strong> Ajustado para focar na fase Ed Brubaker pós-<em>Civil War</em> (já que <em>A Confissão</em> entra nos epílogos de <em>Civil War</em>).</li>
+            <li><strong>5. O Batman que Ri (7 ed.):</strong> Enxugado apenas para a minissérie solo entre <em>Metal</em> e <em>Hell Arisen</em> (DC Fase 5).</li>
+          </ul>
+        </div>
+
+        <div class="space-y-2.5 text-xs text-slate-700 dark:text-slate-300">
+          <h4 class="font-bold text-slate-900 dark:text-white uppercase tracking-wider">Alertas de Leitura Preservados</h4>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+            <strong>Lanterna Verde: Origem Secreta:</strong> Apesar de recontar a origem de Hal Jordan, foi publicada <em>após</em> <strong>The Sinestro Corps War</strong> (DC Fase 3) e prepara diretamente <em>A Noite Mais Densa</em>.
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+            <strong>Injustice: Ano Zero:</strong> Leia como flashback <em>depois</em> do Ano 5 ou de <em>Injustice 2</em>, pois parte do princípio de que você conhece a história principal.
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+            <strong>The Boys (ordem das minisséries):</strong> <em>Herogasm</em> entre #30–#31; <em>Highland Laddie</em> após #47; <em>Butcher, Baker, Candlestickmaker</em> entre #59–#60; e <em>Dear Becky</em> após o #72.
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+            <strong>Os Supremos (ponto de parada):</strong> Encerre o ciclo no <em>Os Supremos 2</em>. As continuações (<em>Supremos 3 / Ultimatum</em>) têm queda brusca de qualidade.
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+            <strong>Sandman: Prelúdio (Overture) &amp; Saga:</strong> Leia <em>Prelúdio</em> apenas após <em>Sandman #75</em> (spoilers). Em <em>Saga</em> (planejada para 108 caps.), confira novos volumes além do #66.
+          </div>
+        </div>
+      </div>
+      <div class="px-5 py-3 border-t border-slate-200 dark:border-slate-800 flex justify-end">
+        <button data-close-modal="modal-alerts" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-500 transition cursor-pointer">Entendi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: ADICIONAR NOVA HQ
+  ========================================================================= -->
+  <div id="modal-add" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="font-bold text-base">Adicionar Nova HQ à Lista</h3>
+        <button data-close-modal="modal-add" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="form-add-hq" class="p-5 space-y-3.5 text-sm">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Título da HQ *</label>
+          <input id="add-title" type="text" required placeholder="Ex: Batman: Asilo Arkham"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Bloco / Seção</label>
+            <select id="add-phase" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <!-- Preenchido via JS -->
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Universo</label>
+            <select id="add-universe" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="DC">DC</option>
+              <option value="Marvel">Marvel</option>
+              <option value="Vertigo">Vertigo / DC Black</option>
+              <option value="Independente">Independente</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Total de Capítulos/Vols</label>
+            <input id="add-total" type="number" min="1" value="1"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Tipo</label>
+            <select id="add-type" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="owned">Minha Lista</option>
+              <option value="extra">Extra Recomendado [+]</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Encaixe em outra lista (opcional)</label>
+            <select id="add-sync-list" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="">Independente (Sem encaixe)</option>
+              <option value="DC Sagas">DC Sagas</option>
+              <option value="Marvel Sagas">Marvel Sagas</option>
+              <option value="X-Men.txt">X-Men.txt</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Momento exato (se houver encaixe)</label>
+            <input id="add-sync-when" type="text" placeholder="Ex: Fase 3 · Após Identity Crisis"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Detalhes de Edições / Encadernados</label>
+          <input id="add-editions" type="text" placeholder="Ex: 6 edições (#1 a #6) ou volume único"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Nota / Observação</label>
+          <textarea id="add-note" rows="2" placeholder="Observações sobre cronologia ou edição..."
+            class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="modal-add" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-500 transition cursor-pointer">Salvar HQ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: BACKUP E DADOS
+  ========================================================================= -->
+  <div id="modal-backup" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-base">Backup &amp; Sincronização</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Sincronizado na nuvem + cache em <code>hq_isoladas_guide_v1</code> (aceita backup antigo!)</p>
+        </div>
+        <button data-close-modal="modal-backup" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-4 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button id="btn-export-file" type="button" class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-semibold bg-indigo-600 text-white hover:bg-indigo-500 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+            Baixar Backup (.json)
+          </button>
+          <button id="btn-copy-json" type="button" class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-semibold bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75"/></svg>
+            Copiar JSON
+          </button>
+        </div>
+
+        <div class="border-t border-slate-200 dark:border-slate-800 pt-4 space-y-2">
+          <label class="block font-semibold text-slate-700 dark:text-slate-300">Importar Backup (.json — inclusive do guia antigo)</label>
+          <input id="import-file-input" type="file" accept=".json,application/json"
+            class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 dark:file:bg-indigo-500/15 file:text-indigo-700 dark:file:text-indigo-300 hover:file:bg-indigo-100 cursor-pointer" />
+          <textarea id="import-json-text" rows="3" placeholder="Ou cole o JSON aqui e clique em Restaurar..."
+            class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          <button id="btn-import-text" type="button" class="w-full py-2.5 rounded-xl font-semibold bg-emerald-600 text-white hover:bg-emerald-500 transition cursor-pointer">
+            Restaurar do Texto Colado
+          </button>
+        </div>
+
+        <div class="border-t border-slate-200 dark:border-slate-800 pt-4 flex items-center justify-between gap-3">
+          <span class="text-slate-500 dark:text-slate-400">Deseja zerar todo o progresso?</span>
+          <button id="btn-ask-reset" type="button" class="px-3.5 py-2 rounded-xl font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 hover:bg-rose-500/20 transition cursor-pointer">
+            Resetar Tudo
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: CONFIRMAÇÃO DE RESET (SUBSTITUI confirm() NATIVO)
+  ========================================================================= -->
+  <div id="modal-confirm-reset" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+      <h3 class="font-bold text-base text-rose-600 dark:text-rose-400">Confirmar Reset?</h3>
+      <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+        Isso vai apagar todas as marcações de leitura, contadores de capítulos, anotações pessoais e HQs adicionadas manualmente em todos os dispositivos.
+      </p>
+      <div class="flex justify-end gap-2">
+        <button data-close-modal="modal-confirm-reset" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">Cancelar</button>
+        <button id="btn-confirm-reset" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 text-white hover:bg-rose-500 transition cursor-pointer">Sim, Resetar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de Feedback -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+    <div id="toast-inner" class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-950 text-xs font-semibold shadow-xl flex items-center gap-2">
+      <span id="toast-msg">Salvo!</span>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /**
+       * =========================================================================
+       * CONFIGURAÇÃO DO FIREBASE (Sincronização em Tempo Real)
+       * =========================================================================
+       */
+      const firebaseConfig = {
+        apiKey: "AIzaSyDGsikoZDzzLG7DyEFfmCn08K7pcJxwXf0",
+        authDomain: "meus-projetos-5b163.firebaseapp.com",
+        projectId: "meus-projetos-5b163",
+        storageBucket: "meus-projetos-5b163.firebasestorage.app",
+        messagingSenderId: "675375874776",
+        appId: "1:675375874776:web:aadf99ab28c3ac542c8dad",
+        measurementId: "G-7W9XKTR9MS"
+      };
+
+      let db = null;
+      let cloudDocRef = null;
+      let cloudSaveTimer = null;
+
+      function setSyncStatus(status) {
+        const dot = document.getElementById('sync-dot');
+        const text = document.getElementById('sync-text');
+        if (!dot || !text) return;
+
+        if (status === 'synced') {
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-500 shrink-0';
+          text.textContent = 'Sincronizado';
+        } else if (status === 'saving') {
+          dot.className = 'w-2 h-2 rounded-full bg-indigo-500 animate-pulse shrink-0';
+          text.textContent = 'Salvando...';
+        } else if (status === 'connecting') {
+          dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0';
+          text.textContent = 'Conectando...';
+        } else {
+          dot.className = 'w-2 h-2 rounded-full bg-rose-500 shrink-0';
+          text.textContent = 'Offline (local)';
+        }
+      }
+
+      /**
+       * =========================================================================
+       * CONFIGURAÇÃO DE ARMAZENAMENTO ISOLADO
+       * =========================================================================
+       */
+      const STORAGE_KEY = 'hq_isoladas_guide_v1';
+      const THEME_KEY = 'hq_isoladas_theme_v1';
+
+      /**
+       * =========================================================================
+       * BLOCOS / FASES REORGANIZADOS APÓS O PENTE FINO (43 HQs NO TOTAL)
+       * =========================================================================
+       */
+      const PHASES = [
+        {
+          id: 'injustice',
+          short: 'Injustice (8)',
+          title: 'Em Andamento — Universo Injustice',
+          subtitle: 'Universo fechado dos jogos. Totalmente independente das outras 3 listas.'
+        },
+        {
+          id: 'dc-fechadas',
+          short: 'DC Isoladas & Pontes (14)',
+          title: 'DC — Clássicos Fechados, Elseworlds & Pontes',
+          subtitle: 'Histórias fechadas e pontes que complementam o seu tracker DC Sagas (com indicação exata de encaixe).'
+        },
+        {
+          id: 'marvel-fechadas',
+          short: 'Marvel Isoladas & Pontes (10)',
+          title: 'Marvel — Arcos Fechados, Ultimate & Pontes',
+          subtitle: 'Clássicos fechados, Supremos (1610) e fases completas que expandem o X-Men.txt e o Marvel Sagas.'
+        },
+        {
+          id: 'independentes',
+          short: 'Vertigo & Indies (6)',
+          title: 'Séries Longas — Vertigo & Independentes',
+          subtitle: 'Obras autorais e extensas 100% independentes. Ótimas para alternar volumes entre sagas pesadas.'
+        },
+        {
+          id: 'terra1',
+          short: 'Terra Um (5)',
+          title: 'Coringas de Pausa — Linha Terra Um (DC)',
+          subtitle: 'Graphic novels totalmente independentes entre si. Perfeitas para descansar entre grandes crises.'
+        }
+      ];
+
+      /**
+       * =========================================================================
+       * LISTA LIMPA DE HQs (33 ORIGINAIS + 10 EXTRAS/PONTES = 43 ITENS)
+       * =========================================================================
+       */
+      const DEFAULT_COMICS = [
+        // ==================== INJUSTICE (8) ====================
+        {
+          id: 'inj-ano1', order: 'I-1', phase: 'injustice', owned: true, universe: 'DC',
+          title: 'Injustice: Gods Among Us – Ano 1',
+          editions: '12 edições físicas (#1–#12) + Annual #1 | ou 36 capítulos digitais',
+          volumes: '2 encadernados (ou 1 edição completa)',
+          totalUnits: 12, unitLabel: 'ed.',
+          defaultStatus: 'reading',
+          note: 'Ponto de partida ideal do universo Injustice (marcado como "Lendo" por padrão).'
+        },
+        {
+          id: 'inj-ano2', order: 'I-2', phase: 'injustice', owned: true, universe: 'DC',
+          title: 'Injustice: Gods Among Us – Ano 2',
+          editions: '12 edições físicas (#1–#12) + Annual #1 | ou 24 capítulos digitais',
+          volumes: '2 encadernados (ou 1 edição completa)',
+          totalUnits: 12, unitLabel: 'ed.',
+          note: 'Expande o conflito envolvendo a Tropa dos Lanternas Verdes.'
+        },
+        {
+          id: 'inj-ano3', order: 'I-3', phase: 'injustice', owned: true, universe: 'DC',
+          title: 'Injustice: Gods Among Us – Ano 3',
+          editions: '12 edições físicas (#1–#12) + Annual #1 | ou 24 capítulos digitais',
+          volumes: '2 encadernados (ou 1 edição completa)',
+          totalUnits: 12, unitLabel: 'ed.',
+          note: 'Foco no núcleo mágico da DC com Constantine, Zatanna e Espectro.'
+        },
+        {
+          id: 'inj-ano4', order: 'I-4', phase: 'injustice', owned: true, universe: 'DC',
+          title: 'Injustice: Gods Among Us – Ano 4',
+          editions: '12 edições físicas (#1–#12) + Annual #1 | ou 24 capítulos digitais',
+          volumes: '2 encadernados (ou 1 edição completa)',
+          totalUnits: 12, unitLabel: 'ed.',
+          note: 'O conflito envolve os Deuses do Olimpo.'
+        },
+        {
+          id: 'inj-ano5', order: 'I-5', phase: 'injustice', owned: true, universe: 'DC',
+          title: 'Injustice: Gods Among Us – Ano 5',
+          editions: '20 edições físicas (#1–#20) + Annual #1 | ou 40 capítulos digitais',
+          volumes: '3 encadernados (ou 1 edição completa)',
+          totalUnits: 20, unitLabel: 'ed.',
+          note: 'Prepara diretamente o terreno para a trama do primeiro jogo.'
+        },
+        {
+          id: 'inj-marco-zero', order: 'I-6', phase: 'injustice', owned: true, universe: 'DC',
+          title: 'Injustice: Deuses Entre Nós – Marco Zero (Ground Zero)',
+          editions: '12 edições físicas (#1–#12) | ou 24 capítulos digitais',
+          volumes: '2 encadernados',
+          totalUnits: 12, unitLabel: 'ed.',
+          note: 'Reconta os eventos do primeiro jogo sob o ponto de vista da Arlequina.'
+        },
+        {
+          id: 'inj-2', order: 'I-7', phase: 'injustice', owned: true, universe: 'DC',
+          title: 'Injustice 2',
+          editions: '36 edições físicas (#1–#36) + 2 Anuais (#1 e #2) | ou 72 caps. digitais',
+          volumes: '6 encadernados',
+          totalUnits: 36, unitLabel: 'ed.',
+          note: 'Ponte direta entre os acontecimentos do primeiro e do segundo jogo.'
+        },
+        {
+          id: 'inj-ano0', order: 'I-8', phase: 'injustice', owned: true, universe: 'DC',
+          title: 'Injustice: Ano Zero',
+          editions: '14 capítulos digitais (#1–#14)',
+          volumes: 'Volume único',
+          totalUnits: 14, unitLabel: 'cap.',
+          alert: 'Ordem recomendada: foi publicado em 2020 contando que o leitor já conhece a história. Se ainda não leu, deixe como flashback aqui no final.'
+        },
+
+        // ==================== DC: CLÁSSICOS FECHADOS, ELSEWORLDS & PONTES (14) ====================
+        {
+          id: 'titas-judas', order: '01', phase: 'dc-fechadas', owned: true, universe: 'DC',
+          title: 'Novos Titãs: O Contrato de Judas (1984)',
+          editions: '4 edições (Tales of the Teen Titans #42–#44 + Annual #3)',
+          volumes: 'Volume único compilado',
+          totalUnits: 4, unitLabel: 'ed.',
+          crossRef: { list: 'DC Sagas', when: 'Fase 1 · Antes de Crisis on Infinite Earths (1985)' },
+          note: 'Ápice da fase Marv Wolfman & George Pérez. Mostra Dick Grayson assumindo o manto de Asa Noturna.'
+        },
+        {
+          id: 'ext-homem-ri', order: '+', phase: 'dc-fechadas', owned: false, priority: 'opcional', universe: 'DC',
+          title: 'Batman: O Homem que Ri',
+          editions: 'Edição especial única (One-shot)',
+          volumes: 'Volume único',
+          totalUnits: 1, unitLabel: 'vol.',
+          crossRef: { list: 'DC Sagas', when: 'Fase 1 · Logo após Batman: Year One (1986)' },
+          note: 'Ponte direta entre Ano Um (no tracker DC) e O Longo Dia das Bruxas: primeiro encontro do Batman com o Coringa.'
+        },
+        {
+          id: 'bat-longo-dia', order: '02', phase: 'dc-fechadas', owned: true, universe: 'DC',
+          title: 'Batman: O Longo Dia das Bruxas',
+          editions: '13 edições (#1 a #13)',
+          volumes: 'Volume único (ou 2 volumes em edições antigas)',
+          totalUnits: 13, unitLabel: 'ed.',
+          crossRef: { list: 'DC Sagas', when: 'Fase 1 · Após Batman: Year One (e O Homem que Ri)' },
+          note: 'Continuação temática de Ano Um, acompanhando um ano inteiro de assassinatos em Gotham e a origem do Duas-Caras.'
+        },
+        {
+          id: 'ext-vitoria-sombria', order: '+', phase: 'dc-fechadas', owned: false, priority: 'recomendada', universe: 'DC',
+          title: 'Batman: Vitória Sombria (Dark Victory)',
+          editions: '14 edições (#0 a #13)',
+          volumes: 'Volume único',
+          totalUnits: 14, unitLabel: 'ed.',
+          crossRef: { list: 'DC Sagas', when: 'Fase 1 · Logo após O Longo Dia das Bruxas' },
+          note: 'Continuação direta pela mesma dupla (Jeph Loeb & Tim Sale). Fecha os mistérios abertos e traz a origem de Dick Grayson como Robin.'
+        },
+        {
+          id: 'bat-piada-mortal', order: '03', phase: 'dc-fechadas', owned: true, universe: 'DC',
+          title: 'Batman: A Piada Mortal',
+          editions: 'Graphic Novel / One-shot (~48 a 64 páginas)',
+          volumes: 'Volume único',
+          totalUnits: 1, unitLabel: 'vol.',
+          crossRef: { list: 'DC Sagas', when: 'Fase 1 · Entre Legends (1986) e A Lonely Place of Dying (1989)' },
+          note: 'História definitiva sobre a dualidade entre Batman e Coringa por Alan Moore. Define o futuro de Bárbara Gordon como Oráculo.'
+        },
+        {
+          id: 'ext-morte-familia', order: '+', phase: 'dc-fechadas', owned: false, priority: 'recomendada', universe: 'DC',
+          title: 'Batman: Morte em Família',
+          editions: '4 edições (Batman #426 a #429)',
+          volumes: 'Volume único',
+          totalUnits: 4, unitLabel: 'ed.',
+          crossRef: { list: 'DC Sagas', when: 'Fase 1 · Imediatamente antes de Batman: A Lonely Place of Dying (1989)' },
+          note: 'Mostra a tragédia de Jason Todd que motiva diretamente A Lonely Place of Dying (DC Fase 1) e dá peso a Batman: Silêncio.'
+        },
+        {
+          id: 'bat-silencio', order: '04', phase: 'dc-fechadas', owned: true, universe: 'DC',
+          title: 'Batman: Silêncio (Edição Definitiva)',
+          editions: '12 edições (Batman #608 a #619)',
+          volumes: 'Volume único definitivo',
+          totalUnits: 12, unitLabel: 'ed.',
+          crossRef: { list: 'DC Sagas', when: 'Fases 2–3 · Entre Our Worlds At War (2001) e Identity Crisis (2004)' },
+          note: 'Blockbuster moderno que reúne quase toda a galeria de vilões e aliados de Gotham (melhor aproveitado após Morte em Família e Terra de Ninguém).'
+        },
+        {
+          id: 'sup-foice-martelo', order: '05', phase: 'dc-fechadas', owned: true, universe: 'DC',
+          title: 'Superman: Entre a Foice e o Martelo (Red Son)',
+          editions: '3 edições Prestige (#1 a #3)',
+          volumes: 'Volume único',
+          totalUnits: 3, unitLabel: 'ed.',
+          note: 'Elseworlds 100% fechado (leitura livre): e se a nave de Kal-El tivesse caído na União Soviética?'
+        },
+        {
+          id: 'sup-grandes-astros', order: '06', phase: 'dc-fechadas', owned: true, universe: 'DC',
+          title: 'Superman: Grandes Astros (All-Star Superman)',
+          editions: '12 edições (#1 a #12)',
+          volumes: 'Volume único (ou 2 volumes)',
+          totalUnits: 12, unitLabel: 'ed.',
+          crossRef: { list: 'DC Sagas', when: 'Leitura livre · Sugestão: após Reign of the Supermen! (Fase 2)' },
+          note: 'Fora do cânone principal, mas uma carta de amor definitiva ao Superman por Grant Morrison & Frank Quitely.'
+        },
+        {
+          id: 'sup-ano1', order: '07', phase: 'dc-fechadas', owned: true, universe: 'Vertigo',
+          title: 'Superman: Ano Um (DC Black Label)',
+          editions: '3 edições em formato de luxo (#1 a #3)',
+          volumes: 'Volume único',
+          totalUnits: 3, unitLabel: 'ed.',
+          note: 'Releitura alternativa de Frank Miller fora do cânone (leitura livre após já conhecer o Superman clássico).'
+        },
+        {
+          id: 'lv-origem-secreta', order: '08', phase: 'dc-fechadas', owned: true, universe: 'DC',
+          title: 'Lanterna Verde: Origem Secreta',
+          editions: '7 edições (Green Lantern Vol. 4 #29 a #35)',
+          volumes: 'Volume único',
+          totalUnits: 7, unitLabel: 'ed.',
+          crossRef: { list: 'DC Sagas', when: 'Fase 3 · Logo após The Sinestro Corps War (2007) e antes de Blackest Night' },
+          alert: 'Ordem corrigida: apesar de contar a origem de Hal, foi publicada APÓS Guerra dos Anéis e introduz Atrocitus, Mão Negra e a profecia de A Noite Mais Densa.'
+        },
+        {
+          id: 'ext-lv-ponte', order: '+', phase: 'dc-fechadas', owned: false, priority: 'opcional', universe: 'DC',
+          title: 'Lanterna Verde: Ira dos Lanternas Vermelhos & Agente Laranja',
+          editions: '7 edições (Green Lantern Vol. 4 #36 a #42)',
+          volumes: '2 volumes',
+          totalUnits: 7, unitLabel: 'ed.',
+          crossRef: { list: 'DC Sagas', when: 'Fase 3 · Entre Origem Secreta e Blackest Night (2009)' },
+          note: 'Ponte solo que apresenta todas as demais Tropas do Espectro Emocional imediatamente antes de A Noite Mais Densa.'
+        },
+        {
+          id: 'ext-corte-corujas', order: '+', phase: 'dc-fechadas', owned: false, priority: 'recomendada', universe: 'DC',
+          title: 'Batman: A Corte das Corujas (Novos 52 — Arco Completo)',
+          editions: '11 edições (Batman Vol. 2 #1 a #11 — cobre o prelúdio #1–#7 + ataque)',
+          volumes: '2 volumes (ou edição definitiva)',
+          totalUnits: 11, unitLabel: 'ed.',
+          crossRef: { list: 'DC Sagas', when: 'Fase 4 · Após Justice League Vol. 1 e antes/junto de Night of the Owls (2012)' },
+          note: 'Sobreposição parcial mantida: o tracker DC traz Night of the Owls (o ataque em Gotham), mas pula as edições #1–#7 onde a Corte e os metais secretos de Scott Snyder são apresentados.'
+        },
+        {
+          id: 'ext-batman-que-ri', order: '+', phase: 'dc-fechadas', owned: false, priority: 'recomendada', universe: 'DC',
+          title: 'O Batman que Ri (Minissérie 2018–2019)',
+          editions: '7 edições (#1 a #7) + especial The Grim Knight #1 (opcional)',
+          volumes: 'Volume único',
+          totalUnits: 7, unitLabel: 'ed.',
+          crossRef: { list: 'DC Sagas', when: 'Fase 5 · Após Dark Nights: Metal / No Justice e antes de Year of the Villain: The Infected' },
+          note: 'Sobreposição parcial enxugada: mantém apenas a minissérie solo de Scott Snyder que explica como o Batman que Ri prepara o terreno para The Infected / Hell Arisen e Death Metal.'
+        },
+
+        // ==================== MARVEL: ARCOS FECHADOS, ULTIMATE & PONTES (10) ====================
+        {
+          id: 'dd-sem-medo', order: '09', phase: 'marvel-fechadas', owned: true, universe: 'Marvel',
+          title: 'Demolidor: O Homem Sem Medo',
+          editions: '5 edições (#1 a #5)',
+          volumes: 'Volume único',
+          totalUnits: 5, unitLabel: 'ed.',
+          crossRef: { list: 'Marvel Sagas', when: 'Leitura livre · Recomendado antes de A Queda de Murdock (e antes da Era 4 dos X-Men)' },
+          note: 'Origem definitiva de Matt Murdock por Frank Miller e John Romita Jr.'
+        },
+        {
+          id: 'ext-queda-murdock', order: '+', phase: 'marvel-fechadas', owned: false, priority: 'recomendada', universe: 'Marvel',
+          title: 'Demolidor: A Queda de Murdock (Born Again)',
+          editions: '7 edições (Daredevil #227 a #233)',
+          volumes: 'Volume único',
+          totalUnits: 7, unitLabel: 'ed.',
+          crossRef: { list: 'X-Men.txt', when: 'Era 4 · Antes de Daredevil #238 (logo antes do Massacre de Mutantes)' },
+          note: 'Considerada uma das maiores histórias da Marvel, continuação espiritual de Frank Miller que redefine o Demolidor e o Rei do Crime.'
+        },
+        {
+          id: 'spidey-azul', order: '10', phase: 'marvel-fechadas', owned: true, universe: 'Marvel',
+          title: 'Homem-Aranha: Azul',
+          editions: '6 edições (#1 a #6)',
+          volumes: 'Volume único',
+          totalUnits: 6, unitLabel: 'ed.',
+          crossRef: { list: 'Marvel Sagas', when: 'Fase 0 · Após The Night Gwen Stacy Died (1973)' },
+          note: 'Obra fechada e nostálgica (mesma dupla de Longo Dia das Bruxas) focada em Peter Parker e Gwen Stacy.'
+        },
+        {
+          id: 'supremos-1', order: '11', phase: 'marvel-fechadas', owned: true, universe: 'Marvel',
+          title: 'Os Supremos (2002)',
+          editions: '13 edições (The Ultimates #1 a #13)',
+          volumes: '2 volumes ou 1 edição definitiva',
+          totalUnits: 13, unitLabel: 'ed.',
+          crossRef: { list: 'X-Men.txt', when: 'Ultimate 1610 · Paralelo a Ultimate X-Men #1–#25 (antes de Ultimate War #1)' },
+          note: 'Universo Ultimate (Terra-1610). Inspiração direta para os Vingadores no cinema e não incluído na lista Ultimate do X-Men.txt.'
+        },
+        {
+          id: 'supremos-2', order: '12', phase: 'marvel-fechadas', owned: true, universe: 'Marvel',
+          title: 'Os Supremos 2 (2005)',
+          editions: '13 edições (The Ultimates 2 #1 a #13) + Annual #1',
+          volumes: '2 volumes ou 1 edição definitiva',
+          totalUnits: 14, unitLabel: 'ed.',
+          crossRef: { list: 'X-Men.txt', when: 'Ultimate 1610 · Paralelo a Ultimate X-Men #50–#74 (antes de Ultimatum #1)' },
+          note: 'Fecha brilhantemente o ciclo de Mark Millar & Bryan Hitch. Recomenda-se parar os Supremos aqui (evite Supremos 3).'
+        },
+        {
+          id: 'ext-morte-cap', order: '+', phase: 'marvel-fechadas', owned: false, priority: 'opcional', universe: 'Marvel',
+          title: 'Capitão América: A Morte do Capitão América (Ed Brubaker)',
+          editions: '18 edições (Captain America Vol. 5 #25 a #42)',
+          volumes: '3 encadernados (ou 1 edição definitiva)',
+          totalUnits: 18, unitLabel: 'ed.',
+          crossRef: { list: 'Marvel Sagas', when: 'Fase 3 · Imediatamente após Civil War (2006) / X-Men Era 14 após Civil War #7' },
+          note: 'Ajustada da lista antiga: mantém apenas o arco aclamado de Ed Brubaker (já que o one-shot Civil War: The Confession entra nos epílogos de Civil War).'
+        },
+        {
+          id: 'spidey-noir-1', order: '13', phase: 'marvel-fechadas', owned: true, universe: 'Marvel',
+          title: 'Homem-Aranha: Noir (2009)',
+          editions: '4 edições (#1 a #4)',
+          volumes: 'Volume único',
+          totalUnits: 4, unitLabel: 'ed.',
+          crossRef: { list: 'Marvel Sagas', when: 'Fase 5 · Leitura livre (ótimo ler antes de Spider-Verse em 2014)' },
+          note: 'Realidade paralela na Nova York sombria da Grande Depressão (anos 1930).'
+        },
+        {
+          id: 'spidey-noir-2', order: '14', phase: 'marvel-fechadas', owned: true, universe: 'Marvel',
+          title: 'Homem-Aranha: Noir 2 – A Face Oculta (2010)',
+          editions: '4 edições (#1 a #4)',
+          volumes: 'Volume único',
+          totalUnits: 4, unitLabel: 'ed.',
+          crossRef: { list: 'Marvel Sagas', when: 'Fase 5 · Logo após Homem-Aranha: Noir 1 (antes de Spider-Verse)' },
+          note: 'Continuação direta da minissérie Noir.'
+        },
+        {
+          id: 'superior-spidey', order: '15', phase: 'marvel-fechadas', owned: true, universe: 'Marvel',
+          title: 'O Superior Homem-Aranha (2013–2014 — Fase Completa)',
+          editions: '33 edições (#1–#31 + #32–#33) + 2 Anuais (#1 e #2)',
+          volumes: '6 volumes encadernados',
+          totalUnits: 33, unitLabel: 'ed.',
+          crossRef: { list: 'Marvel Sagas', when: 'Fase 5 · Logo após Dying Wish (ASM #698–700) e antes de Spider-Verse (cobre Goblin Nation)' },
+          alert: 'Sobreposição parcial mantida: o Marvel Sagas lista apenas o arco final (Goblin Nation). As edições #32–#33 são gancho direto para Spider-Verse (se passam num salto durante a #19).'
+        },
+        {
+          id: 'velho-logan-v2', order: '16', phase: 'marvel-fechadas', owned: true, universe: 'Marvel',
+          title: 'Velho Logan Vol. 2 (2016–2018 — Série Completa + Annual #1)',
+          editions: '50 edições (#1–#50) + Annual #1 (2018)',
+          volumes: '10 encadernados TPB (Jeff Lemire #1–24; Ed Brisson #25–50)',
+          totalUnits: 51, unitLabel: 'ed.',
+          crossRef: { list: 'X-Men.txt', when: 'Eras 22–24 · Começa na Era 22 (após Extraordinary X-Men #1) e termina antes de Dead Man Logan #1 na Era 24' },
+          alert: 'Sobreposição parcial mantida: o X-Men.txt traz apenas 16 edições soltas (#1–4, #8, #16–24, #39–40). Leia aqui se quiser a fase completa de 50 edições + Annual #1 na Terra-616.'
+        },
+
+        // ==================== VERTIGO & INDEPENDENTES (6) ====================
+        {
+          id: 'sandman', order: '17', phase: 'independentes', owned: true, universe: 'Vertigo',
+          title: 'Sandman (Neil Gaiman)',
+          editions: '75 edições (#1 a #75) + The Sandman Special #1',
+          volumes: '10 volumes TPB (ou 4–5 volumes Edição Definitiva)',
+          totalUnits: 76, unitLabel: 'ed.',
+          note: 'Obra-prima da fantasia sombria do selo Vertigo. Totalmente independente dos super-heróis.'
+        },
+        {
+          id: 'ext-sandman-preludio', order: '+', phase: 'independentes', owned: false, priority: 'opcional', universe: 'Vertigo',
+          title: 'Sandman: Prelúdio (Overture)',
+          editions: '6 edições (#1 a #6)',
+          volumes: 'Volume único',
+          totalUnits: 6, unitLabel: 'ed.',
+          alert: 'Atenção: embora seja um prelúdio cronológico, DEVE ser lido somente APÓS o #75 de Sandman por conter spoilers da série inteira.'
+        },
+        {
+          id: 'the-boys', order: '18', phase: 'independentes', owned: true, universe: 'Independente',
+          title: 'The Boys (2006–2012 — Garth Ennis)',
+          editions: '72 edições da série regular (#1 a #72)',
+          volumes: '12 volumes TPB (ou 6 Omnibus)',
+          totalUnits: 72, unitLabel: 'ed.',
+          note: 'Sátira brutal de super-heróis pela Dynamite. Veja o card abaixo para os pontos exatos onde inserir as minisséries.'
+        },
+        {
+          id: 'ext-boys-minis', order: '+', phase: 'independentes', owned: false, priority: 'recomendada', universe: 'Independente',
+          title: 'The Boys: Minisséries Extras (Ordem de Inserção)',
+          editions: 'Herogasm (#1–6) + Highland Laddie (#1–6) + Butcher, Baker, Candlestickmaker (#1–6) + Dear Becky (#1–8)',
+          volumes: '4 minisséries (26 edições no total)',
+          totalUnits: 4, unitLabel: 'minis',
+          alert: 'Ordem certa: Herogasm entre #30–#31 | Highland Laddie após #47 | Butcher, Baker, Candlestickmaker entre #59–#60 | Dear Becky (epílogo) após #72.'
+        },
+        {
+          id: 'invencivel', order: '19', phase: 'independentes', owned: true, universe: 'Independente',
+          title: 'Invencível (2003–2018 — Robert Kirkman)',
+          editions: '144 edições (#1 a #144)',
+          volumes: '25 volumes TPB (ou 12 Ultimate / 3 Compendiums)',
+          totalUnits: 144, unitLabel: 'ed.',
+          note: 'Uma das melhores jornadas fechadas de super-heróis já feitas. Leitura linear do #1 ao #144.'
+        },
+        {
+          id: 'saga', order: '20', phase: 'independentes', owned: true, universe: 'Independente',
+          title: 'Saga (Image Comics)',
+          editions: 'Planejada para 108 capítulos (11 encadernados até o cap. 66)',
+          volumes: '11+ volumes TPB (6 caps. por volume)',
+          totalUnits: 66, unitLabel: 'cap.',
+          alert: 'Série em andamento (rumo ao #108): confira se já há novos capítulos/volumes além do #66 quando chegar nela!'
+        },
+
+        // ==================== CORINGAS TERRA UM (5) ====================
+        {
+          id: 't1-batman', order: '21', phase: 'terra1', owned: true, universe: 'DC',
+          title: 'Batman: Terra Um',
+          editions: '3 Graphic Novels fechadas (Vol. 1, Vol. 2 e Vol. 3)',
+          volumes: '3 volumes',
+          totalUnits: 3, unitLabel: 'vol.',
+          note: 'Releitura moderna e pé no chão do Batman por Geoff Johns & Gary Frank.'
+        },
+        {
+          id: 't1-superman', order: '22', phase: 'terra1', owned: true, universe: 'DC',
+          title: 'Superman: Terra Um',
+          editions: '3 Graphic Novels fechadas (Vol. 1, Vol. 2 e Vol. 3)',
+          volumes: '3 volumes',
+          totalUnits: 3, unitLabel: 'vol.',
+          note: 'Origem atualizada de Clark Kent por J. Michael Straczynski.'
+        },
+        {
+          id: 't1-mm', order: '23', phase: 'terra1', owned: true, universe: 'DC',
+          title: 'Mulher-Maravilha: Terra Um',
+          editions: '3 Graphic Novels fechadas (Vol. 1, Vol. 2 e Vol. 3)',
+          volumes: '3 volumes',
+          totalUnits: 3, unitLabel: 'vol.',
+          note: 'Visão arrojada de Grant Morrison & Yanick Paquette sobre Themyscira e Diana.'
+        },
+        {
+          id: 't1-lv', order: '24', phase: 'terra1', owned: true, universe: 'DC',
+          title: 'Lanterna Verde: Terra Um (2018)',
+          editions: '2 Graphic Novels fechadas (Vol. 1 e Vol. 2)',
+          volumes: '2 volumes',
+          totalUnits: 2, unitLabel: 'vol.',
+          note: 'Abordagem de ficção científica espacial realista com Hal Jordan astronauta.'
+        },
+        {
+          id: 't1-titas', order: '25', phase: 'terra1', owned: true, universe: 'DC',
+          title: 'Novos Titãs: Terra Um (2014)',
+          editions: '2 Graphic Novels fechadas (Vol. 1 e Vol. 2)',
+          volumes: '2 volumes',
+          totalUnits: 2, unitLabel: 'vol.',
+          note: 'Reimaginação moderna da origem da equipe por Jeff Lemire.'
+        }
+      ];
+
+      // Mapeamento de IDs antigos para importação de backup legado
+      const LEGACY_ID_MAP = {
+        'ext-confissao-cap': 'ext-morte-cap',
+        'ext-ponte-death-metal': 'ext-batman-que-ri'
+      };
+
+      /**
+       * =========================================================================
+       * ESTADO DA APLICAÇÃO E PERSISTÊNCIA (LOCAL + NUVEM FIREBASE)
+       * =========================================================================
+       */
+      let state = {
+        progress: {},        // { [id]: { status: 'todo'|'reading'|'done', currentUnit: 0, verified: false, userNote: '' } }
+        customComics: [],    // HQs adicionadas manualmente
+        expanded: {},        // { [id]: boolean }
+        collapsedPhases: {}  // { [phaseId]: boolean }
+      };
+
+      let filters = {
+        search: '',
+        type: 'all',
+        sync: 'all',
+        status: 'all',
+        universe: 'all',
+        phase: 'all'
+      };
+
+      let toastTimer = null;
+
+      function initDefaultProgress() {
+        DEFAULT_COMICS.forEach(c => {
+          if (c.defaultStatus) {
+            state.progress[c.id] = {
+              status: c.defaultStatus,
+              currentUnit: 0,
+              verified: false,
+              userNote: ''
+            };
+          }
+        });
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            state.progress = parsed.progress || {};
+            state.customComics = Array.isArray(parsed.customComics) ? parsed.customComics : [];
+            state.collapsedPhases = parsed.collapsedPhases || {};
+          } else {
+            initDefaultProgress();
+            saveLocalOnly();
+          }
+        } catch (err) {
+          console.error('Erro ao ler localStorage:', err);
+        }
+      }
+
+      function saveLocalOnly() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            progress: state.progress,
+            customComics: state.customComics,
+            collapsedPhases: state.collapsedPhases
+          }));
+        } catch (err) {
+          console.error('Erro ao salvar localStorage:', err);
+        }
+      }
+
+      function pushStateToCloud() {
+        if (!cloudDocRef) return;
+        setSyncStatus('saving');
+        const cleanPayload = JSON.parse(JSON.stringify({
+          progress: state.progress,
+          customComics: state.customComics,
+          collapsedPhases: state.collapsedPhases
+        }));
+        cloudDocRef
+          .set({
+            ...cleanPayload,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          })
+          .then(() => {
+            setSyncStatus('synced');
+          })
+          .catch(err => {
+            console.error('Erro ao salvar no Firestore:', err);
+            setSyncStatus('offline');
+          });
+      }
+
+      function saveState(debounceMs = 0) {
+        saveLocalOnly();
+        if (cloudSaveTimer) clearTimeout(cloudSaveTimer);
+        if (debounceMs > 0) {
+          setSyncStatus('saving');
+          cloudSaveTimer = setTimeout(() => pushStateToCloud(), debounceMs);
+        } else {
+          pushStateToCloud();
+        }
+      }
+
+      function initFirebaseSync() {
+        try {
+          firebase.initializeApp(firebaseConfig);
+          db = firebase.firestore();
+          cloudDocRef = db.collection('apps').doc('hq_isoladas_guide_v1');
+
+          cloudDocRef.onSnapshot(
+            doc => {
+              if (doc.exists) {
+                if (doc.metadata.hasPendingWrites) return;
+                const data = doc.data();
+                state.progress = (data.progress && typeof data.progress === 'object') ? data.progress : {};
+                state.customComics = Array.isArray(data.customComics) ? data.customComics : [];
+                state.collapsedPhases = (data.collapsedPhases && typeof data.collapsedPhases === 'object') ? data.collapsedPhases : {};
+
+                saveLocalOnly();
+
+                const activeEl = document.activeElement;
+                const isTyping = activeEl && (activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'INPUT');
+                const anyModalOpen =
+                  !document.getElementById('modal-add').classList.contains('hidden') ||
+                  !document.getElementById('modal-backup').classList.contains('hidden');
+
+                if (isTyping || anyModalOpen) {
+                  updateStats(getAllComics().filter(matchesFilters).length);
+                } else {
+                  render();
+                }
+                setSyncStatus('synced');
+              } else {
+                // Primeiro uso na nuvem: envia o estado local atual
+                pushStateToCloud();
+              }
+            },
+            err => {
+              console.error('Erro na sincronização Firestore:', err);
+              setSyncStatus('offline');
+            }
+          );
+        } catch (err) {
+          console.error('Erro ao inicializar Firebase:', err);
+          setSyncStatus('offline');
+        }
+      }
+
+      function getAllComics() {
+        return [...DEFAULT_COMICS, ...state.customComics];
+      }
+
+      function getItemProgress(id) {
+        if (!state.progress[id]) {
+          state.progress[id] = { status: 'todo', currentUnit: 0, verified: false, userNote: '' };
+        }
+        return state.progress[id];
+      }
+
+      /**
+       * =========================================================================
+       * TEMA CLARO / ESCURO
+       * =========================================================================
+       */
+      function initTheme() {
+        try {
+          const saved = localStorage.getItem(THEME_KEY);
+          if (saved === 'light') {
+            document.documentElement.classList.remove('dark');
+          } else if (saved === 'dark') {
+            document.documentElement.classList.add('dark');
+          } else {
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            document.documentElement.classList.toggle('dark', prefersDark);
+          }
+        } catch (e) {
+          document.documentElement.classList.add('dark');
+        }
+      }
+
+      function toggleTheme() {
+        const isDark = document.documentElement.classList.toggle('dark');
+        try {
+          localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+        } catch (e) {}
+      }
+
+      /**
+       * =========================================================================
+       * NOTIFICAÇÕES TOAST & MODAIS
+       * =========================================================================
+       */
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        const toastMsg = document.getElementById('toast-msg');
+        toastMsg.textContent = msg;
+        toast.classList.remove('opacity-0', 'translate-y-3', 'pointer-events-none');
+        toast.classList.add('opacity-100', 'translate-y-0');
+
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-3', 'pointer-events-none');
+          toast.classList.remove('opacity-100', 'translate-y-0');
+        }, 2600);
+      }
+
+      function openModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('hidden');
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      }
+
+      /**
+       * =========================================================================
+       * UTILITÁRIOS VISUAIS
+       * =========================================================================
+       */
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getUniverseBadge(universe) {
+        const map = {
+          DC: 'bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/20',
+          Marvel: 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/20',
+          Vertigo: 'bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/20',
+          Independente: 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20'
+        };
+        return map[universe] || 'bg-slate-500/10 text-slate-600 dark:text-slate-300 border-slate-500/20';
+      }
+
+      function getPriorityBadge(priority) {
+        if (priority === 'essencial') {
+          return { label: 'Extra Essencial', cls: 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30' };
+        }
+        if (priority === 'recomendada') {
+          return { label: 'Ponte Recomendada', cls: 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/30' };
+        }
+        return { label: 'Extra Opcional', cls: 'bg-slate-500/10 text-slate-600 dark:text-slate-400 border-slate-500/20' };
+      }
+
+      function getCrossRefClasses(listName) {
+        if (listName === 'DC Sagas') {
+          return 'bg-blue-500/10 dark:bg-blue-500/15 border-blue-500/30 text-blue-800 dark:text-blue-200';
+        }
+        if (listName === 'Marvel Sagas') {
+          return 'bg-rose-500/10 dark:bg-rose-500/15 border-rose-500/30 text-rose-800 dark:text-rose-200';
+        }
+        if (listName === 'X-Men.txt') {
+          return 'bg-amber-500/10 dark:bg-yellow-400/15 border-amber-500/35 text-amber-900 dark:text-yellow-200';
+        }
+        return 'bg-indigo-500/10 border-indigo-500/25 text-indigo-800 dark:text-indigo-200';
+      }
+
+      /**
+       * =========================================================================
+       * FILTRAGEM E ESTATÍSTICAS
+       * =========================================================================
+       */
+      function matchesFilters(comic) {
+        const prog = getItemProgress(comic.id);
+
+        if (filters.phase !== 'all' && comic.phase !== filters.phase) return false;
+        if (filters.type === 'owned' && !comic.owned) return false;
+        if (filters.type === 'extra' && comic.owned) return false;
+        if (filters.universe !== 'all' && comic.universe !== filters.universe) return false;
+
+        if (filters.sync === 'linked' && !comic.crossRef) return false;
+        if (filters.sync === 'standalone' && comic.crossRef) return false;
+        if (['DC Sagas', 'Marvel Sagas', 'X-Men.txt'].includes(filters.sync)) {
+          if (!comic.crossRef || comic.crossRef.list !== filters.sync) return false;
+        }
+
+        if (filters.status === 'done' && prog.status !== 'done') return false;
+        if (filters.status === 'reading' && prog.status !== 'reading') return false;
+        if (filters.status === 'todo' && prog.status !== 'todo') return false;
+        if (filters.status === 'unverified' && prog.verified) return false;
+
+        if (filters.search.trim() !== '') {
+          const q = filters.search.trim().toLowerCase();
+          const haystack = [
+            comic.title,
+            comic.editions,
+            comic.volumes,
+            comic.note,
+            comic.alert,
+            comic.universe,
+            comic.crossRef ? `${comic.crossRef.list} ${comic.crossRef.when}` : '',
+            prog.userNote
+          ].join(' ').toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+
+        return true;
+      }
+
+      function updateStats(visibleCount) {
+        const all = getAllComics();
+        let ownedTotal = 0, ownedDone = 0;
+        let extrasTotal = 0, extrasDone = 0;
+        let done = 0, reading = 0, todo = 0, verified = 0, chaptersRead = 0;
+
+        all.forEach(c => {
+          const p = getItemProgress(c.id);
+          if (c.owned) {
+            ownedTotal++;
+            if (p.status === 'done') ownedDone++;
+          } else {
+            extrasTotal++;
+            if (p.status === 'done') extrasDone++;
+          }
+
+          if (p.status === 'done') done++;
+          else if (p.status === 'reading') reading++;
+          else todo++;
+
+          if (p.verified) verified++;
+          chaptersRead += Number(p.currentUnit) || 0;
+        });
+
+        const pctOwned = ownedTotal > 0 ? Math.round((ownedDone / ownedTotal) * 100) : 0;
+        const pctDoneBar = all.length > 0 ? (done / all.length) * 100 : 0;
+        const pctReadingBar = all.length > 0 ? (reading / all.length) * 100 : 0;
+
+        document.getElementById('progress-headline').textContent =
+          `${pctOwned}% da lista principal concluída (${ownedDone} de ${ownedTotal})`;
+        document.getElementById('bar-done').style.width = `${pctDoneBar}%`;
+        document.getElementById('bar-reading').style.width = `${pctReadingBar}%`;
+
+        document.getElementById('stat-done').textContent = done;
+        document.getElementById('stat-reading').textContent = reading;
+        document.getElementById('stat-todo').textContent = todo;
+        document.getElementById('stat-verified').textContent = `${verified}/${all.length}`;
+        document.getElementById('stat-owned').textContent = `${ownedDone} / ${ownedTotal}`;
+        document.getElementById('stat-extras').textContent = `${extrasDone} / ${extrasTotal}`;
+        document.getElementById('stat-chapters').textContent = chaptersRead;
+        document.getElementById('stat-visible').textContent = visibleCount;
+      }
+
+      /**
+       * =========================================================================
+       * RENDERIZAÇÃO DAS PILLS DE FASE E DOS CARDS
+       * =========================================================================
+       */
+      function renderPhasePills() {
+        const container = document.getElementById('phase-pills');
+        const allBtn = `
+          <button type="button" data-phase-pill="all"
+            class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold transition border cursor-pointer ${
+              filters.phase === 'all'
+                ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                : 'bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800'
+            }">
+            Todos os Blocos
+          </button>`;
+
+        const phaseBtns = PHASES.map(ph => {
+          const active = filters.phase === ph.id;
+          return `
+            <button type="button" data-phase-pill="${ph.id}"
+              class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold transition border cursor-pointer ${
+                active
+                  ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                  : 'bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800'
+              }">
+              ${escapeHtml(ph.short)}
+            </button>`;
+        }).join('');
+
+        container.innerHTML = allBtn + phaseBtns;
+      }
+
+      function renderComicCard(comic) {
+        const prog = getItemProgress(comic.id);
+        const isExpanded = !!state.expanded[comic.id];
+        const isDone = prog.status === 'done';
+        const isReading = prog.status === 'reading';
+
+        const pctUnit = comic.totalUnits > 0
+          ? Math.min(100, Math.round((prog.currentUnit / comic.totalUnits) * 100))
+          : 0;
+
+        const borderStatusCls = isDone
+          ? 'border-emerald-500/35 bg-emerald-500/[0.03] dark:bg-emerald-500/[0.04]'
+          : isReading
+          ? 'border-amber-500/45 bg-amber-500/[0.04] dark:bg-amber-500/[0.05] ring-1 ring-amber-500/20'
+          : comic.owned
+          ? 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'
+          : 'border-dashed border-slate-300 dark:border-slate-700/80 bg-slate-50/70 dark:bg-slate-900/55';
+
+        const orderBadgeCls = comic.owned
+          ? isDone
+            ? 'bg-emerald-500 text-white'
+            : isReading
+            ? 'bg-amber-500 text-white'
+            : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
+          : 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/25';
+
+        const extraBadge = !comic.owned ? getPriorityBadge(comic.priority) : null;
+
+        return `
+          <article id="card-${comic.id}" data-comic-id="${comic.id}"
+            class="rounded-2xl border ${borderStatusCls} transition-all duration-200 overflow-hidden">
+            <div class="p-3.5 sm:p-4 flex items-start gap-3">
+              <button type="button" data-action="cycle-status" data-id="${comic.id}"
+                title="Clique para alternar: Pendente → Lendo → Concluída"
+                class="w-9 h-9 rounded-xl font-bold text-xs flex items-center justify-center shrink-0 transition active:scale-95 cursor-pointer ${orderBadgeCls}">
+                ${isDone
+                  ? `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>`
+                  : escapeHtml(comic.order)
+                }
+              </button>
+
+              <div class="flex-1 min-w-0 space-y-2">
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                  <div class="min-w-0 flex-1 space-y-1">
+                    <h4 class="text-sm sm:text-[15px] font-bold leading-snug ${isDone ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-900 dark:text-slate-100'}">
+                      ${escapeHtml(comic.title)}
+                    </h4>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="px-2 py-0.5 rounded-lg text-[10px] font-semibold border ${getUniverseBadge(comic.universe)}">
+                        ${escapeHtml(comic.universe)}
+                      </span>
+                      ${extraBadge ? `<span class="px-2 py-0.5 rounded-lg text-[10px] font-semibold border ${extraBadge.cls}">${extraBadge.label}</span>` : ''}
+                      ${isReading ? `<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">● Lendo Agora</span>` : ''}
+                      ${comic.alert ? `<span class="px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20">⚠ Alerta</span>` : ''}
+                      ${prog.userNote ? `<span class="px-2 py-0.5 rounded-lg text-[10px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">📝 Nota</span>` : ''}
+                    </div>
+                  </div>
+
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" data-action="toggle-verified" data-id="${comic.id}"
+                      title="Marcar se os capítulos/volumes já foram conferidos nos seus arquivos"
+                      class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border transition cursor-pointer ${
+                        prog.verified
+                          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+                          : 'bg-slate-100/80 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:text-slate-800 dark:hover:text-slate-200'
+                      }">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        ${prog.verified
+                          ? `<path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>`
+                          : `<path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z"/>`
+                        }
+                      </svg>
+                      <span class="hidden sm:inline">${prog.verified ? 'Arquivos OK' : 'Conferir'}</span>
+                    </button>
+
+                    <button type="button" data-action="toggle-expand" data-id="${comic.id}"
+                      title="Ver edições, detalhes e notas"
+                      class="p-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">
+                      <svg class="w-4 h-4 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                ${comic.crossRef ? `
+                  <div class="inline-flex items-start gap-1.5 px-2.5 py-1.5 rounded-xl border text-[11px] font-semibold leading-snug ${getCrossRefClasses(comic.crossRef.list)}">
+                    <svg class="w-3.5 h-3.5 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+                    </svg>
+                    <span><strong>Encaixe (${escapeHtml(comic.crossRef.list)}):</strong> ${escapeHtml(comic.crossRef.when)}</span>
+                  </div>
+                ` : ''}
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                  <div class="flex items-center gap-2 flex-1 min-w-[170px] max-w-xs">
+                    <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-0.5">
+                      <button type="button" data-action="dec-unit" data-id="${comic.id}"
+                        class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 font-bold transition cursor-pointer">−</button>
+                      <span class="px-2 text-xs font-bold tabular-nums text-slate-800 dark:text-slate-200">
+                        ${prog.currentUnit}/${comic.totalUnits} <span class="font-normal text-slate-500">${escapeHtml(comic.unitLabel)}</span>
+                      </span>
+                      <button type="button" data-action="inc-unit" data-id="${comic.id}"
+                        class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 font-bold transition cursor-pointer">+</button>
+                    </div>
+                    <div class="flex-1 h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden min-w-[40px]">
+                      <div class="h-full ${isDone ? 'bg-emerald-500' : 'bg-indigo-500'} transition-all duration-300" style="width: ${pctUnit}%"></div>
+                    </div>
+                  </div>
+
+                  <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-0.5 text-[11px] font-semibold">
+                    <button type="button" data-action="set-status" data-status="todo" data-id="${comic.id}"
+                      class="px-2 py-1 rounded-lg transition cursor-pointer ${prog.status === 'todo' ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}">
+                      Falta
+                    </button>
+                    <button type="button" data-action="set-status" data-status="reading" data-id="${comic.id}"
+                      class="px-2 py-1 rounded-lg transition cursor-pointer ${prog.status === 'reading' ? 'bg-amber-500 text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}">
+                      Lendo
+                    </button>
+                    <button type="button" data-action="set-status" data-status="done" data-id="${comic.id}"
+                      class="px-2 py-1 rounded-lg transition cursor-pointer ${prog.status === 'done' ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}">
+                      Lida
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            ${isExpanded ? `
+              <div class="px-4 pb-4 pt-3 border-t border-slate-200/80 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-950/40 space-y-3 text-xs">
+                ${comic.alert ? `
+                  <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-800 dark:text-amber-200 leading-relaxed">
+                    <strong>⚠ Importante:</strong> ${escapeHtml(comic.alert)}
+                  </div>
+                ` : ''}
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Edições / Capítulos</div>
+                    <div class="text-slate-700 dark:text-slate-200 leading-relaxed">${escapeHtml(comic.editions)}</div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Encadernados / Volumes</div>
+                    <div class="text-slate-700 dark:text-slate-200 leading-relaxed">${escapeHtml(comic.volumes)}</div>
+                  </div>
+                </div>
+
+                ${comic.note ? `
+                  <p class="text-slate-600 dark:text-slate-300 leading-relaxed">
+                    <strong class="text-slate-800 dark:text-slate-100">Contexto:</strong> ${escapeHtml(comic.note)}
+                  </p>
+                ` : ''}
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <label class="text-slate-500 dark:text-slate-400 font-medium">Definir capítulo/volume exato:</label>
+                  <div class="flex items-center gap-2">
+                    <input type="number" min="0" max="${comic.totalUnits}" value="${prog.currentUnit}"
+                      data-action="input-unit" data-id="${comic.id}"
+                      class="w-20 px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-center focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                    <span class="text-slate-400">de ${comic.totalUnits}</span>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Sua anotação pessoal (salva automaticamente):</label>
+                  <textarea rows="2" data-action="edit-note" data-id="${comic.id}"
+                    placeholder="Ex: Parei na edição #18, edição capa dura Panini, falta baixar anual..."
+                    class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">${escapeHtml(prog.userNote)}</textarea>
+                </div>
+
+                ${comic.isCustom ? `
+                  <div class="flex justify-end">
+                    <button type="button" data-action="delete-custom" data-id="${comic.id}"
+                      class="px-3 py-1.5 rounded-xl text-[11px] font-semibold text-rose-600 dark:text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 transition cursor-pointer">
+                      Remover HQ adicionada
+                    </button>
+                  </div>
+                ` : ''}
+              </div>
+            ` : ''}
+          </article>
+        `;
+      }
+
+      function render() {
+        renderPhasePills();
+
+        const all = getAllComics();
+        const filtered = all.filter(matchesFilters);
+        updateStats(filtered.length);
+
+        const container = document.getElementById('phases-container');
+        const emptyState = document.getElementById('empty-state');
+
+        if (filtered.length === 0) {
+          container.innerHTML = '';
+          emptyState.classList.remove('hidden');
+          return;
+        }
+
+        emptyState.classList.add('hidden');
+
+        const html = PHASES.map(phase => {
+          const items = filtered.filter(c => c.phase === phase.id);
+          if (items.length === 0) return '';
+
+          const totalInPhase = items.length;
+          const doneInPhase = items.filter(c => getItemProgress(c.id).status === 'done').length;
+          const isCollapsed = !!state.collapsedPhases[phase.id];
+
+          return `
+            <section id="phase-${phase.id}" class="space-y-3">
+              <div data-action="toggle-phase" data-phase="${phase.id}"
+                class="cursor-pointer select-none rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-4 py-3.5 flex items-center justify-between gap-3 hover:border-indigo-500/40 transition">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h3 class="font-extrabold text-sm sm:text-base tracking-tight">${escapeHtml(phase.title)}</h3>
+                    <span class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 tabular-nums">
+                      ${doneInPhase}/${totalInPhase}
+                    </span>
+                  </div>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${escapeHtml(phase.subtitle)}</p>
+                </div>
+                <div class="p-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 shrink-0">
+                  <svg class="w-4 h-4 transition-transform duration-200 ${isCollapsed ? '-rotate-90' : ''}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                  </svg>
+                </div>
+              </div>
+
+              ${isCollapsed ? '' : `
+                <div class="space-y-2.5">
+                  ${items.map(renderComicCard).join('')}
+                </div>
+              `}
+            </section>
+          `;
+        }).join('');
+
+        container.innerHTML = html;
+      }
+
+      /**
+       * =========================================================================
+       * AÇÕES DO USUÁRIO
+       * =========================================================================
+       */
+      function setComicStatus(id, newStatus) {
+        const comic = getAllComics().find(c => c.id === id);
+        if (!comic) return;
+        const prog = getItemProgress(id);
+        prog.status = newStatus;
+
+        if (newStatus === 'done') {
+          prog.currentUnit = comic.totalUnits;
+        } else if (newStatus === 'todo' && prog.currentUnit === comic.totalUnits) {
+          prog.currentUnit = 0;
+        }
+        saveState();
+        render();
+      }
+
+      function updateComicUnit(id, newValue) {
+        const comic = getAllComics().find(c => c.id === id);
+        if (!comic) return;
+        const prog = getItemProgress(id);
+        const clamped = Math.max(0, Math.min(comic.totalUnits, Number(newValue) || 0));
+        prog.currentUnit = clamped;
+
+        if (clamped >= comic.totalUnits) {
+          prog.status = 'done';
+        } else if (clamped > 0 && prog.status !== 'reading') {
+          prog.status = 'reading';
+        } else if (clamped === 0 && prog.status === 'done') {
+          prog.status = 'todo';
+        }
+        saveState();
+        render();
+      }
+
+      function jumpToCurrentReading() {
+        const all = getAllComics();
+        const target =
+          all.find(c => getItemProgress(c.id).status === 'reading') ||
+          all.find(c => c.owned && getItemProgress(c.id).status === 'todo');
+
+        if (!target) {
+          showToast('Parabéns! Você concluiu toda a lista de isoladas!');
+          return;
+        }
+
+        if (!matchesFilters(target)) {
+          filters = { search: '', type: 'all', sync: 'all', status: 'all', universe: 'all', phase: 'all' };
+          syncFilterInputs();
+        }
+        state.collapsedPhases[target.phase] = false;
+        state.expanded[target.id] = true;
+        render();
+
+        setTimeout(() => {
+          const el = document.getElementById(`card-${target.id}`);
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            el.classList.add('ring-2', 'ring-indigo-500');
+            setTimeout(() => el.classList.remove('ring-2', 'ring-indigo-500'), 1800);
+          }
+        }, 60);
+      }
+
+      function syncFilterInputs() {
+        document.getElementById('search-input').value = filters.search;
+        document.getElementById('filter-type').value = filters.type;
+        document.getElementById('filter-sync').value = filters.sync;
+        document.getElementById('filter-status').value = filters.status;
+        document.getElementById('filter-universe').value = filters.universe;
+        document.getElementById('btn-clear-search').classList.toggle('hidden', filters.search === '');
+      }
+
+      /**
+       * =========================================================================
+       * BACKUP (EXPORTAR / COPIAR / IMPORTAR COM MIGRAÇÃO DO GUIA ANTIGO)
+       * =========================================================================
+       */
+      function getBackupJsonString() {
+        return JSON.stringify({
+          app: 'Guia de HQs Isoladas & Extras',
+          exportedAt: new Date().toISOString(),
+          version: 3,
+          progress: state.progress,
+          customComics: state.customComics,
+          collapsedPhases: state.collapsedPhases
+        }, null, 2);
+      }
+
+      function exportBackupFile() {
+        try {
+          const blob = new Blob([getBackupJsonString()], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `guia-hqs-isoladas-backup-${new Date().toISOString().slice(0, 10)}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('Backup baixado com sucesso!');
+        } catch (e) {
+          showToast('Erro ao gerar arquivo de backup.');
+        }
+      }
+
+      function copyBackupJson() {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = getBackupJsonString();
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('JSON copiado para a área de transferência!');
+        } catch (e) {
+          showToast('Não foi possível copiar o JSON.');
+        }
+      }
+
+      function importBackupString(rawText) {
+        try {
+          const parsed = JSON.parse(rawText);
+          if (!parsed || typeof parsed !== 'object' || !parsed.progress) {
+            showToast('JSON inválido: estrutura não reconhecida.');
+            return;
+          }
+
+          const validIds = new Set(DEFAULT_COMICS.map(c => c.id));
+          const importedCustom = Array.isArray(parsed.customComics) ? parsed.customComics.map(cc => {
+            const validPhase = PHASES.some(p => p.id === cc.phase) ? cc.phase : 'independentes';
+            return { ...cc, phase: validPhase };
+          }) : [];
+          importedCustom.forEach(cc => validIds.add(cc.id));
+
+          const migratedProgress = {};
+          let migratedCount = 0;
+
+          Object.keys(parsed.progress).forEach(oldId => {
+            const targetId = LEGACY_ID_MAP[oldId] || oldId;
+            if (validIds.has(targetId)) {
+              migratedProgress[targetId] = parsed.progress[oldId];
+              migratedCount++;
+            }
+          });
+
+          state.progress = migratedProgress;
+          state.customComics = importedCustom;
+          state.collapsedPhases = {};
+          saveState();
+          render();
+          closeModal('modal-backup');
+          document.getElementById('import-json-text').value = '';
+          showToast(`Backup restaurado e sincronizado! ${migratedCount} registro(s) aproveitado(s).`);
+        } catch (err) {
+          showToast('Erro ao ler JSON. Verifique o conteúdo.');
+        }
+      }
+
+      /**
+       * =========================================================================
+       * INICIALIZAÇÃO E EVENT LISTENERS
+       * =========================================================================
+       */
+      function populateAddPhaseSelect() {
+        const sel = document.getElementById('add-phase');
+        sel.innerHTML = PHASES.map(p => `<option value="${p.id}">${escapeHtml(p.title)}</option>`).join('');
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        initTheme();
+        loadState();
+        populateAddPhaseSelect();
+        render();
+        initFirebaseSync();
+
+        // Header buttons
+        document.getElementById('btn-theme').addEventListener('click', toggleTheme);
+        document.getElementById('btn-alerts-guide').addEventListener('click', () => openModal('modal-alerts'));
+        document.getElementById('btn-add-hq').addEventListener('click', () => openModal('modal-add'));
+        document.getElementById('btn-backup').addEventListener('click', () => openModal('modal-backup'));
+        document.getElementById('btn-jump-next').addEventListener('click', jumpToCurrentReading);
+
+        // Fechar modais
+        document.querySelectorAll('[data-close-modal]').forEach(btn => {
+          btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal')));
+        });
+
+        ['modal-alerts', 'modal-add', 'modal-backup', 'modal-confirm-reset'].forEach(modalId => {
+          document.getElementById(modalId).addEventListener('click', e => {
+            if (e.target.id === modalId) closeModal(modalId);
+          });
+        });
+
+        // Busca e filtros
+        const searchInput = document.getElementById('search-input');
+        const clearBtn = document.getElementById('btn-clear-search');
+        searchInput.addEventListener('input', e => {
+          filters.search = e.target.value;
+          clearBtn.classList.toggle('hidden', filters.search === '');
+          render();
+        });
+        clearBtn.addEventListener('click', () => {
+          filters.search = '';
+          syncFilterInputs();
+          render();
+        });
+
+        document.getElementById('filter-type').addEventListener('change', e => {
+          filters.type = e.target.value;
+          render();
+        });
+        document.getElementById('filter-sync').addEventListener('change', e => {
+          filters.sync = e.target.value;
+          render();
+        });
+        document.getElementById('filter-status').addEventListener('change', e => {
+          filters.status = e.target.value;
+          render();
+        });
+        document.getElementById('filter-universe').addEventListener('change', e => {
+          filters.universe = e.target.value;
+          render();
+        });
+        document.getElementById('btn-reset-filters').addEventListener('click', () => {
+          filters = { search: '', type: 'all', sync: 'all', status: 'all', universe: 'all', phase: 'all' };
+          syncFilterInputs();
+          render();
+        });
+
+        // Pills de Bloco
+        document.getElementById('phase-pills').addEventListener('click', e => {
+          const btn = e.target.closest('[data-phase-pill]');
+          if (!btn) return;
+          filters.phase = btn.getAttribute('data-phase-pill');
+          render();
+        });
+
+        // Delegação de eventos nos Cards e Blocos
+        const phasesContainer = document.getElementById('phases-container');
+
+        phasesContainer.addEventListener('click', e => {
+          const phaseHeader = e.target.closest('[data-action="toggle-phase"]');
+          if (phaseHeader) {
+            const ph = phaseHeader.getAttribute('data-phase');
+            state.collapsedPhases[ph] = !state.collapsedPhases[ph];
+            saveState();
+            render();
+            return;
+          }
+
+          const actionEl = e.target.closest('[data-action]');
+          if (!actionEl) return;
+
+          const action = actionEl.getAttribute('data-action');
+          const id = actionEl.getAttribute('data-id');
+
+          if (action === 'cycle-status') {
+            const cur = getItemProgress(id).status;
+            const next = cur === 'todo' ? 'reading' : cur === 'reading' ? 'done' : 'todo';
+            setComicStatus(id, next);
+            showToast(next === 'done' ? 'HQ concluída!' : next === 'reading' ? 'Marcada como Lendo!' : 'Voltou para Pendente.');
+          } else if (action === 'set-status') {
+            setComicStatus(id, actionEl.getAttribute('data-status'));
+          } else if (action === 'toggle-verified') {
+            const prog = getItemProgress(id);
+            prog.verified = !prog.verified;
+            saveState();
+            render();
+            showToast(prog.verified ? 'Arquivos marcados como conferidos!' : 'Conferência desmarcada.');
+          } else if (action === 'toggle-expand') {
+            state.expanded[id] = !state.expanded[id];
+            render();
+          } else if (action === 'inc-unit') {
+            const prog = getItemProgress(id);
+            updateComicUnit(id, prog.currentUnit + 1);
+          } else if (action === 'dec-unit') {
+            const prog = getItemProgress(id);
+            updateComicUnit(id, prog.currentUnit - 1);
+          } else if (action === 'delete-custom') {
+            state.customComics = state.customComics.filter(c => c.id !== id);
+            delete state.progress[id];
+            saveState();
+            render();
+            showToast('HQ removida da lista.');
+          }
+        });
+
+        phasesContainer.addEventListener('change', e => {
+          const action = e.target.getAttribute('data-action');
+          const id = e.target.getAttribute('data-id');
+          if (action === 'input-unit') {
+            updateComicUnit(id, e.target.value);
+          }
+        });
+
+        phasesContainer.addEventListener('input', e => {
+          const action = e.target.getAttribute('data-action');
+          const id = e.target.getAttribute('data-id');
+          if (action === 'edit-note') {
+            const prog = getItemProgress(id);
+            prog.userNote = e.target.value;
+            saveState(500);
+          }
+        });
+
+        // Formulário de Adicionar HQ
+        document.getElementById('form-add-hq').addEventListener('submit', e => {
+          e.preventDefault();
+          const title = document.getElementById('add-title').value.trim();
+          if (!title) return;
+
+          const owned = document.getElementById('add-type').value === 'owned';
+          const total = Math.max(1, parseInt(document.getElementById('add-total').value, 10) || 1);
+          const syncList = document.getElementById('add-sync-list').value;
+          const syncWhen = document.getElementById('add-sync-when').value.trim();
+
+          const newComic = {
+            id: 'custom-' + Date.now(),
+            order: owned ? '★' : '+',
+            phase: document.getElementById('add-phase').value,
+            owned,
+            priority: owned ? undefined : 'recomendada',
+            universe: document.getElementById('add-universe').value,
+            title,
+            editions: document.getElementById('add-editions').value.trim() || `${total} capítulo(s)/volume(s)`,
+            volumes: 'Adicionada manualmente',
+            totalUnits: total,
+            unitLabel: total > 1 ? 'cap.' : 'vol.',
+            crossRef: syncList ? { list: syncList, when: syncWhen || 'Encaixe personalizado' } : undefined,
+            note: document.getElementById('add-note').value.trim(),
+            isCustom: true
+          };
+
+          state.customComics.push(newComic);
+          saveState();
+          render();
+          e.target.reset();
+          closeModal('modal-add');
+          showToast('HQ adicionada à sua lista!');
+        });
+
+        // Backup e Reset
+        document.getElementById('btn-export-file').addEventListener('click', exportBackupFile);
+        document.getElementById('btn-copy-json').addEventListener('click', copyBackupJson);
+        document.getElementById('btn-import-text').addEventListener('click', () => {
+          const text = document.getElementById('import-json-text').value.trim();
+          if (!text) {
+            showToast('Cole um JSON antes de restaurar.');
+            return;
+          }
+          importBackupString(text);
+        });
+
+        document.getElementById('import-file-input').addEventListener('change', e => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = ev => importBackupString(ev.target.result);
+          reader.onerror = () => showToast('Erro ao ler o arquivo selecionado.');
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        document.getElementById('btn-ask-reset').addEventListener('click', () => {
+          closeModal('modal-backup');
+          openModal('modal-confirm-reset');
+        });
+
+        document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+          state = { progress: {}, customComics: [], expanded: {}, collapsedPhases: {} };
+          initDefaultProgress();
+          saveState();
+          render();
+          closeModal('modal-confirm-reset');
+          showToast('Progresso restaurado ao padrão em todos os dispositivos.');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
