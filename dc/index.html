@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DC Universe — Tracker de Sagas</title>
 
-  <!-- Favicon SVG embutido (emblema DC no mesmo estilo Opção 1) -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230476f2'/%3E%3Cstop offset='100%25' stop-color='%23024ea2'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='white' stroke-opacity='0.35' stroke-width='2.5'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-weight='900' font-size='24' letter-spacing='-1' fill='white'%3EDC%3C/text%3E%3C/svg%3E" />
+  <!-- Favicon SVG embutido (emblema DC no estilo Opção 1) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%232563eb'/%3E%3Cstop offset='100%25' stop-color='%231e40af'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='white' stroke-opacity='0.35' stroke-width='2.5'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-weight='900' font-size='24' letter-spacing='-1' fill='white'%3EDC%3C/text%3E%3C/svg%3E" />
 
   <!-- Firebase SDK (Compat) para sincronização em nuvem -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -14,45 +14,84 @@
 
   <style>
     /* =========================================================================
-       DESIGN TOKENS & BASE
+       DESIGN TOKENS & TEMAS (ESCURO PADRÃO + MODO CLARO)
     ========================================================================= */
     :root {
-      --bg-base: #090d16;
-      --bg-surface: #111827;
-      --bg-elevated: #161f33;
-      --bg-hover: #1b263d;
-      --border: #1f2937;
-      --border-strong: #334155;
+      --bg-base: #070b14;
+      --bg-surface: #0f1626;
+      --bg-elevated: #162035;
+      --bg-hover: #1d2a45;
+      --border: #1e2c47;
+      --border-strong: #2d4166;
 
       --text-primary: #f1f5f9;
       --text-secondary: #94a3b8;
       --text-muted: #64748b;
 
-      --dc-blue: #0476f2;
-      --dc-blue-soft: rgba(4, 118, 242, 0.16);
-      --dc-blue-border: rgba(4, 118, 242, 0.45);
+      /* Identidade DC Comics */
+      --dc-blue: #2563eb;
+      --dc-blue-bright: #3b82f6;
+      --dc-blue-soft: rgba(37, 99, 235, 0.16);
+      --dc-blue-border: rgba(59, 130, 246, 0.45);
 
+      /* Níveis de Sagas */
       --crisis-gold: #f59e0b;
       --crisis-gold-soft: rgba(245, 158, 11, 0.15);
-      --crisis-gold-border: rgba(245, 158, 11, 0.4);
+      --crisis-gold-border: rgba(245, 158, 11, 0.42);
 
       --sky-cyan: #38bdf8;
       --sky-cyan-soft: rgba(56, 189, 248, 0.14);
-      --sky-cyan-border: rgba(56, 189, 248, 0.35);
+      --sky-cyan-border: rgba(56, 189, 248, 0.36);
 
       --emerald: #10b981;
       --emerald-soft: rgba(16, 185, 129, 0.15);
       --emerald-border: rgba(16, 185, 129, 0.4);
 
       --danger: #ef4444;
-      --danger-soft: rgba(239, 68, 68, 0.15);
+      --danger-soft: rgba(239, 68, 68, 0.16);
 
       --radius-sm: 8px;
       --radius-md: 12px;
       --radius-lg: 16px;
       --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.25);
-      --shadow-modal: 0 24px 60px rgba(0, 0, 0, 0.6);
+      --shadow-modal: 0 24px 60px rgba(0, 0, 0, 0.65);
+      --topbar-bg: rgba(15, 22, 38, 0.94);
       --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    html.light {
+      color-scheme: light;
+      --bg-base: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-elevated: #f8fafc;
+      --bg-hover: #e2e8f0;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --dc-blue: #2563eb;
+      --dc-blue-bright: #1d4ed8;
+      --dc-blue-soft: rgba(37, 99, 235, 0.1);
+      --dc-blue-border: rgba(37, 99, 235, 0.35);
+
+      --crisis-gold: #d97706;
+      --crisis-gold-soft: rgba(217, 119, 6, 0.12);
+      --crisis-gold-border: rgba(217, 119, 6, 0.35);
+
+      --sky-cyan: #0284c7;
+      --sky-cyan-soft: rgba(2, 132, 199, 0.1);
+      --sky-cyan-border: rgba(2, 132, 199, 0.3);
+
+      --emerald: #059669;
+      --emerald-soft: rgba(5, 150, 105, 0.12);
+      --emerald-border: rgba(5, 150, 105, 0.35);
+
+      --shadow-card: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --shadow-modal: 0 24px 60px rgba(15, 23, 42, 0.22);
+      --topbar-bg: rgba(255, 255, 255, 0.94);
     }
 
     *, *::before, *::after {
@@ -70,13 +109,14 @@
       font-family: var(--font-sans);
       background-color: var(--bg-base);
       background-image:
-        radial-gradient(ellipse 80% 45% at 50% -15%, rgba(4, 118, 242, 0.14), transparent),
+        radial-gradient(ellipse 80% 45% at 50% -15%, rgba(37, 99, 235, 0.15), transparent),
         radial-gradient(ellipse 50% 35% at 95% 10%, rgba(245, 158, 11, 0.06), transparent);
       color: var(--text-primary);
       min-height: 100vh;
       line-height: 1.5;
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     button, input, select, textarea {
@@ -90,7 +130,6 @@
       background: none;
     }
 
-    /* Custom Scrollbar */
     ::-webkit-scrollbar {
       width: 8px;
       height: 8px;
@@ -99,11 +138,11 @@
       background: transparent;
     }
     ::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.22);
+      background: rgba(148, 163, 184, 0.25);
       border-radius: 999px;
     }
     ::-webkit-scrollbar-thumb:hover {
-      background: rgba(148, 163, 184, 0.4);
+      background: rgba(148, 163, 184, 0.45);
     }
 
     .hidden {
@@ -111,7 +150,7 @@
     }
 
     /* =========================================================================
-       LAYOUT PRINCIPAL (SIDEBAR STICKY DESKTOP + BARRA HORIZONTAL MOBILE/TABLET)
+       LAYOUT PRINCIPAL (SIDEBAR STICKY DESKTOP + TOPBAR MOBILE/TABLET)
     ========================================================================= */
     .app-shell {
       display: flex;
@@ -119,9 +158,8 @@
       width: 100%;
     }
 
-    /* Sidebar Desktop */
     .sidebar {
-      width: 300px;
+      width: 304px;
       flex-shrink: 0;
       background: var(--bg-surface);
       border-right: 1px solid var(--border);
@@ -145,9 +183,9 @@
       width: 42px;
       height: 42px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #0476f2 0%, #024ea2 100%);
-      border: 2px solid rgba(255, 255, 255, 0.18);
-      box-shadow: 0 0 20px rgba(4, 118, 242, 0.35);
+      background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 0 22px rgba(37, 99, 235, 0.42);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -166,7 +204,7 @@
     }
 
     .brand-text p {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--text-secondary);
       margin-top: 2px;
     }
@@ -190,7 +228,7 @@
       transition: all 0.16s ease;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
 
     .phase-btn:hover {
@@ -225,7 +263,7 @@
       white-space: nowrap;
       padding: 2px 6px;
       border-radius: 6px;
-      background: rgba(255, 255, 255, 0.05);
+      background: rgba(148, 163, 184, 0.12);
     }
 
     .phase-btn.done .phase-btn-count {
@@ -237,7 +275,7 @@
       width: 100%;
       height: 4px;
       border-radius: 999px;
-      background: rgba(148, 163, 184, 0.14);
+      background: rgba(148, 163, 184, 0.18);
       overflow: hidden;
     }
 
@@ -288,11 +326,11 @@
     }
 
     .btn-side.primary:hover {
-      background: #1a85fa;
+      background: var(--dc-blue-bright);
     }
 
     .btn-side.danger {
-      color: #fca5a5;
+      color: #ef4444;
     }
 
     .btn-side.danger:hover {
@@ -319,10 +357,10 @@
       padding: 20px 24px 64px;
     }
 
-    /* Mobile/Tablet Top Brand + Horizontal Phase Bar */
+    /* Mobile / Tablet Topbar */
     .mobile-topbar {
       display: none;
-      background: rgba(17, 24, 39, 0.94);
+      background: var(--topbar-bg);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
       position: sticky;
@@ -468,7 +506,7 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 10px 15px;
+      padding: 10px 16px;
       border-radius: var(--radius-md);
       font-size: 13px;
       font-weight: 700;
@@ -476,9 +514,9 @@
     }
 
     .btn-cta.blue {
-      background: linear-gradient(135deg, #0476f2 0%, #0360c9 100%);
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
       color: #fff;
-      box-shadow: 0 4px 14px rgba(4, 118, 242, 0.3);
+      box-shadow: 0 4px 16px rgba(37, 99, 235, 0.35);
     }
 
     .btn-cta.blue:hover {
@@ -490,6 +528,7 @@
       background: var(--bg-surface);
       border: 1px solid var(--border);
       color: var(--text-primary);
+      padding: 10px 13px;
     }
 
     .btn-cta.ghost:hover {
@@ -513,6 +552,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+      box-shadow: var(--shadow-card);
       transition: all 0.16s ease;
     }
 
@@ -546,10 +586,11 @@
       display: flex;
       align-items: baseline;
       gap: 6px;
+      flex-wrap: wrap;
     }
 
     .stat-value small {
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
       color: var(--text-secondary);
     }
@@ -558,7 +599,7 @@
       width: 100%;
       height: 6px;
       border-radius: 999px;
-      background: rgba(148, 163, 184, 0.14);
+      background: rgba(148, 163, 184, 0.16);
       overflow: hidden;
     }
 
@@ -568,8 +609,9 @@
       transition: width 0.3s ease;
     }
 
-    .fill-blue { background: linear-gradient(90deg, #0476f2, #38bdf8); }
+    .fill-blue { background: linear-gradient(90deg, #2563eb, #38bdf8); }
     .fill-gold { background: linear-gradient(90deg, #d97706, #f59e0b); }
+    .fill-cyan { background: linear-gradient(90deg, #0284c7, #38bdf8); }
     .fill-emerald { background: linear-gradient(90deg, #059669, #10b981); }
 
     /* =========================================================================
@@ -584,6 +626,7 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
+      box-shadow: var(--shadow-card);
     }
 
     .search-box {
@@ -614,7 +657,7 @@
     .search-input:focus {
       outline: none;
       border-color: var(--dc-blue);
-      box-shadow: 0 0 0 3px rgba(4, 118, 242, 0.18);
+      box-shadow: 0 0 0 3px var(--dc-blue-soft);
     }
 
     .search-clear {
@@ -639,8 +682,7 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
 
     .segmented-group {
@@ -654,7 +696,7 @@
     }
 
     .seg-btn {
-      padding: 6px 11px;
+      padding: 6px 10px;
       border-radius: 8px;
       font-size: 12px;
       font-weight: 600;
@@ -669,12 +711,12 @@
     .seg-btn.active {
       background: var(--bg-elevated);
       color: var(--text-primary);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
     }
 
     .seg-btn.active.gold {
       background: var(--crisis-gold-soft);
-      color: #fbbf24;
+      color: var(--crisis-gold);
     }
 
     .seg-btn.active.cyan {
@@ -684,12 +726,12 @@
 
     .seg-btn.active.blue {
       background: var(--dc-blue-soft);
-      color: #60a5fa;
+      color: var(--sky-cyan);
     }
 
     .seg-btn.active.emerald {
       background: var(--emerald-soft);
-      color: #34d399;
+      color: var(--emerald);
     }
 
     /* =========================================================================
@@ -735,6 +777,7 @@
       border: 1px solid var(--border);
       border-left: 3px solid var(--border-strong);
       border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
       transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
       overflow: hidden;
     }
@@ -750,13 +793,12 @@
     .saga-card.status-reading {
       border-color: var(--dc-blue-border);
       border-left-color: var(--dc-blue);
-      background: linear-gradient(180deg, rgba(4, 118, 242, 0.06) 0%, var(--bg-surface) 100%);
-      box-shadow: 0 0 0 1px rgba(4, 118, 242, 0.15);
+      box-shadow: 0 0 0 1px var(--dc-blue-soft);
     }
 
     .saga-card.status-done {
       border-left-color: var(--emerald);
-      background: rgba(17, 24, 39, 0.65);
+      opacity: 0.9;
     }
 
     .saga-card.highlight-pulse {
@@ -765,9 +807,9 @@
     }
 
     @keyframes cardPulse {
-      0% { box-shadow: 0 0 0 0 rgba(4, 118, 242, 0.75); }
-      50% { box-shadow: 0 0 0 8px rgba(4, 118, 242, 0.18); }
-      100% { box-shadow: 0 0 0 0 rgba(4, 118, 242, 0); }
+      0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.75); }
+      50% { box-shadow: 0 0 0 8px rgba(37, 99, 235, 0.2); }
+      100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
     }
 
     .saga-main {
@@ -810,7 +852,7 @@
 
     .badge.core {
       background: var(--crisis-gold-soft);
-      color: #fbbf24;
+      color: var(--crisis-gold);
       border: 1px solid var(--crisis-gold-border);
     }
 
@@ -821,23 +863,23 @@
     }
 
     .badge.subcount {
-      background: rgba(148, 163, 184, 0.12);
+      background: rgba(148, 163, 184, 0.14);
       color: var(--text-secondary);
       font-variant-numeric: tabular-nums;
     }
 
     .badge.format {
       background: var(--dc-blue-soft);
-      color: #93c5fd;
+      color: var(--sky-cyan);
     }
 
     .badge.note-pill {
-      background: rgba(168, 85, 247, 0.16);
-      color: #d8b4fe;
+      background: var(--crisis-gold-soft);
+      color: var(--crisis-gold);
     }
 
     .badge.issues-pill {
-      background: rgba(255, 255, 255, 0.06);
+      background: rgba(148, 163, 184, 0.1);
       color: var(--text-secondary);
       font-variant-numeric: tabular-nums;
     }
@@ -853,7 +895,7 @@
     .saga-card.status-done .saga-title {
       color: var(--text-secondary);
       text-decoration: line-through;
-      text-decoration-color: rgba(16, 185, 129, 0.6);
+      text-decoration-color: rgba(16, 185, 129, 0.65);
     }
 
     .saga-desc {
@@ -896,12 +938,12 @@
     .status-pill-btn.active-reading {
       background: var(--dc-blue);
       color: #fff;
-      box-shadow: 0 2px 8px rgba(4, 118, 242, 0.35);
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
     }
 
     .status-pill-btn.active-done {
       background: var(--emerald);
-      color: #042f2e;
+      color: #fff;
       box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
     }
 
@@ -914,8 +956,8 @@
       gap: 10px;
       padding: 10px 12px;
       border-radius: var(--radius-md);
-      background: rgba(4, 118, 242, 0.08);
-      border: 1px solid rgba(4, 118, 242, 0.22);
+      background: var(--dc-blue-soft);
+      border: 1px solid var(--dc-blue-border);
     }
 
     .issue-stepper {
@@ -948,7 +990,7 @@
     }
 
     .issue-num-input {
-      width: 52px;
+      width: 54px;
       padding: 4px 6px;
       border-radius: 7px;
       background: var(--bg-base);
@@ -976,7 +1018,7 @@
       flex: 1;
       height: 6px;
       border-radius: 999px;
-      background: rgba(148, 163, 184, 0.18);
+      background: rgba(148, 163, 184, 0.22);
       overflow: hidden;
     }
 
@@ -1041,6 +1083,26 @@
       margin-bottom: 8px;
     }
 
+    /* Guia Especial de Leitura (ex: Fourth World Volumes Separados + Omnibus) */
+    .reading-tip-box {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--dc-blue-soft);
+      border: 1px solid var(--dc-blue-border);
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--text-primary);
+    }
+
+    .reading-tip-box strong {
+      color: var(--sky-cyan);
+      display: block;
+      margin-bottom: 4px;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
     /* Sub-Arcs Checklist */
     .subarcs-list {
       display: flex;
@@ -1079,7 +1141,7 @@
     .subarc-item.checked .subarc-checkbox {
       background: var(--emerald);
       border-color: var(--emerald);
-      color: #042f2e;
+      color: #fff;
     }
 
     .subarc-tier-dot {
@@ -1136,7 +1198,7 @@
     .chip-btn.active {
       background: var(--dc-blue-soft);
       border-color: var(--dc-blue-border);
-      color: #93c5fd;
+      color: var(--sky-cyan);
     }
 
     /* Notes Textarea */
@@ -1165,7 +1227,7 @@
       justify-content: space-between;
       gap: 8px;
       padding-top: 6px;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      border-top: 1px solid var(--border);
     }
 
     .btn-subtle {
@@ -1190,7 +1252,7 @@
     .btn-subtle.emerald:hover {
       background: var(--emerald-soft);
       border-color: var(--emerald-border);
-      color: #34d399;
+      color: var(--emerald);
     }
 
     /* Empty State */
@@ -1215,7 +1277,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(3, 6, 12, 0.78);
+      background: rgba(5, 8, 18, 0.78);
       backdrop-filter: blur(4px);
       z-index: 60;
       display: flex;
@@ -1226,7 +1288,7 @@
 
     .modal-box {
       width: 100%;
-      max-width: 480px;
+      max-width: 490px;
       background: var(--bg-surface);
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-lg);
@@ -1335,7 +1397,7 @@
       border-radius: 12px;
       font-size: 13px;
       font-weight: 600;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1414,11 +1476,11 @@
         <div class="dc-emblem" aria-hidden="true">DC</div>
         <div class="brand-text">
           <h1>DC Universe</h1>
-          <p>Tracker de Sagas</p>
+          <p>Tracker de Sagas (1970–2026)</p>
         </div>
       </div>
 
-      <nav id="phaseNavDesktop" class="phase-nav-desktop" aria-label="Fases da DC"></nav>
+      <nav id="phaseNavDesktop" class="phase-nav-desktop" aria-label="Fases da DC Comics"></nav>
 
       <div class="sidebar-footer">
         <button id="btnAddSagaDesktop" type="button" class="btn-side primary full">
@@ -1467,7 +1529,7 @@
             </button>
           </div>
         </div>
-        <div id="phaseBarMobile" class="phase-bar-mobile" aria-label="Fases da DC"></div>
+        <div id="phaseBarMobile" class="phase-bar-mobile" aria-label="Fases da DC Comics"></div>
       </div>
 
       <div class="main-inner">
@@ -1475,13 +1537,18 @@
         <header class="dashboard-header">
           <div class="header-title-group">
             <h2 id="activeViewTitle">Todas as Fases</h2>
-            <p id="activeViewSubtitle">Cronologia de Sagas DC Comics (1985–2026)</p>
+            <p id="activeViewSubtitle">Cronologia de Sagas e Eventos da DC Comics (1970–2026)</p>
           </div>
           <div class="header-cta-group">
             <span id="syncBadge" class="sync-pill" title="Status da sincronização em nuvem">
               <span id="syncDot" class="sync-dot connecting"></span>
               <span id="syncText">Conectando...</span>
             </span>
+            <button id="btnThemeToggle" type="button" class="btn-cta ghost" title="Alternar tema claro/escuro" aria-label="Alternar tema">
+              <svg id="themeIconSun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+              <svg id="themeIconMoon" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+              <span id="themeToggleLabel">Claro</span>
+            </button>
             <button id="btnWhereLeftOff" type="button" class="btn-cta blue">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
               Onde Parei
@@ -1498,7 +1565,7 @@
             </div>
             <div class="stat-value">
               <span id="statOverallDone">0</span>
-              <small id="statOverallTotal">/ 69 sagas</small>
+              <small id="statOverallTotal">/ 70 sagas</small>
             </div>
             <div class="stat-bar">
               <div id="statOverallBar" class="stat-bar-fill fill-blue" style="width:0%"></div>
@@ -1519,31 +1586,31 @@
             </div>
           </div>
 
+          <div class="stat-card">
+            <div class="stat-label">
+              <span style="color:var(--sky-cyan);">○ Enriquecimento</span>
+              <span id="statBonusPct" style="color:var(--sky-cyan);">0%</span>
+            </div>
+            <div class="stat-value">
+              <span id="statBonusDone">0</span>
+              <small id="statBonusTotal">/ 0 extras</small>
+            </div>
+            <div class="stat-bar">
+              <div id="statBonusBar" class="stat-bar-fill fill-cyan" style="width:0%"></div>
+            </div>
+          </div>
+
           <div id="statReadingCard" class="stat-card clickable" title="Clique para filtrar por Lendo Agora">
             <div class="stat-label">
               <span>Lendo Agora</span>
               <span style="color:var(--dc-blue);font-size:10px;">Filtrar →</span>
             </div>
-            <div class="stat-value" style="color:#60a5fa;">
+            <div class="stat-value" style="color:var(--dc-blue);">
               <span id="statReadingCount">0</span>
-              <small>ativas</small>
+              <small id="statIssuesInline">· 0 ed.</small>
             </div>
             <div class="stat-bar">
               <div id="statReadingBar" class="stat-bar-fill fill-blue" style="width:0%"></div>
-            </div>
-          </div>
-
-          <div class="stat-card">
-            <div class="stat-label">
-              <span>Edições Lidas</span>
-              <span style="color:var(--emerald);">Estimativa</span>
-            </div>
-            <div class="stat-value" style="color:#34d399;">
-              <span id="statIssuesRead">0</span>
-              <small id="statIssuesTotal">/ 0 ed.</small>
-            </div>
-            <div class="stat-bar">
-              <div id="statIssuesBar" class="stat-bar-fill fill-emerald" style="width:0%"></div>
             </div>
           </div>
         </section>
@@ -1552,21 +1619,19 @@
         <section class="filter-panel" aria-label="Busca e Filtros">
           <div class="search-box">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input id="searchInput" type="text" class="search-input" placeholder="Buscar por título, sub-arco, ano, descrição ou suas anotações..." />
+            <input id="searchInput" type="text" class="search-input" placeholder="Buscar saga, personagem, sub-arco ou anotação (ex: Fourth World, Crisis, Darkseid, Lantern)..." />
             <button id="clearSearchBtn" type="button" class="search-clear hidden" aria-label="Limpar busca">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
             </button>
           </div>
 
           <div class="filter-rows">
-            <!-- Filtro de Nível -->
             <div class="segmented-group" role="group" aria-label="Filtrar por nível">
               <button type="button" class="seg-btn" data-tier="all">Todas</button>
               <button type="button" class="seg-btn gold" data-tier="core">★ Espinha Dorsal</button>
               <button type="button" class="seg-btn cyan" data-tier="bonus">○ Enriquecimento</button>
             </div>
 
-            <!-- Filtro de Status -->
             <div class="segmented-group" role="group" aria-label="Filtrar por status">
               <button type="button" class="seg-btn" data-status="all">Todos</button>
               <button type="button" class="seg-btn" data-status="pending">Pendentes</button>
@@ -1588,7 +1653,7 @@
   <div id="addSagaModal" class="modal-backdrop hidden">
     <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="addSagaTitle">
       <div class="modal-header">
-        <h3 id="addSagaTitle">Adicionar Saga</h3>
+        <h3 id="addSagaTitle">Adicionar Saga DC</h3>
         <button type="button" class="icon-btn" data-close-modal="addSagaModal" aria-label="Fechar">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
@@ -1600,7 +1665,7 @@
         </div>
         <div class="form-group">
           <label for="newSagaTitle">Título da Saga</label>
-          <input id="newSagaTitle" type="text" class="form-control" placeholder="Ex: Jack Kirby's Fourth World (1970–1973)" required />
+          <input id="newSagaTitle" type="text" class="form-control" placeholder="Ex: Batman: No Man's Land (1999) (LoCG: 100 ed.)" required />
         </div>
         <div class="form-row-2">
           <div class="form-group">
@@ -1617,7 +1682,7 @@
         </div>
         <div class="form-group">
           <label for="newSagaDesc">Descrição / Contexto</label>
-          <textarea id="newSagaDesc" class="form-control" rows="3" placeholder="Breve resumo do papel desta saga na cronologia..."></textarea>
+          <textarea id="newSagaDesc" class="form-control" rows="3" placeholder="Breve resumo do papel desta saga na cronologia DC..."></textarea>
         </div>
         <div class="modal-actions">
           <button type="button" class="btn-side" data-close-modal="addSagaModal">Cancelar</button>
@@ -1640,7 +1705,7 @@
       </div>
 
       <div id="txtDropzone" class="dropzone" tabindex="0">
-        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#0476f2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="margin:0 auto;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg>
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="margin:0 auto;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg>
         <p>Clique ou arraste um novo DC.txt aqui</p>
         <small>Seu progresso, sub-arcos, edições e notas serão preservados e sincronizados na nuvem.</small>
       </div>
@@ -1648,7 +1713,7 @@
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;">
         <button id="btnExportJsonModal" type="button" class="btn-side">Exportar Backup (.json)</button>
         <button id="btnImportJsonModal" type="button" class="btn-side">Restaurar Backup (.json)</button>
-        <button id="btnRestoreDefaultTxt" type="button" class="btn-side full">Restaurar DC.txt Padrão Embutido</button>
+        <button id="btnRestoreDefaultTxt" type="button" class="btn-side full">Restaurar Lista DC Padrão (8 Fases)</button>
         <button id="btnResetModal" type="button" class="btn-side danger full">Resetar Todo o Progresso</button>
       </div>
     </div>
@@ -1712,9 +1777,13 @@
       }
 
       /* =====================================================================
-         DATASET EMBUTIDO (DC.txt EXATO — 7 FASES, 69 SAGAS)
+         DATASET EMBUTIDO (8 FASES, 70 SAGAS — FASE 0 FOURTH WORLD + FASES 1 A 7)
       ===================================================================== */
-      const DEFAULT_DC_TXT = `Fase 1: Fundação Pós-Crise (1985–1991)
+      const DEFAULT_DC_TXT = `Fase 0: Prólogo Pré-Crise (1970–1973)
+
+○ Jack Kirby's Fourth World (1970–1973): Vol. 1: Superman's Pal Jimmy Olsen (#133–139, #141–148) (15 ed.) → Vol. 2: New Gods (#1–11) (11 ed.) → Vol. 3: The Forever People (#1–11) (11 ed.) → Vol. 4: Mister Miracle (#1–18) (18 ed.) — Base cósmica pré-Crise criada por Jack Kirby: origem de Darkseid, Novos Deuses, Nova Gênese, Apokolips, Senhor Milagre e Equação Antivida. (Os 55 capítulos das 4 séries fecham 57 em compilados que incluem 'Even Gods Must Die' e 'The Hunger Dogs'.)
+
+Fase 1: Fundação Pós-Crise (1985–1991)
 
 ★ Crisis on Infinite Earths (1985) (LoCG: 63 ed.) — Reinicia a DC e funde o Multiverso em uma única Terra.
 ○ Watchmen (1986) (minissérie: 12 ed.) — Obra fechada essencial para o futuro encontro em Doomsday Clock.
@@ -1805,10 +1874,18 @@ Fase 7: DC All In, Universo Absolute e Next Level (2024–2026)
 ○ Desdobramentos de 2026: Reign of the Superboys (LoCG: 20 ed.), Kingdom of Zod (LoCG: 10 ed.) e Batman: Bad Seeds (LoCG: 26 ed.).`;
 
       const STORAGE_KEY = 'dc_sagas_tracker_v1';
-      const FORMAT_OPTIONS = ['LoCG Completo', 'Núcleo / Minissérie', 'Encadernado', 'Outro'];
+      const THEME_KEY = 'dc_sagas_tracker_theme_v1';
+      const FORMAT_OPTIONS = ['LoCG Completo', 'Minissérie / Núcleo', 'Encadernado / Omnibus', 'Volumes Separados', 'DC Universe Infinite'];
+
+      const SPECIAL_SAGA_META = {
+        'jack kirby s fourth world': {
+          defaultFormat: 'Volumes Separados',
+          readingTip: "Volumes separados por série (Cenário A). Como cada arquivo traz uma série completa em ordem sequencial, ler cada volume inteiro na ordem Vol. 1 (Jimmy Olsen) → Vol. 2 (New Gods) → Vol. 3 (Forever People) → Vol. 4 (Mister Miracle) funciona muito bem. Opcional para intercalar por blocos (estilo Omnibus): Bloco 1 (JO #133–139, FP #1–3, NG #1–3, MM #1–3) → Bloco 2 (JO #141–145, FP #4–6, NG #4–6, MM #4–6) → Bloco 3 (JO #146–148, FP #7–10, NG #7–10, MM #7–9) → Bloco 4 (FP #11, NG #11, MM #10–18)."
+        }
+      };
 
       /* =====================================================================
-         UTILITÁRIOS
+         UTILITÁRIOS & TEMA
       ===================================================================== */
       function escapeHtml(str) {
         return String(str ?? '')
@@ -1828,21 +1905,35 @@ Fase 7: DC All In, Universo Absolute e Next Level (2024–2026)
           .trim();
       }
 
-      /* =====================================================================
-         PARSER INTELIGENTE DE DC.txt (PAREN-AWARE + SUB-ARCOS + EDIÇÕES)
-      ===================================================================== */
-
-      function splitTitleAndDesc(line) {
-        let depth = 0;
-        for (let i = 0; i < line.length; i++) {
-          const ch = line[i];
-          if (ch === '(') depth++;
-          else if (ch === ')') depth = Math.max(0, depth - 1);
-          else if (depth === 0 && line.slice(i, i + 3) === ' — ') {
-            return [line.slice(0, i).trim(), line.slice(i + 3).trim()];
-          }
+      function getSpecialMeta(saga) {
+        for (const key of Object.keys(SPECIAL_SAGA_META)) {
+          if (saga.normKey.startsWith(key)) return SPECIAL_SAGA_META[key];
         }
-        return [line.trim(), ''];
+        return null;
+      }
+
+      function initTheme() {
+        try {
+          const saved = localStorage.getItem(THEME_KEY);
+          const isLight = saved === 'light';
+          document.documentElement.classList.toggle('light', isLight);
+          updateThemeIcons(isLight);
+        } catch (e) {}
+      }
+
+      function updateThemeIcons(isLight) {
+        const sun = document.getElementById('themeIconSun');
+        const moon = document.getElementById('themeIconMoon');
+        const label = document.getElementById('themeToggleLabel');
+        if (sun) sun.classList.toggle('hidden', isLight);
+        if (moon) moon.classList.toggle('hidden', !isLight);
+        if (label) label.textContent = isLight ? 'Escuro' : 'Claro';
+      }
+
+      function toggleTheme() {
+        const isLight = document.documentElement.classList.toggle('light');
+        try { localStorage.setItem(THEME_KEY, isLight ? 'light' : 'dark'); } catch (e) {}
+        updateThemeIcons(isLight);
       }
 
       function extractIssueCount(text) {
@@ -1854,10 +1945,52 @@ Fase 7: DC All In, Universo Absolute e Next Level (2024–2026)
         if (edMatch) {
           return parseInt(edMatch[1], 10);
         }
-        if (/\b(especial|graphic novel|JL\s*#\d+|#\d+)\b/i.test(text)) {
+        if (/\b(especial|graphic novel|one-shot|#\d+)\b/i.test(text)) {
           return 1;
         }
         return 0;
+      }
+
+      /* =====================================================================
+         PARSER INTELIGENTE DE DC.TXT (SUB-ARCOS, VOLUMES E LISTAS COMPOSTAS)
+      ===================================================================== */
+      function splitTitleAndDesc(line) {
+        let parenDepth = 0;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '(') parenDepth++;
+          else if (ch === ')') parenDepth = Math.max(0, parenDepth - 1);
+          else if (parenDepth === 0 && line.slice(i, i + 3) === ' — ') {
+            return [line.slice(0, i).trim(), line.slice(i + 3).trim()];
+          }
+        }
+        return [line.trim(), ''];
+      }
+
+      function splitCommaAndEOutsideParens(text) {
+        const parts = [];
+        let depth = 0;
+        let current = '';
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          if (ch === '(') depth++;
+          else if (ch === ')') depth = Math.max(0, depth - 1);
+
+          if (depth === 0 && ch === ',') {
+            if (current.trim()) parts.push(current.trim());
+            current = '';
+            continue;
+          }
+          if (depth === 0 && text.slice(i, i + 3) === ' e ') {
+            if (current.trim()) parts.push(current.trim());
+            current = '';
+            i += 2;
+            continue;
+          }
+          current += ch;
+        }
+        if (current.trim()) parts.push(current.trim());
+        return parts;
       }
 
       function extractSubArcs(titlePart, parentTier) {
@@ -1875,6 +2008,7 @@ Fase 7: DC All In, Universo Absolute e Next Level (2024–2026)
             clean = clean.slice(1).trim();
           }
           clean = clean.replace(/\.$/, '').trim();
+          if (!clean) return;
           const issues = extractIssueCount(clean);
           subArcs.push({
             id: 'sub_' + normalizeTitleKey(clean).slice(0, 40) + '_' + subArcs.length,
@@ -1886,38 +2020,43 @@ Fase 7: DC All In, Universo Absolute e Next Level (2024–2026)
 
         let currentTier = parentTier;
 
-        for (const seg of arrowSegments) {
+        for (let sIdx = 0; sIdx < arrowSegments.length; sIdx++) {
+          let seg = arrowSegments[sIdx];
           let segTier = currentTier;
-          let cleanSeg = seg;
-          if (cleanSeg.startsWith('★')) {
+          if (seg.startsWith('★')) {
             segTier = 'core';
-            cleanSeg = cleanSeg.slice(1).trim();
-          } else if (cleanSeg.startsWith('○')) {
+            seg = seg.slice(1).trim();
+          } else if (seg.startsWith('○')) {
             segTier = 'bonus';
-            cleanSeg = cleanSeg.slice(1).trim();
+            seg = seg.slice(1).trim();
           }
 
-          if (/^(Countdown to Infinite Crisis|Desdobramentos de \d{4})/i.test(cleanSeg) && cleanSeg.includes(':')) {
-            const colonIdx = cleanSeg.indexOf(':');
-            const listPart = cleanSeg.slice(colonIdx + 1).trim();
-            const items = splitByCommaAndE(listPart);
-            if (items.length >= 2) {
-              items.forEach(item => pushSub(item, segTier));
+          const headerColonMatch = seg.match(/^([^:]+?\(\d{4}[^)]*\)):\s*(.+)$/);
+          if (headerColonMatch) {
+            const afterColon = headerColonMatch[2].trim();
+            const listItems = splitCommaAndEOutsideParens(afterColon);
+            if (listItems.length >= 2) {
+              listItems.forEach(item => pushSub(item, segTier));
+              continue;
+            } else if (arrowSegments.length > 1) {
+              pushSub(afterColon, segTier);
               continue;
             }
           }
 
-          if (arrowSegments.length === 1 && /\s&\s/.test(cleanSeg)) {
-            const ampersandIdx = cleanSeg.indexOf(' & ');
-            const left = cleanSeg.slice(0, ampersandIdx).trim();
-            const right = cleanSeg.slice(ampersandIdx + 3).trim();
-
-            if (/Batman:\s*Year One/i.test(left) && /Dark Knight Returns/i.test(right)) {
-              pushSub('Batman: Year One (1986) (4 ed.)', segTier);
-              pushSub('The Dark Knight Returns (1986) (4 ed.)', segTier);
+          if (arrowSegments.length === 1 && /^Desdobramentos[^:]*:\s*/i.test(seg)) {
+            const rest = seg.replace(/^Desdobramentos[^:]*:\s*/i, '').trim();
+            const listItems = splitCommaAndEOutsideParens(rest);
+            if (listItems.length >= 2) {
+              listItems.forEach(item => pushSub(item, segTier));
               continue;
             }
+          }
 
+          if (arrowSegments.length === 1 && /\s&\s/.test(seg)) {
+            const ampIdx = seg.indexOf(' & ');
+            const left = seg.slice(0, ampIdx).trim();
+            const right = seg.slice(ampIdx + 3).trim();
             if (/\(\d{4}/.test(left) && /\(\d{4}/.test(right)) {
               pushSub(left, segTier);
               pushSub(right, segTier);
@@ -1933,33 +2072,7 @@ Fase 7: DC All In, Universo Absolute e Next Level (2024–2026)
         return subArcs;
       }
 
-      function splitByCommaAndE(text) {
-        const parts = [];
-        let buf = '';
-        let depth = 0;
-        for (let i = 0; i < text.length; i++) {
-          const ch = text[i];
-          if (ch === '(') depth++;
-          else if (ch === ')') depth = Math.max(0, depth - 1);
-
-          if (depth === 0 && ch === ',') {
-            if (buf.trim()) parts.push(buf.trim());
-            buf = '';
-            continue;
-          }
-          if (depth === 0 && text.slice(i, i + 3) === ' e ') {
-            if (buf.trim()) parts.push(buf.trim());
-            buf = '';
-            i += 2;
-            continue;
-          }
-          buf += ch;
-        }
-        if (buf.trim()) parts.push(buf.trim());
-        return parts;
-      }
-
-      function parseDCTxt(rawText) {
+      function parseDcTxt(rawText) {
         const lines = String(rawText || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
         const phases = [];
         let currentPhase = null;
@@ -1973,9 +2086,10 @@ Fase 7: DC All In, Universo Absolute e Next Level (2024–2026)
           const looksLikePhase = !startsWithTier && /^(Fase\s|Prólogo|Era\s|Bloco\s|Arco\s)/i.test(line);
 
           if (looksLikePhase || (!startsWithTier && !currentPhase)) {
-            const phaseId = 'phase_' + (phases.length + 1);
+            const phaseId = 'phase_' + phases.length;
             const shortMatch = line.match(/^(Fase\s+\d+|Prólogo|Era\s+\d+)/i);
             const shortLabel = shortMatch ? shortMatch[1] : line.slice(0, 18);
+
             currentPhase = {
               id: phaseId,
               title: line,
@@ -1990,7 +2104,7 @@ Fase 7: DC All In, Universo Absolute e Next Level (2024–2026)
 
           if (!currentPhase) {
             currentPhase = {
-              id: 'phase_1',
+              id: 'phase_0',
               title: 'Sagas DC Comics',
               shortLabel: 'Fase 1',
               sagas: [],
@@ -2000,26 +2114,21 @@ Fase 7: DC All In, Universo Absolute e Next Level (2024–2026)
 
           const tier = line.startsWith('★') ? 'core' : 'bonus';
           const withoutLead = line.slice(1).trim();
-          const [titlePart, descPart] = splitTitleAndDesc(withoutLead);
+          const [rawTitlePart, descPart] = splitTitleAndDesc(withoutLead);
+          const cleanTitle = rawTitlePart.replace(/\.$/, '').trim();
 
-          const subArcs = extractSubArcs(titlePart, tier);
+          const subArcs = extractSubArcs(cleanTitle, tier);
           const hasCore = tier === 'core' || subArcs.some(s => s.tier === 'core');
 
           let defaultTotalIssues = 0;
           if (subArcs.length >= 2) {
-            const hasOverlapNote = subArcs.some(s => /já engloba/i.test(s.title));
-            if (hasOverlapNote) {
-              const mainOverlap = subArcs.find(s => /já engloba/i.test(s.title));
-              defaultTotalIssues = mainOverlap ? mainOverlap.issues : subArcs.reduce((a, b) => a + b.issues, 0);
-            } else {
-              defaultTotalIssues = subArcs.reduce((a, b) => a + b.issues, 0);
-            }
+            defaultTotalIssues = subArcs.reduce((a, b) => a + b.issues, 0);
           } else {
-            defaultTotalIssues = extractIssueCount(titlePart);
+            defaultTotalIssues = extractIssueCount(cleanTitle);
           }
 
           globalOrder++;
-          const normKey = normalizeTitleKey(titlePart);
+          const normKey = normalizeTitleKey(cleanTitle);
 
           currentPhase.sagas.push({
             id: `saga_${globalOrder}_${normKey.slice(0, 24).replace(/\s+/g, '_')}`,
@@ -2028,7 +2137,7 @@ Fase 7: DC All In, Universo Absolute e Next Level (2024–2026)
             order: globalOrder,
             tier,
             hasCore,
-            title: titlePart,
+            title: cleanTitle,
             description: descPart,
             subArcs,
             defaultTotalIssues,
@@ -2057,17 +2166,21 @@ Fase 7: DC All In, Universo Absolute e Next Level (2024–2026)
       };
 
       function getSagaProgress(saga) {
+        const special = getSpecialMeta(saga);
         let p = state.progress[saga.normKey];
         if (!p) {
           p = {
             status: 'pending',
             currentIssues: 0,
             totalIssues: saga.defaultTotalIssues || 0,
-            format: '',
+            format: special ? special.defaultFormat : '',
             notes: '',
             subChecks: {},
           };
           state.progress[saga.normKey] = p;
+        }
+        if (special && !p.format) {
+          p.format = special.defaultFormat;
         }
         if (typeof p.totalIssues !== 'number' || Number.isNaN(p.totalIssues)) {
           p.totalIssues = saga.defaultTotalIssues || 0;
@@ -2082,7 +2195,7 @@ Fase 7: DC All In, Universo Absolute e Next Level (2024–2026)
       }
 
       function rebuildPhases() {
-        const parsed = parseDCTxt(state.rawTxt);
+        const parsed = parseDcTxt(state.rawTxt);
         state.customSagas.forEach(cs => {
           const target = parsed.find(ph => ph.id === cs.phaseId) || parsed[parsed.length - 1];
           if (target) {
@@ -2106,7 +2219,7 @@ Fase 7: DC All In, Universo Absolute e Next Level (2024–2026)
       function saveLocalOnly() {
         try {
           const payload = {
-            version: 1,
+            version: 2,
             rawTxt: state.rawTxt,
             customSagas: state.customSagas,
             progress: state.progress,
@@ -2115,6 +2228,7 @@ Fase 7: DC All In, Universo Absolute e Next Level (2024–2026)
           localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
         } catch (err) {
           console.error('Erro ao salvar no localStorage:', err);
+          showToast('Não foi possível salvar no navegador. Exporte seu backup JSON.', 'warning');
         }
       }
 
@@ -2122,7 +2236,7 @@ Fase 7: DC All In, Universo Absolute e Next Level (2024–2026)
         if (!cloudDocRef) return;
         setSyncStatus('saving');
         const cleanPayload = JSON.parse(JSON.stringify({
-          version: 1,
+          version: 2,
           rawTxt: state.rawTxt,
           customSagas: state.customSagas,
           progress: state.progress,
@@ -2153,11 +2267,20 @@ Fase 7: DC All In, Universo Absolute e Next Level (2024–2026)
       }
 
       function loadState() {
+        let migrated = false;
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
-            if (parsed.rawTxt) state.rawTxt = parsed.rawTxt;
+            if (parsed.rawTxt) {
+              // Atualiza automaticamente quem tinha a versão de 7 fases sem a Fase 0, preservando TODO o progresso salvo
+              if (!/Fourth World/i.test(parsed.rawTxt)) {
+                state.rawTxt = DEFAULT_DC_TXT;
+                migrated = true;
+              } else {
+                state.rawTxt = parsed.rawTxt;
+              }
+            }
             if (Array.isArray(parsed.customSagas)) state.customSagas = parsed.customSagas;
             if (parsed.progress && typeof parsed.progress === 'object') state.progress = parsed.progress;
             if (parsed.activePhaseId) state.ui.activePhaseId = parsed.activePhaseId;
@@ -2166,6 +2289,7 @@ Fase 7: DC All In, Universo Absolute e Next Level (2024–2026)
           console.error('Erro ao carregar dados salvos:', err);
         }
         rebuildPhases();
+        if (migrated) saveLocalOnly();
       }
 
       function initFirebaseSync() {
@@ -2180,7 +2304,16 @@ Fase 7: DC All In, Universo Absolute e Next Level (2024–2026)
                 if (doc.metadata.hasPendingWrites) return;
 
                 const data = doc.data();
-                if (data.rawTxt) state.rawTxt = data.rawTxt;
+                let needsCloudUpgrade = false;
+
+                if (data.rawTxt) {
+                  if (!/Fourth World/i.test(data.rawTxt)) {
+                    state.rawTxt = DEFAULT_DC_TXT;
+                    needsCloudUpgrade = true;
+                  } else {
+                    state.rawTxt = data.rawTxt;
+                  }
+                }
                 state.customSagas = Array.isArray(data.customSagas) ? data.customSagas : [];
                 state.progress = (data.progress && typeof data.progress === 'object') ? data.progress : {};
 
@@ -2202,7 +2335,12 @@ Fase 7: DC All In, Universo Absolute e Next Level (2024–2026)
                 } else {
                   renderAll();
                 }
-                setSyncStatus('synced');
+
+                if (needsCloudUpgrade) {
+                  pushStateToCloud();
+                } else {
+                  setSyncStatus('synced');
+                }
               } else {
                 // Primeiro uso na nuvem: envia o estado local atual
                 pushStateToCloud();
@@ -2284,7 +2422,7 @@ Fase 7: DC All In, Universo Absolute e Next Level (2024–2026)
       });
 
       /* =====================================================================
-         RENDERIZAÇÃO: NAVEGAÇÃO DE FASES & ESTATÍSTICAS
+         RENDERIZAÇÃO: ESTATÍSTICAS & NAVEGAÇÃO DE FASES
       ===================================================================== */
       const phaseNavDesktop = document.getElementById('phaseNavDesktop');
       const phaseBarMobile = document.getElementById('phaseBarMobile');
@@ -2297,6 +2435,8 @@ Fase 7: DC All In, Universo Absolute e Next Level (2024–2026)
         let reading = 0;
         let coreTotal = 0;
         let coreDone = 0;
+        let bonusTotal = 0;
+        let bonusDone = 0;
         let issuesRead = 0;
         let issuesTotal = 0;
 
@@ -2308,6 +2448,9 @@ Fase 7: DC All In, Universo Absolute e Next Level (2024–2026)
           if (s.hasCore) {
             coreTotal++;
             if (p.status === 'done') coreDone++;
+          } else {
+            bonusTotal++;
+            if (p.status === 'done') bonusDone++;
           }
 
           const t = Math.max(0, p.totalIssues || 0);
@@ -2320,14 +2463,14 @@ Fase 7: DC All In, Universo Absolute e Next Level (2024–2026)
           }
         }
 
-        return { total, done, reading, coreTotal, coreDone, issuesRead, issuesTotal };
+        return { total, done, reading, coreTotal, coreDone, bonusTotal, bonusDone, issuesRead, issuesTotal };
       }
 
       function renderStats() {
         const st = computeStats();
         const overallPct = st.total > 0 ? Math.round((st.done / st.total) * 100) : 0;
         const corePct = st.coreTotal > 0 ? Math.round((st.coreDone / st.coreTotal) * 100) : 0;
-        const issuesPct = st.issuesTotal > 0 ? Math.min(100, Math.round((st.issuesRead / st.issuesTotal) * 100)) : 0;
+        const bonusPct = st.bonusTotal > 0 ? Math.round((st.bonusDone / st.bonusTotal) * 100) : 0;
         const readingPct = st.total > 0 ? Math.min(100, Math.round((st.reading / Math.max(1, st.total)) * 100)) : 0;
 
         document.getElementById('statOverallDone').textContent = st.done;
@@ -2340,12 +2483,14 @@ Fase 7: DC All In, Universo Absolute e Next Level (2024–2026)
         document.getElementById('statCorePct').textContent = `${corePct}%`;
         document.getElementById('statCoreBar').style.width = `${corePct}%`;
 
-        document.getElementById('statReadingCount').textContent = st.reading;
-        document.getElementById('statReadingBar').style.width = `${st.reading > 0 ? Math.max(12, readingPct) : 0}%`;
+        document.getElementById('statBonusDone').textContent = st.bonusDone;
+        document.getElementById('statBonusTotal').textContent = `/ ${st.bonusTotal} extras`;
+        document.getElementById('statBonusPct').textContent = `${bonusPct}%`;
+        document.getElementById('statBonusBar').style.width = `${bonusPct}%`;
 
-        document.getElementById('statIssuesRead').textContent = st.issuesRead.toLocaleString('pt-BR');
-        document.getElementById('statIssuesTotal').textContent = `/ ${st.issuesTotal.toLocaleString('pt-BR')} ed.`;
-        document.getElementById('statIssuesBar').style.width = `${issuesPct}%`;
+        document.getElementById('statReadingCount').textContent = st.reading;
+        document.getElementById('statIssuesInline').textContent = `· ${st.issuesRead.toLocaleString('pt-BR')}/${st.issuesTotal.toLocaleString('pt-BR')} ed.`;
+        document.getElementById('statReadingBar').style.width = `${st.reading > 0 ? Math.max(12, readingPct) : 0}%`;
       }
 
       function renderPhaseNav() {
@@ -2374,7 +2519,7 @@ Fase 7: DC All In, Universo Absolute e Next Level (2024–2026)
           return btn;
         };
 
-        fragDesk.appendChild(createDeskBtn('all', 'Todas as Fases', allDone, allSagas.length, allPct));
+        fragDesk.appendChild(createDeskBtn('all', 'Todas as Fases (1970–2026)', allDone, allSagas.length, allPct));
         for (const ph of state.phases) {
           const d = ph.sagas.filter(s => getSagaProgress(s).status === 'done').length;
           const t = ph.sagas.length;
@@ -2425,7 +2570,6 @@ Fase 7: DC All In, Universo Absolute e Next Level (2024–2026)
 
         if (state.ui.tierFilter === 'core' && !saga.hasCore) return false;
         if (state.ui.tierFilter === 'bonus' && saga.tier !== 'bonus') return false;
-
         if (state.ui.statusFilter !== 'all' && p.status !== state.ui.statusFilter) return false;
 
         const q = state.ui.searchQuery.trim().toLowerCase();
@@ -2445,9 +2589,10 @@ Fase 7: DC All In, Universo Absolute e Next Level (2024–2026)
       function renderSagas() {
         const titleEl = document.getElementById('activeViewTitle');
         const subEl = document.getElementById('activeViewSubtitle');
+
         if (state.ui.activePhaseId === 'all') {
           titleEl.textContent = 'Todas as Fases';
-          subEl.textContent = 'Cronologia Completa de Sagas DC Comics (1985–2026)';
+          subEl.textContent = 'Cronologia Completa de Sagas e Eventos da DC Comics (1970–2026)';
         } else {
           const ph = state.phases.find(p => p.id === state.ui.activePhaseId);
           if (ph) {
@@ -2525,10 +2670,6 @@ Fase 7: DC All In, Universo Absolute e Next Level (2024–2026)
           ? `<span class="badge core">★ Espinha Dorsal</span>`
           : `<span class="badge bonus">○ Enriquecimento</span>`;
 
-        const mixedCoreBadge = (saga.tier === 'bonus' && saga.hasCore)
-          ? `<span class="badge core">★ Contém Crise</span>`
-          : '';
-
         const subBadgeHtml = hasSubs
           ? `<span class="badge subcount">${checkedSubsCount}/${saga.subArcs.length} sub-arcos</span>`
           : '';
@@ -2552,7 +2693,6 @@ Fase 7: DC All In, Universo Absolute e Next Level (2024–2026)
             <div class="saga-info">
               <div class="saga-badges">
                 ${tierBadgeHtml}
-                ${mixedCoreBadge}
                 ${subBadgeHtml}
                 ${issuesBadgeHtml}
                 ${formatBadgeHtml}
@@ -2583,7 +2723,7 @@ Fase 7: DC All In, Universo Absolute e Next Level (2024–2026)
                 <div class="inline-progress-track">
                   <div class="inline-progress-fill" style="width:${pctIssues}%"></div>
                 </div>
-                <span style="font-size:11.5px;font-weight:700;color:#60a5fa;font-variant-numeric:tabular-nums;">${pctIssues}%</span>
+                <span style="font-size:11.5px;font-weight:700;color:var(--sky-cyan);font-variant-numeric:tabular-nums;">${pctIssues}%</span>
               </div>
             </div>
           ` : ''}
@@ -2614,9 +2754,19 @@ Fase 7: DC All In, Universo Absolute e Next Level (2024–2026)
           const drawer = document.createElement('div');
           drawer.className = 'saga-drawer';
 
+          // 0. Dica Especial de Leitura (ex: Fourth World Volumes Separados + Omnibus)
+          const specialMeta = getSpecialMeta(saga);
+          if (specialMeta && specialMeta.readingTip) {
+            const tipBox = document.createElement('div');
+            tipBox.className = 'reading-tip-box';
+            tipBox.innerHTML = `<strong>Guia de Leitura (Volumes Separados)</strong>${escapeHtml(specialMeta.readingTip)}`;
+            drawer.appendChild(tipBox);
+          }
+
+          // 1. Sub-arcos (se houver 2+)
           if (hasSubs) {
             const subSection = document.createElement('div');
-            subSection.innerHTML = `<div class="drawer-section-label">Sub-arcos em Ordem (${checkedSubsCount}/${saga.subArcs.length})</div>`;
+            subSection.innerHTML = `<div class="drawer-section-label">Sub-arcos / Volumes em Ordem (${checkedSubsCount}/${saga.subArcs.length})</div>`;
             const subList = document.createElement('div');
             subList.className = 'subarcs-list';
 
@@ -2628,7 +2778,7 @@ Fase 7: DC All In, Universo Absolute e Next Level (2024–2026)
                 <span class="subarc-checkbox">
                   ${isChecked ? `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>` : ''}
                 </span>
-                <span class="subarc-tier-dot ${sa.tier}" title="${sa.tier === 'core' ? 'Espinha Dorsal' : 'Enriquecimento'}">${sa.tier === 'core' ? '★' : '○'}</span>
+                <span class="subarc-tier-dot ${sa.tier}">${sa.tier === 'core' ? '★' : '○'}</span>
                 <span class="subarc-title">${escapeHtml(sa.title)}</span>
                 ${sa.issues > 0 ? `<span class="subarc-ed">${sa.issues} ed.</span>` : ''}
               `;
@@ -2640,10 +2790,11 @@ Fase 7: DC All In, Universo Absolute e Next Level (2024–2026)
             drawer.appendChild(subSection);
           }
 
+          // 2. Controle de Edições (quando não está em Lendo)
           if (p.status !== 'reading') {
             const edSection = document.createElement('div');
             edSection.innerHTML = `
-              <div class="drawer-section-label">Progresso de Edições (Editável)</div>
+              <div class="drawer-section-label">Progresso de Edições (Editável — ajuste se ler só a minissérie)</div>
               <div class="inline-reading-bar" style="background:var(--bg-surface);border-color:var(--border);">
                 <div class="issue-stepper">
                   <span style="color:var(--text-secondary);">Edições:</span>
@@ -2665,6 +2816,7 @@ Fase 7: DC All In, Universo Absolute e Next Level (2024–2026)
             drawer.appendChild(edSection);
           }
 
+          // 3. Formato de leitura
           const fmtSection = document.createElement('div');
           fmtSection.innerHTML = `<div class="drawer-section-label">Formato / Fonte de Leitura</div>`;
           const chipsWrap = document.createElement('div');
@@ -2684,18 +2836,19 @@ Fase 7: DC All In, Universo Absolute e Next Level (2024–2026)
           fmtSection.appendChild(chipsWrap);
           drawer.appendChild(fmtSection);
 
+          // 4. Anotações pessoais
           const notesSection = document.createElement('div');
           notesSection.innerHTML = `
             <div class="drawer-section-label">Anotações Pessoais</div>
-            <textarea class="notes-textarea" placeholder="Ex: Parei na edição 12/63 do LoCG, gostei muito do final...">${escapeHtml(p.notes || '')}</textarea>
+            <textarea class="notes-textarea" placeholder="Ex: Parei na edição 12/63 do LoCG, encadernado Panini, li só o núcleo principal...">${escapeHtml(p.notes || '')}</textarea>
           `;
-          const ta = notesSection.querySelector('textarea');
-          ta.addEventListener('input', (e) => {
+          notesSection.querySelector('textarea').addEventListener('input', (e) => {
             p.notes = e.target.value;
             saveState(500);
           });
           drawer.appendChild(notesSection);
 
+          // 5. Ações de rodapé
           const footerActions = document.createElement('div');
           footerActions.className = 'drawer-footer-actions';
           footerActions.innerHTML = `
@@ -2703,7 +2856,7 @@ Fase 7: DC All In, Universo Absolute e Next Level (2024–2026)
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
               Marcar anteriores como concluídas
             </button>
-            ${saga.isCustom ? `<button type="button" class="btn-subtle" style="color:#fca5a5;" data-delete-custom="1">Remover Saga</button>` : ''}
+            ${saga.isCustom ? `<button type="button" class="btn-subtle" style="color:#ef4444;" data-delete-custom="1">Remover Saga</button>` : ''}
           `;
 
           footerActions.querySelector('[data-mark-prev]').addEventListener('click', () => markPreviousAsDone(saga));
@@ -2729,7 +2882,7 @@ Fase 7: DC All In, Universo Absolute e Next Level (2024–2026)
       }
 
       /* =====================================================================
-         LÓGICA DE INTERAÇÃO DOS CARDS
+         INTERAÇÕES DOS CARDS
       ===================================================================== */
       function bindIssueControls(container, saga) {
         const p = getSagaProgress(saga);
@@ -2805,6 +2958,11 @@ Fase 7: DC All In, Universo Absolute e Next Level (2024–2026)
 
         const totalSubs = saga.subArcs.length;
         const checkedCount = saga.subArcs.filter((_, i) => Boolean(p.subChecks[i])).length;
+        const sumCheckedIssues = saga.subArcs.reduce((acc, sa, i) => acc + (p.subChecks[i] ? (sa.issues || 0) : 0), 0);
+
+        if (sumCheckedIssues > 0 || checkedCount === 0) {
+          p.currentIssues = sumCheckedIssues;
+        }
 
         if (checkedCount === totalSubs) {
           p.status = 'done';
@@ -2871,7 +3029,7 @@ Fase 7: DC All In, Universo Absolute e Next Level (2024–2026)
           target = all.find(s => getSagaProgress(s).status === 'pending');
         }
         if (!target) {
-          showToast('Parabéns! Você concluiu todas as sagas da DC!', 'success');
+          showToast('Parabéns! Você concluiu todas as sagas da DC Comics!', 'success');
           return;
         }
 
@@ -2895,10 +3053,10 @@ Fase 7: DC All In, Universo Absolute e Next Level (2024–2026)
       }
 
       /* =====================================================================
-         IMPORTAÇÃO DE DC.txt, BACKUP JSON E RESET
+         IMPORTAÇÃO DE DC.TXT, BACKUP JSON E RESET
       ===================================================================== */
       function handleImportTxt(text, fileName) {
-        const testPhases = parseDCTxt(text);
+        const testPhases = parseDcTxt(text);
         const total = testPhases.reduce((acc, ph) => acc + ph.sagas.length, 0);
         if (total === 0) {
           showToast('Nenhuma saga válida encontrada no arquivo .txt.', 'error');
@@ -2916,7 +3074,7 @@ Fase 7: DC All In, Universo Absolute e Next Level (2024–2026)
       function exportBackupJson() {
         const payload = {
           app: 'DC Universe — Tracker de Sagas',
-          version: 1,
+          version: 2,
           exportedAt: new Date().toISOString(),
           rawTxt: state.rawTxt,
           customSagas: state.customSagas,
@@ -2941,7 +3099,9 @@ Fase 7: DC All In, Universo Absolute e Next Level (2024–2026)
           if (!data || typeof data.progress !== 'object') {
             throw new Error('Formato inválido');
           }
-          if (data.rawTxt) state.rawTxt = data.rawTxt;
+          if (data.rawTxt) {
+            state.rawTxt = !/Fourth World/i.test(data.rawTxt) ? DEFAULT_DC_TXT : data.rawTxt;
+          }
           state.customSagas = Array.isArray(data.customSagas) ? data.customSagas : [];
           state.progress = data.progress;
           if (data.activePhaseId) state.ui.activePhaseId = data.activePhaseId;
@@ -2960,7 +3120,7 @@ Fase 7: DC All In, Universo Absolute e Next Level (2024–2026)
       function triggerReset() {
         openConfirm(
           'Resetar todo o progresso?',
-          'Isso limpará todos os status, sub-arcos marcados, contadores de edições e anotações pessoais em todos os dispositivos. Recomenda-se exportar um backup antes.',
+          'Isso limpará todos os status, sub-arcos marcados, contadores de edições e anotações pessoais deste tracker da DC em todos os dispositivos.',
           'Sim, resetar tudo',
           () => {
             state.progress = {};
@@ -2975,7 +3135,7 @@ Fase 7: DC All In, Universo Absolute e Next Level (2024–2026)
       }
 
       /* =====================================================================
-         MODAIS AUXILIARES
+         MODAIS AUXILIARES & EVENTOS GLOBAIS
       ===================================================================== */
       function openModal(id) {
         document.getElementById(id).classList.remove('hidden');
@@ -2989,17 +3149,11 @@ Fase 7: DC All In, Universo Absolute e Next Level (2024–2026)
         select.innerHTML = state.phases
           .map(ph => `<option value="${ph.id}">${escapeHtml(ph.title)}</option>`)
           .join('');
-        if (state.ui.activePhaseId !== 'all') {
-          select.value = state.ui.activePhaseId;
-        }
         document.getElementById('addSagaForm').reset();
         if (state.ui.activePhaseId !== 'all') select.value = state.ui.activePhaseId;
         openModal('addSagaModal');
       }
 
-      /* =====================================================================
-         RENDER ALL & BINDING DE EVENTOS
-      ===================================================================== */
       function renderAll() {
         renderStats();
         renderPhaseNav();
@@ -3031,10 +3185,10 @@ Fase 7: DC All In, Universo Absolute e Next Level (2024–2026)
         document.getElementById('btnResetModal').addEventListener('click', triggerReset);
         document.getElementById('btnRestoreDefaultTxt').addEventListener('click', () => {
           openConfirm(
-            'Restaurar lista DC.txt padrão?',
-            'Isso recarregará as 7 fases e 69 sagas originais embutidas, preservando seu progresso nas sagas correspondentes.',
+            'Restaurar lista DC padrão?',
+            'Isso recarregará as 8 fases e 70 sagas (incluindo Fase 0: Fourth World), preservando seu progresso.',
             'Restaurar padrão',
-            () => handleImportTxt(DEFAULT_DC_TXT, 'DC.txt Padrão')
+            () => handleImportTxt(DEFAULT_DC_TXT, 'DC.txt Padrão (8 Fases)')
           );
         });
 
@@ -3116,6 +3270,7 @@ Fase 7: DC All In, Universo Absolute e Next Level (2024–2026)
           showToast(`Saga "${title}" adicionada!`, 'success');
         });
 
+        document.getElementById('btnThemeToggle').addEventListener('click', toggleTheme);
         document.getElementById('btnWhereLeftOff').addEventListener('click', jumpToWhereLeftOff);
         document.getElementById('statReadingCard').addEventListener('click', () => {
           state.ui.statusFilter = state.ui.statusFilter === 'reading' ? 'all' : 'reading';
@@ -3153,6 +3308,7 @@ Fase 7: DC All In, Universo Absolute e Next Level (2024–2026)
       /* =====================================================================
          INICIALIZAÇÃO
       ===================================================================== */
+      initTheme();
       loadState();
       bindGlobalEvents();
       renderAll();
