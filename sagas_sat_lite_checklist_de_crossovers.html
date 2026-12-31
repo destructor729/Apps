@@ -1,0 +1,2032 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sagas Satélite — Checklist de Crossovers (.TXT)</title>
+
+  <!-- Favicon SVG embutido (checklist no degradê índigo/violeta/fúcsia — estilo Opção 1) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='50%25' stop-color='%237c3aed'/%3E%3Cstop offset='100%25' stop-color='%23c026d3'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cg transform='translate(11,11) scale(1.75)' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 010 3.75H5.625a1.875 1.875 0 010-3.75z'/%3E%3C/g%3E%3C/svg%3E" />
+
+  <!-- Firebase SDK (Compat) para sincronização em nuvem -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+  <!-- Fonte Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Scrollbar discreta e animação de destaque para "Onde Parei" */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.28);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.48);
+    }
+
+    @keyframes jumpPulse {
+      0% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.75); }
+      50% { box-shadow: 0 0 0 7px rgba(99, 102, 241, 0.22); }
+      100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
+    }
+    .jump-highlight {
+      animation: jumpPulse 1.5s ease-out 2;
+      border-color: #6366f1 !important;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-indigo-500/30 min-h-screen overflow-x-hidden transition-colors duration-200">
+
+  <!-- Inputs ocultos para upload (.txt e .json) -->
+  <input type="file" id="txtFileInput" accept=".txt,text/plain" class="hidden" />
+  <input type="file" id="jsonFileInput" accept=".json,application/json" class="hidden" />
+
+  <!-- Backdrop do drawer lateral no mobile -->
+  <div id="mobileBackdrop" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-30 hidden lg:hidden"></div>
+
+  <div class="flex min-h-screen w-full">
+
+    <!-- =======================================================================
+         SIDEBAR: LISTA DE SAGAS ATIVAS & ARQUIVADAS
+    ======================================================================= -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-80 max-w-[86vw] bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out shrink-0">
+
+      <!-- Marca do App -->
+      <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/25 shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 010 3.75H5.625a1.875 1.875 0 010-3.75z" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="font-extrabold text-sm sm:text-base tracking-tight truncate">Sagas Satélite</h1>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Checklists de Crossovers (.TXT)</p>
+          </div>
+        </div>
+
+        <button id="closeSidebarBtn" type="button" class="lg:hidden p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Fechar menu">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Status de Sincronização na Sidebar -->
+      <div class="px-4 py-2 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 flex items-center justify-between text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+        <span class="text-slate-400 uppercase tracking-wider text-[10px] font-bold">Nuvem</span>
+        <span class="inline-flex items-center gap-1.5" title="Status da sincronização em nuvem">
+          <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+          <span id="syncText">Conectando...</span>
+        </span>
+      </div>
+
+      <!-- Botão Principal: Nova Saga -->
+      <div class="p-3 border-b border-slate-200 dark:border-slate-800 space-y-2">
+        <button id="btnNewSaga" type="button" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm shadow-indigo-600/25 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          <span>Nova Saga (.TXT ou Colar)</span>
+        </button>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btnDownloadTemplate" type="button" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+            </svg>
+            <span>Modelo .txt</span>
+          </button>
+          <button id="btnShowRules" type="button" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-[11px] font-semibold bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/25 transition">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
+            </svg>
+            <span>4 Regras</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Lista de Sagas na Sidebar -->
+      <nav class="flex-1 overflow-y-auto p-3 space-y-4">
+        <div>
+          <div class="flex items-center justify-between px-2 mb-1.5">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Sagas Ativas</span>
+            <span id="activeSagasCount" class="text-[11px] font-bold text-slate-400 tabular-nums">0</span>
+          </div>
+          <div id="activeSagasList" class="space-y-1.5"></div>
+        </div>
+
+        <div id="archivedSectionWrap" class="hidden pt-2 border-t border-slate-200 dark:border-slate-800">
+          <button id="toggleArchivedBtn" type="button" class="w-full flex items-center justify-between px-2 py-1 mb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition">
+            <span class="flex items-center gap-1.5">
+              <svg id="archivedChevron" class="w-3.5 h-3.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+              </svg>
+              Arquivadas
+            </span>
+            <span id="archivedSagasCount" class="tabular-nums">0</span>
+          </button>
+          <div id="archivedSagasList" class="space-y-1.5"></div>
+        </div>
+      </nav>
+
+      <!-- Rodapé da Sidebar: Backup & Tema -->
+      <div class="p-3 border-t border-slate-200 dark:border-slate-800 grid grid-cols-3 gap-1.5 bg-white dark:bg-slate-900">
+        <button id="btnExportBackup" type="button" title="Exportar Backup JSON" class="flex items-center justify-center gap-1 px-2 py-2 rounded-xl text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span>Backup</span>
+        </button>
+        <button id="btnImportBackup" type="button" title="Restaurar Backup JSON" class="flex items-center justify-center gap-1 px-2 py-2 rounded-xl text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+          <span>Restaurar</span>
+        </button>
+        <button id="btnThemeToggle" type="button" title="Alternar Tema" class="flex items-center justify-center gap-1 px-2 py-2 rounded-xl text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          <span id="themeIcon">☀️</span>
+          <span id="themeLabel">Claro</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- =======================================================================
+         ÁREA PRINCIPAL
+    ======================================================================= -->
+    <main class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Barra Superior Mobile / Tablet -->
+      <header class="sticky top-0 z-20 lg:hidden bg-white/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button id="openSidebarBtn" type="button" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 shrink-0" aria-label="Abrir sagas">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+            </svg>
+          </button>
+          <span id="mobileHeaderTitle" class="font-bold text-sm truncate">Sagas Satélite</span>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="syncDotMobile" title="Status da sincronização em nuvem" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+          <button id="btnNewSagaMobile" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            <span>Nova</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Conteúdo -->
+      <div class="flex-1 px-4 sm:px-6 lg:px-8 py-6">
+        <div class="max-w-4xl mx-auto">
+
+          <!-- =================================================================
+               ESTADO VAZIO (PRIMEIRO ACESSO OU SEM SAGAS)
+          ================================================================= -->
+          <section id="emptyState" class="py-8 sm:py-14">
+            <div class="max-w-xl mx-auto text-center">
+              <div class="w-16 h-16 mx-auto mb-5 rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 text-white flex items-center justify-center shadow-xl shadow-indigo-500/25">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+                </svg>
+              </div>
+
+              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">
+                Seu App Satélite de Sagas
+              </h2>
+              <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 mb-8 leading-relaxed">
+                Domine crossovers gigantes como <strong class="text-slate-800 dark:text-slate-200">Secret Wars (2015)</strong>, <strong class="text-slate-800 dark:text-slate-200">Blackest Night</strong> ou <strong class="text-slate-800 dark:text-slate-200">No Man's Land</strong> sem poluir seus trackers principais — tudo sincronizado na nuvem.
+              </p>
+
+              <!-- Dropzone Direta na Tela Inicial -->
+              <div id="emptyDropzone" class="group border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-indigo-500 dark:hover:border-indigo-400 rounded-2xl p-8 sm:p-10 bg-white dark:bg-slate-900 transition cursor-pointer">
+                <svg class="w-11 h-11 mx-auto mb-3 text-slate-400 group-hover:text-indigo-500 transition" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+                </svg>
+                <p class="font-bold text-base mb-1">Arraste um arquivo .TXT aqui ou clique para importar</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400">
+                  Suporta o padrão das 4 regras e limpa automaticamente colagens do LoCG / CBRO
+                </p>
+              </div>
+
+              <div class="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+                <button id="emptyPasteBtn" type="button" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition">
+                  Colar Lista Manualmente
+                </button>
+                <button id="emptySampleBtn" type="button" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-200/80 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 transition">
+                  Testar com Exemplo (Secret Wars)
+                </button>
+                <button id="emptyTemplateBtn" type="button" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 dark:border-slate-700 hover:border-indigo-500 text-slate-600 dark:text-slate-300 transition">
+                  Baixar Modelo .txt
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- =================================================================
+               VISUALIZAÇÃO DA SAGA ATIVA
+          ================================================================= -->
+          <section id="sagaWorkspace" class="hidden space-y-5 pb-14">
+
+            <!-- Card Principal da Saga -->
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
+              <div class="flex flex-wrap items-start justify-between gap-4">
+                <div class="min-w-0 flex-1 space-y-2">
+                  <!-- Badges de Metadados -->
+                  <div id="sagaMetaBadges" class="flex flex-wrap items-center gap-1.5"></div>
+                  <h2 id="sagaTitleEl" class="text-xl sm:text-2xl font-extrabold tracking-tight leading-snug break-words"></h2>
+                </div>
+
+                <!-- Botões de Ação da Saga -->
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                  <button id="btnWhereLeftOff" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm shadow-indigo-600/20 transition">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                    <span>Onde Parei</span>
+                  </button>
+
+                  <button id="btnEditSagaTxt" type="button" title="Editar ou atualizar o .TXT desta saga preservando o progresso" class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
+                    </svg>
+                    <span class="hidden sm:inline">Editar .TXT</span>
+                  </button>
+
+                  <button id="btnExportSagaTxt" type="button" title="Baixar o arquivo .TXT desta saga" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                    </svg>
+                  </button>
+
+                  <button id="btnArchiveSaga" type="button" title="Arquivar ou reativar saga" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
+                    </svg>
+                  </button>
+
+                  <button id="btnDeleteSaga" type="button" title="Excluir saga" class="p-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Barras de Progresso (Total + Núcleo Essencial se existir) -->
+              <div id="sagaProgressGrid" class="grid grid-cols-1 gap-3 pt-1">
+                <div class="rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 p-3.5">
+                  <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+                    <span class="text-slate-600 dark:text-slate-300">Progresso Completo</span>
+                    <span id="sagaTotalPct" class="font-bold text-indigo-600 dark:text-indigo-400 tabular-nums">0%</span>
+                  </div>
+                  <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                    <div id="sagaTotalBar" class="h-full rounded-full bg-indigo-500 transition-all duration-300" style="width:0%"></div>
+                  </div>
+                  <div id="sagaTotalCounts" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5 tabular-nums">0 de 0 edições lidas</div>
+                </div>
+
+                <div id="sagaCoreProgressBox" class="hidden rounded-xl bg-amber-500/5 border border-amber-500/25 p-3.5">
+                  <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+                    <span class="text-amber-700 dark:text-amber-300">★ Núcleo / Essenciais</span>
+                    <span id="sagaCorePct" class="font-bold text-amber-600 dark:text-amber-400 tabular-nums">0%</span>
+                  </div>
+                  <div class="w-full h-2.5 bg-amber-500/15 rounded-full overflow-hidden">
+                    <div id="sagaCoreBar" class="h-full rounded-full bg-amber-500 transition-all duration-300" style="width:0%"></div>
+                  </div>
+                  <div id="sagaCoreCounts" class="text-[11px] text-amber-700/80 dark:text-amber-300/80 mt-1.5 tabular-nums">0 de 0 essenciais lidas</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Barra de Busca e Filtros -->
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-3">
+              <div class="relative">
+                <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                </svg>
+                <input id="issueSearchInput" type="text" placeholder="Buscar edição, série, bloco ou anotação..." class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" />
+                <button id="clearIssueSearchBtn" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200" aria-label="Limpar busca">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <!-- Filtro Status -->
+                  <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                    <button type="button" data-status-filter="all" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Todas</button>
+                    <button type="button" data-status-filter="unread" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Pendentes</button>
+                    <button type="button" data-status-filter="read" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Lidas</button>
+                  </div>
+
+                  <!-- Filtro Nível -->
+                  <div id="tierFilterWrap" class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                    <button type="button" data-tier-filter="all" class="tier-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Tudo</button>
+                    <button type="button" data-tier-filter="core" class="tier-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">★ Só Essenciais</button>
+                    <button type="button" data-tier-filter="tiein" class="tier-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Só Tie-ins</button>
+                  </div>
+                </div>
+
+                <!-- Recolher / Expandir Seções -->
+                <button id="toggleAllSectionsBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">
+                  Recolher Blocos
+                </button>
+              </div>
+            </div>
+
+            <!-- Lista de Blocos & Edições -->
+            <div id="sectionsContainer" class="space-y-4"></div>
+
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: NOVA SAGA / EDITAR .TXT COM PRÉ-VISUALIZAÇÃO EM TEMPO REAL
+  ========================================================================= -->
+  <div id="sagaModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+        <div>
+          <h3 id="sagaModalTitle" class="font-extrabold text-base">Nova Saga</h3>
+          <p id="sagaModalSub" class="text-xs text-slate-500 dark:text-slate-400">Importe um arquivo .TXT ou cole diretamente no padrão das 4 regras</p>
+        </div>
+        <button type="button" data-close-modal="sagaModal" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4">
+        <!-- Botões de Carregar Arquivo / Modelo -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="modalPickTxtBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600/10 hover:bg-indigo-600/20 text-indigo-600 dark:text-indigo-400 border border-indigo-500/25 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+            <span>Carregar arquivo .TXT</span>
+          </button>
+          <button id="modalInsertTemplateBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+            Inserir esqueleto base
+          </button>
+          <span id="modalFileBadge" class="hidden text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"></span>
+        </div>
+
+        <!-- Textarea do .TXT -->
+        <div>
+          <label for="sagaRawTextarea" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+            Conteúdo do .TXT (pode colar direto do League of Comic Geeks ou Comic Book Reading Orders)
+          </label>
+          <textarea id="sagaRawTextarea" rows="9" spellcheck="false" placeholder="SAGA: Secret Wars (2015)&#10;EDITORA: Marvel&#10;FONTE: Comic Book Reading Orders&#10;SINCRONIA: Era 21 dos X-Men&#10;&#10;[Prelúdio]&#10;* Avengers #35&#10;* Secret Wars #1 | Edição de abertura"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs font-mono leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        </div>
+
+        <!-- Caixa de Pré-visualização em Tempo Real -->
+        <div id="parsePreviewBox" class="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Pré-visualização do Parser</span>
+            <span id="previewStatsBadge" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400">Aguardando conteúdo...</span>
+          </div>
+          <div id="previewContent" class="text-xs text-slate-500 dark:text-slate-400">
+            Cole sua lista ou carregue um arquivo .TXT acima para conferir como o app vai organizar sua saga antes de salvar.
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-2 bg-slate-50/70 dark:bg-slate-950/40">
+        <button type="button" data-close-modal="sagaModal" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-200/70 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">Cancelar</button>
+        <button id="saveSagaModalBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white disabled:opacity-40 disabled:cursor-not-allowed transition" disabled>
+          Salvar Saga
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: COLA RÁPIDA DAS 4 REGRAS DO .TXT
+  ========================================================================= -->
+  <div id="rulesModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="font-extrabold text-base">Padrão Base do .TXT (4 Regras)</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Simples de digitar e tolerante a colagens de outros sites</p>
+        </div>
+        <button type="button" data-close-modal="rulesModal" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-3.5 text-xs leading-relaxed">
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+          <strong class="text-indigo-600 dark:text-indigo-400">1. Cabeçalho (Opcional):</strong>
+          Use <code class="px-1 py-0.5 rounded bg-slate-200 dark:bg-slate-800">SAGA:</code>, <code class="px-1 py-0.5 rounded bg-slate-200 dark:bg-slate-800">EDITORA:</code> (Marvel, DC, Indie...), <code class="px-1 py-0.5 rounded bg-slate-200 dark:bg-slate-800">FONTE:</code> e <code class="px-1 py-0.5 rounded bg-slate-200 dark:bg-slate-800">SINCRONIA:</code> no topo. Se omitir, o app usa o nome do arquivo .txt.
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+          <strong class="text-indigo-600 dark:text-indigo-400">2. Blocos / Seções (Opcional):</strong>
+          Coloque o nome do bloco entre colchetes, ex.: <code class="px-1 py-0.5 rounded bg-slate-200 dark:bg-slate-800">[Prelúdio]</code> ou <code class="px-1 py-0.5 rounded bg-slate-200 dark:bg-slate-800">[Ato 1: Mundo Bélico]</code>.
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+          <strong class="text-indigo-600 dark:text-indigo-400">3. Edições (Uma por linha):</strong>
+          Basta colocar uma edição por linha. Comece com <code class="px-1 py-0.5 rounded bg-slate-200 dark:bg-slate-800">* </code> (ou <code class="px-1 py-0.5 rounded bg-slate-200 dark:bg-slate-800">★ </code>) para destacar como <strong>★ Essencial / Núcleo</strong>. Numerações e caixinhas coladas (<code class="px-1 py-0.5 rounded bg-slate-200 dark:bg-slate-800">1.</code>, <code class="px-1 py-0.5 rounded bg-slate-200 dark:bg-slate-800">☐</code>, <code class="px-1 py-0.5 rounded bg-slate-200 dark:bg-slate-800">-</code>) são limpas sozinhas.
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+          <strong class="text-indigo-600 dark:text-indigo-400">4. Notas &amp; Avisos (Opcional):</strong>
+          Use <code class="px-1 py-0.5 rounded bg-slate-200 dark:bg-slate-800"> | nota</code> no fim da linha para adicionar um comentário àquela edição, ou <code class="px-1 py-0.5 rounded bg-slate-200 dark:bg-slate-800">&gt; aviso</code> numa linha própria para criar uma caixa de aviso na seção.
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-700 dark:text-slate-200">Exemplo pronto para copiar:</span>
+            <button id="copyExampleBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-600/15 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-600/25 transition">
+              Copiar Exemplo
+            </button>
+          </div>
+          <pre id="rulesExamplePre" class="p-3 rounded-xl bg-slate-900 text-slate-200 text-[11px] font-mono overflow-x-auto leading-relaxed"></pre>
+        </div>
+      </div>
+
+      <div class="px-5 py-3 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center">
+        <button id="rulesDownloadBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">Baixar Modelo .txt</button>
+        <button type="button" data-close-modal="rulesModal" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: CONFIRMAÇÃO (SEM confirm()/alert() NATIVOS)
+  ========================================================================= -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+      <h3 id="confirmTitle" class="font-extrabold text-base">Confirmar ação</h3>
+      <p id="confirmMessage" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+      <div class="flex justify-end gap-2">
+        <button id="confirmCancelBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">Cancelar</button>
+        <button id="confirmOkBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white transition">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pilha de Toasts -->
+  <div id="toastStack" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-[90vw] sm:max-w-sm pointer-events-none" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =====================================================================
+         CONFIGURAÇÃO DO FIREBASE (Sincronização em Tempo Real)
+      ===================================================================== */
+      const firebaseConfig = {
+        apiKey: "AIzaSyDGsikoZDzzLG7DyEFfmCn08K7pcJxwXf0",
+        authDomain: "meus-projetos-5b163.firebaseapp.com",
+        projectId: "meus-projetos-5b163",
+        storageBucket: "meus-projetos-5b163.firebasestorage.app",
+        messagingSenderId: "675375874776",
+        appId: "1:675375874776:web:aadf99ab28c3ac542c8dad",
+        measurementId: "G-7W9XKTR9MS"
+      };
+
+      let db = null;
+      let cloudDocRef = null;
+      let cloudSaveTimer = null;
+
+      function setSyncStatus(status) {
+        const dot = document.getElementById('syncDot');
+        const dotMob = document.getElementById('syncDotMobile');
+        const text = document.getElementById('syncText');
+        if (!dot || !text) return;
+
+        let dotCls = 'w-2 h-2 rounded-full shrink-0 ';
+        let mobCls = 'w-2.5 h-2.5 rounded-full shrink-0 ';
+
+        if (status === 'synced') {
+          dotCls += 'bg-emerald-400';
+          mobCls += 'bg-emerald-400';
+          text.textContent = 'Sincronizado';
+        } else if (status === 'saving') {
+          dotCls += 'bg-sky-400 animate-pulse';
+          mobCls += 'bg-sky-400 animate-pulse';
+          text.textContent = 'Salvando...';
+        } else if (status === 'connecting') {
+          dotCls += 'bg-amber-400 animate-pulse';
+          mobCls += 'bg-amber-400 animate-pulse';
+          text.textContent = 'Conectando...';
+        } else {
+          dotCls += 'bg-rose-500';
+          mobCls += 'bg-rose-500';
+          text.textContent = 'Offline (local)';
+        }
+
+        dot.className = dotCls;
+        if (dotMob) dotMob.className = mobCls;
+      }
+
+      /* =====================================================================
+         CHAVES ISOLADAS E MODELOS PADRÃO
+      ===================================================================== */
+      const STORAGE_KEY = 'sagas_satelite_tracker_v1';
+      const THEME_KEY = 'sagas_satelite_theme_v1';
+
+      const TEMPLATE_TXT = `SAGA: Nome da Sua Saga (Ano)
+EDITORA: Marvel
+FONTE: League of Comic Geeks
+SINCRONIA: Opcional (ex: Era 21 dos X-Men ou Fase 3 DC)
+
+[Prelúdio]
+> Dica: use "> " para avisos de leitura. Eles não entram na contagem de edições.
+* Revista Exemplo #1 | O asterisco no início marca como ★ Essencial / Núcleo
+Revista Tie-in #1 | Tudo após " | " vira uma nota rápida da edição
+
+[Ato 1: Evento Principal]
+* Evento Principal #1
+Tie-in Paralelo #1
+Tie-in Paralelo #2
+* Evento Principal #2`;
+
+      const SAMPLE_SECRET_WARS_TXT = `SAGA: Secret Wars (2015) — Amostra
+EDITORA: Marvel
+FONTE: Comic Book Reading Orders
+SINCRONIA: Era 21 dos X-Men (após Time Runs Out)
+
+[Prelúdio: Time Runs Out]
+> Bloco enxuto para chegar em Secret Wars #1 sabendo o motivo da colisão final.
+* Avengers (2012) #35
+* New Avengers (2013) #24
+* Avengers (2012) #43
+* New Avengers (2013) #33
+* Avengers (2012) #44 | Última edição antes da incursão final
+
+[Ato 1: O Mundo Bélico]
+> As edições com ★ formam o núcleo central. As demais são tie-ins opcionais de Warzones/Battleworld.
+* Secret Wars #0 | Free Comic Book Day
+* Secret Wars #1
+* Secret Wars #2
+Old Man Logan (2015) #1 | Warzones (também presente na Era 22 dos X-Men)
+Thors #1 | Polícia do Mundo Bélico — tie-in muito elogiado
+* Secret Wars #3
+Siege (2015) #1 | Muralha do Escudo
+* Secret Wars #4
+
+[Ato 2: Clímax]
+* Secret Wars #5
+* Secret Wars #6
+* Secret Wars #7
+* Secret Wars #8
+* Secret Wars #9 | Encerramento e reconstrução do Multiverso`;
+
+      /* =====================================================================
+         ESTADO EM MEMÓRIA
+      ===================================================================== */
+      const state = {
+        sagas: [],
+        activeSagaId: null,
+        showArchived: false,
+        ui: {
+          search: '',
+          statusFilter: 'all',
+          tierFilter: 'all',
+          openNoteIds: new Set(),
+        },
+        modalMode: 'create',
+        modalFileName: '',
+      };
+
+      /* =====================================================================
+         UTILITÁRIOS
+      ===================================================================== */
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function normalizeKey(str) {
+        return String(str ?? '')
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^a-z0-9]+/g, ' ')
+          .trim();
+      }
+
+      function getPublisherTheme(publisherRaw) {
+        const p = normalizeKey(publisherRaw);
+        if (p.includes('marvel')) {
+          return {
+            label: publisherRaw || 'Marvel',
+            dot: 'bg-rose-500',
+            bar: 'bg-rose-500',
+            badge: 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30',
+          };
+        }
+        if (p === 'dc' || p.includes('dc comics') || p.includes('vertigo')) {
+          return {
+            label: publisherRaw || 'DC',
+            dot: 'bg-blue-500',
+            bar: 'bg-blue-500',
+            badge: 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30',
+          };
+        }
+        if (p.includes('image') || p.includes('indie') || p.includes('dark horse') || p.includes('idw')) {
+          return {
+            label: publisherRaw || 'Indie',
+            dot: 'bg-amber-500',
+            bar: 'bg-amber-500',
+            badge: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30',
+          };
+        }
+        return {
+          label: publisherRaw || 'Crossover',
+          dot: 'bg-indigo-500',
+          bar: 'bg-indigo-500',
+          badge: 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/30',
+        };
+      }
+
+      /* =====================================================================
+         PARSER DAS 4 REGRAS (BLINDADO CONTRA COLAGENS DE OUTROS SITES)
+      ===================================================================== */
+      function parseSatelliteTxt(rawText, fallbackName = '') {
+        const lines = String(rawText || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
+
+        const meta = {
+          title: '',
+          publisher: '',
+          source: '',
+          sync: '',
+        };
+
+        const sections = [];
+        let currentSection = null;
+        let issueOrder = 0;
+        const occMap = {};
+
+        const ensureSection = (name = 'Ordem de Leitura') => {
+          if (!currentSection) {
+            currentSection = {
+              id: 'sec_' + sections.length + '_' + normalizeKey(name).slice(0, 24).replace(/\s+/g, '_'),
+              title: name,
+              items: [],
+            };
+            sections.push(currentSection);
+          }
+          return currentSection;
+        };
+
+        for (let i = 0; i < lines.length; i++) {
+          let line = lines[i].trim();
+          if (!line) continue;
+          if (line.startsWith('//')) continue;
+
+          // Regra 1: Cabeçalhos opcionais
+          const headerMatch = line.match(/^(SAGA|T[IÍ]TULO|EDITORA|UNIVERSO|FONTE|SINCRONIA)\s*:\s*(.+)$/i);
+          if (headerMatch && sections.length === 0) {
+            const key = normalizeKey(headerMatch[1]);
+            const val = headerMatch[2].trim();
+            if (key === 'saga' || key === 'titulo') meta.title = val;
+            else if (key === 'editora' || key === 'universo') meta.publisher = val;
+            else if (key === 'fonte') meta.source = val;
+            else if (key === 'sincronia') meta.sync = val;
+            continue;
+          }
+
+          // Regra 2: Seção / Bloco entre colchetes
+          const sectionMatch = line.match(/^\[([^\]]+)\]$/);
+          if (sectionMatch) {
+            const secTitle = sectionMatch[1].trim();
+            if (secTitle) {
+              currentSection = {
+                id: 'sec_' + sections.length + '_' + normalizeKey(secTitle).slice(0, 24).replace(/\s+/g, '_'),
+                title: secTitle,
+                items: [],
+              };
+              sections.push(currentSection);
+              continue;
+            }
+          }
+
+          // Regra 4a: Caixa de aviso iniciada por "> "
+          if (line.startsWith('>')) {
+            const noteText = line.replace(/^>\s*/, '').trim();
+            if (noteText) {
+              ensureSection().items.push({
+                id: `callout_${sections.length}_${i}`,
+                type: 'callout',
+                text: noteText,
+              });
+            }
+            continue;
+          }
+
+          // Regra 3: Edição com limpeza automática de colagens
+          let essential = false;
+          line = line
+            .replace(/^(?:☐|☑|✓|✔|\[[\sxX]?\]\s*)+/, '')
+            .replace(/^\d{1,4}[\.\)\-]\s+/, '')
+            .trim();
+
+          if (/^(\*|★)\s+/.test(line)) {
+            essential = true;
+            line = line.replace(/^(\*|★)\s+/, '').trim();
+          } else {
+            line = line.replace(/^[-•◦–—]\s+/, '').trim();
+            if (/^(\*|★)\s+/.test(line)) {
+              essential = true;
+              line = line.replace(/^(\*|★)\s+/, '').trim();
+            }
+          }
+
+          if (!line) continue;
+
+          // Regra 4b: Nota inline após " | "
+          let issueTitle = line;
+          let inlineNote = '';
+          const pipeIdx = line.indexOf(' | ');
+          if (pipeIdx > 0) {
+            issueTitle = line.slice(0, pipeIdx).trim();
+            inlineNote = line.slice(pipeIdx + 3).trim();
+          }
+
+          if (!issueTitle) continue;
+
+          issueOrder++;
+          const norm = normalizeKey(issueTitle);
+          const occ = (occMap[norm] || 0) + 1;
+          occMap[norm] = occ;
+
+          ensureSection().items.push({
+            id: `${norm}::${occ}`,
+            type: 'issue',
+            order: issueOrder,
+            title: issueTitle,
+            note: inlineNote,
+            essential,
+          });
+        }
+
+        const nonEmptySections = sections.filter(s => s.items.length > 0);
+        const cleanFallback = fallbackName
+          ? fallbackName.replace(/\.txt$/i, '').replace(/[_-]+/g, ' ').trim()
+          : '';
+
+        meta.title = meta.title || cleanFallback || 'Saga sem título';
+
+        let totalIssues = 0;
+        let totalEssentials = 0;
+        let totalCallouts = 0;
+        nonEmptySections.forEach(sec => {
+          sec.items.forEach(it => {
+            if (it.type === 'issue') {
+              totalIssues++;
+              if (it.essential) totalEssentials++;
+            } else {
+              totalCallouts++;
+            }
+          });
+        });
+
+        return {
+          meta,
+          sections: nonEmptySections,
+          stats: {
+            sectionsCount: nonEmptySections.length,
+            totalIssues,
+            totalEssentials,
+            totalCallouts,
+          },
+        };
+      }
+
+      /* =====================================================================
+         PERSISTÊNCIA (LOCAL + FIREBASE FIRESTORE)
+      ===================================================================== */
+      function saveLocalOnly() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            version: 1,
+            activeSagaId: state.activeSagaId,
+            showArchived: state.showArchived,
+            sagas: state.sagas,
+          }));
+        } catch (err) {
+          console.error('Erro ao salvar no localStorage:', err);
+          showToast('Espaço local cheio. Exporte seu backup JSON.', 'warning');
+        }
+      }
+
+      function pushStateToCloud() {
+        if (!cloudDocRef) return;
+        setSyncStatus('saving');
+        const cleanPayload = JSON.parse(JSON.stringify({
+          version: 1,
+          sagas: state.sagas,
+        }));
+        cloudDocRef
+          .set({
+            ...cleanPayload,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          })
+          .then(() => {
+            setSyncStatus('synced');
+          })
+          .catch((err) => {
+            console.error('Erro ao salvar no Firestore:', err);
+            setSyncStatus('offline');
+          });
+      }
+
+      function saveState(debounceMs = 0) {
+        saveLocalOnly();
+        if (cloudSaveTimer) clearTimeout(cloudSaveTimer);
+        if (debounceMs > 0) {
+          setSyncStatus('saving');
+          cloudSaveTimer = setTimeout(() => pushStateToCloud(), debounceMs);
+        } else {
+          pushStateToCloud();
+        }
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const data = JSON.parse(raw);
+          if (Array.isArray(data.sagas)) state.sagas = data.sagas;
+          if (data.activeSagaId && state.sagas.some(s => s.id === data.activeSagaId)) {
+            state.activeSagaId = data.activeSagaId;
+          } else if (state.sagas.length > 0) {
+            const firstActive = state.sagas.find(s => !s.archived) || state.sagas[0];
+            state.activeSagaId = firstActive.id;
+          }
+          state.showArchived = Boolean(data.showArchived);
+        } catch (err) {
+          console.error('Erro ao carregar dados:', err);
+        }
+      }
+
+      function initFirebaseSync() {
+        try {
+          firebase.initializeApp(firebaseConfig);
+          db = firebase.firestore();
+          cloudDocRef = db.collection('apps').doc('sagas_satelite_tracker_v1');
+
+          cloudDocRef.onSnapshot(
+            (doc) => {
+              if (doc.exists) {
+                if (doc.metadata.hasPendingWrites) return;
+
+                const data = doc.data();
+                if (Array.isArray(data.sagas)) {
+                  state.sagas = data.sagas;
+                  if (!state.sagas.some(s => s.id === state.activeSagaId)) {
+                    const firstActive = state.sagas.find(s => !s.archived) || state.sagas[0] || null;
+                    state.activeSagaId = firstActive ? firstActive.id : null;
+                  }
+                  saveLocalOnly();
+
+                  const activeEl = document.activeElement;
+                  const isTyping = activeEl && (activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'INPUT');
+                  const isSagaModalOpen = !document.getElementById('sagaModal').classList.contains('hidden');
+
+                  if (isTyping || isSagaModalOpen) {
+                    renderSidebar();
+                  } else {
+                    renderAll();
+                  }
+                }
+                setSyncStatus('synced');
+              } else {
+                // Primeiro uso na nuvem: envia o estado local atual
+                if (state.sagas.length > 0) {
+                  pushStateToCloud();
+                } else {
+                  setSyncStatus('synced');
+                }
+              }
+            },
+            (err) => {
+              console.error('Erro na sincronização Firestore:', err);
+              setSyncStatus('offline');
+            }
+          );
+        } catch (err) {
+          console.error('Erro ao inicializar Firebase:', err);
+          setSyncStatus('offline');
+        }
+      }
+
+      function applyTheme(theme) {
+        const isDark = theme === 'dark';
+        document.documentElement.classList.toggle('dark', isDark);
+        document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
+        document.getElementById('themeLabel').textContent = isDark ? 'Claro' : 'Escuro';
+        try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
+      }
+
+      function initTheme() {
+        let saved = null;
+        try { saved = localStorage.getItem(THEME_KEY); } catch (_) {}
+        applyTheme(saved === 'light' ? 'light' : 'dark');
+      }
+
+      /* =====================================================================
+         TOASTS, MODAIS E CÓPIA SEGURA
+      ===================================================================== */
+      function showToast(msg, type = 'info', undoFn = null) {
+        const stack = document.getElementById('toastStack');
+        const colors = {
+          info: 'bg-slate-900 dark:bg-slate-800 text-white border-slate-700',
+          success: 'bg-emerald-600 text-white border-emerald-500',
+          warning: 'bg-amber-500 text-slate-950 border-amber-400',
+          error: 'bg-rose-600 text-white border-rose-500',
+        };
+        const el = document.createElement('div');
+        el.className = `pointer-events-auto flex items-center justify-between gap-3 px-4 py-3 rounded-xl border text-xs font-semibold shadow-xl transition-all duration-200 translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+
+        const textSpan = document.createElement('span');
+        textSpan.textContent = msg;
+        el.appendChild(textSpan);
+
+        if (typeof undoFn === 'function') {
+          const undoBtn = document.createElement('button');
+          undoBtn.type = 'button';
+          undoBtn.className = 'px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30 text-white text-[11px] font-bold shrink-0 transition';
+          undoBtn.textContent = 'Desfazer';
+          undoBtn.addEventListener('click', () => {
+            undoFn();
+            el.remove();
+          });
+          el.appendChild(undoBtn);
+        }
+
+        stack.appendChild(el);
+        requestAnimationFrame(() => el.classList.remove('translate-y-2', 'opacity-0'));
+
+        setTimeout(() => {
+          el.classList.add('translate-y-2', 'opacity-0');
+          setTimeout(() => el.remove(), 220);
+        }, undoFn ? 5200 : 3000);
+      }
+
+      let confirmCb = null;
+      function openConfirm(title, message, okLabel, onOk, danger = true) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        const okBtn = document.getElementById('confirmOkBtn');
+        okBtn.textContent = okLabel || 'Confirmar';
+        okBtn.className = danger
+          ? 'px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white transition'
+          : 'px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition';
+        confirmCb = onOk;
+        document.getElementById('confirmModal').classList.remove('hidden');
+      }
+
+      function closeConfirm() {
+        document.getElementById('confirmModal').classList.add('hidden');
+        confirmCb = null;
+      }
+
+      function openModal(id) {
+        document.getElementById(id).classList.remove('hidden');
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.add('hidden');
+      }
+
+      function copyToClipboard(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function downloadTextFile(filename, content, mime = 'text/plain;charset=utf-8') {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      /* =====================================================================
+         AUXILIARES DE SAGA
+      ===================================================================== */
+      function getActiveSaga() {
+        return state.sagas.find(s => s.id === state.activeSagaId) || null;
+      }
+
+      function getSagaStats(saga) {
+        const readSet = new Set(saga.readIds || []);
+        let total = 0;
+        let read = 0;
+        let coreTotal = 0;
+        let coreRead = 0;
+
+        saga.sections.forEach(sec => {
+          sec.items.forEach(it => {
+            if (it.type !== 'issue') return;
+            total++;
+            const isRead = readSet.has(it.id);
+            if (isRead) read++;
+            if (it.essential) {
+              coreTotal++;
+              if (isRead) coreRead++;
+            }
+          });
+        });
+
+        const pct = total > 0 ? Math.round((read / total) * 100) : 0;
+        const corePct = coreTotal > 0 ? Math.round((coreRead / coreTotal) * 100) : 0;
+        return { total, read, pct, coreTotal, coreRead, corePct };
+      }
+
+      function getAllSagaIssues(saga) {
+        const arr = [];
+        saga.sections.forEach(sec => {
+          sec.items.forEach(it => {
+            if (it.type === 'issue') arr.push({ sec, it });
+          });
+        });
+        return arr;
+      }
+
+      /* =====================================================================
+         SIDEBAR MOBILE
+      ===================================================================== */
+      function openMobileSidebar() {
+        document.getElementById('sidebar').classList.remove('-translate-x-full');
+        document.getElementById('mobileBackdrop').classList.remove('hidden');
+      }
+
+      function closeMobileSidebar() {
+        document.getElementById('sidebar').classList.add('-translate-x-full');
+        document.getElementById('mobileBackdrop').classList.add('hidden');
+      }
+
+      /* =====================================================================
+         RENDERIZAÇÃO: SIDEBAR & WORKSPACE
+      ===================================================================== */
+      function renderSidebar() {
+        const activeSagas = state.sagas.filter(s => !s.archived);
+        const archivedSagas = state.sagas.filter(s => s.archived);
+
+        document.getElementById('activeSagasCount').textContent = activeSagas.length;
+        document.getElementById('archivedSagasCount').textContent = archivedSagas.length;
+
+        const renderListInto = (container, list, emptyMsg) => {
+          container.innerHTML = '';
+          if (list.length === 0) {
+            container.innerHTML = `<p class="px-2 py-4 text-center text-[11px] text-slate-400">${emptyMsg}</p>`;
+            return;
+          }
+
+          list.forEach(saga => {
+            const st = getSagaStats(saga);
+            const theme = getPublisherTheme(saga.meta.publisher);
+            const isSelected = saga.id === state.activeSagaId;
+            const isDone = st.total > 0 && st.read === st.total;
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `w-full text-left p-2.5 rounded-xl border transition ${
+              isSelected
+                ? 'bg-indigo-600/10 dark:bg-indigo-500/15 border-indigo-500/50 text-slate-950 dark:text-white'
+                : 'bg-transparent border-transparent hover:bg-slate-100 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-300'
+            }`;
+
+            btn.innerHTML = `
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-start gap-2 min-w-0">
+                  <span class="w-2 h-2 rounded-full mt-1.5 shrink-0 ${isDone ? 'bg-emerald-500' : theme.dot}"></span>
+                  <span class="text-xs font-bold leading-snug line-clamp-2">${escapeHtml(saga.meta.title)}</span>
+                </div>
+                <span class="text-[10px] font-bold tabular-nums shrink-0 ${isDone ? 'text-emerald-500' : 'text-slate-400'}">${st.pct}%</span>
+              </div>
+              <div class="mt-2 pl-4 flex items-center gap-2">
+                <div class="flex-1 h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                  <div class="h-full rounded-full transition-all duration-300 ${isDone ? 'bg-emerald-500' : theme.bar}" style="width:${st.pct}%"></div>
+                </div>
+                <span class="text-[10px] text-slate-400 tabular-nums shrink-0">${st.read}/${st.total}</span>
+              </div>
+            `;
+
+            btn.addEventListener('click', () => {
+              state.activeSagaId = saga.id;
+              state.ui.search = '';
+              document.getElementById('issueSearchInput').value = '';
+              document.getElementById('clearIssueSearchBtn').classList.add('hidden');
+              saveLocalOnly();
+              closeMobileSidebar();
+              renderAll();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+
+            container.appendChild(btn);
+          });
+        };
+
+        renderListInto(
+          document.getElementById('activeSagasList'),
+          activeSagas,
+          'Nenhuma saga ativa. Clique em "Nova Saga" para começar.'
+        );
+
+        const archivedWrap = document.getElementById('archivedSectionWrap');
+        const archivedListEl = document.getElementById('archivedSagasList');
+        const archivedChevron = document.getElementById('archivedChevron');
+
+        if (archivedSagas.length > 0) {
+          archivedWrap.classList.remove('hidden');
+          archivedListEl.classList.toggle('hidden', !state.showArchived);
+          archivedChevron.style.transform = state.showArchived ? 'rotate(0deg)' : 'rotate(-90deg)';
+          if (state.showArchived) {
+            renderListInto(archivedListEl, archivedSagas, '');
+          }
+        } else {
+          archivedWrap.classList.add('hidden');
+        }
+      }
+
+      function renderWorkspace() {
+        const saga = getActiveSaga();
+        const emptyState = document.getElementById('emptyState');
+        const workspace = document.getElementById('sagaWorkspace');
+        const mobileTitle = document.getElementById('mobileHeaderTitle');
+
+        if (!saga) {
+          emptyState.classList.remove('hidden');
+          workspace.classList.add('hidden');
+          mobileTitle.textContent = 'Sagas Satélite';
+          return;
+        }
+
+        emptyState.classList.add('hidden');
+        workspace.classList.remove('hidden');
+        mobileTitle.textContent = saga.meta.title;
+
+        const st = getSagaStats(saga);
+        const theme = getPublisherTheme(saga.meta.publisher);
+
+        const badges = [];
+        if (saga.meta.publisher) {
+          badges.push(`<span class="px-2.5 py-0.5 rounded-lg text-[11px] font-bold border ${theme.badge}">${escapeHtml(saga.meta.publisher)}</span>`);
+        }
+        if (saga.meta.source) {
+          badges.push(`<span class="px-2.5 py-0.5 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">Fonte: ${escapeHtml(saga.meta.source)}</span>`);
+        }
+        if (saga.meta.sync) {
+          badges.push(`<span class="px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">⚡ ${escapeHtml(saga.meta.sync)}</span>`);
+        }
+        if (saga.archived) {
+          badges.push(`<span class="px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">Arquivada</span>`);
+        }
+        document.getElementById('sagaMetaBadges').innerHTML = badges.join('');
+        document.getElementById('sagaTitleEl').textContent = saga.meta.title;
+
+        const archiveBtn = document.getElementById('btnArchiveSaga');
+        archiveBtn.title = saga.archived ? 'Reativar saga' : 'Arquivar saga concluída';
+
+        const progressGrid = document.getElementById('sagaProgressGrid');
+        const coreBox = document.getElementById('sagaCoreProgressBox');
+        document.getElementById('sagaTotalPct').textContent = `${st.pct}%`;
+        const totalBar = document.getElementById('sagaTotalBar');
+        totalBar.style.width = `${st.pct}%`;
+        totalBar.className = `h-full rounded-full transition-all duration-300 ${st.pct === 100 ? 'bg-emerald-500' : theme.bar}`;
+        document.getElementById('sagaTotalCounts').textContent = `${st.read} de ${st.total} edições lidas`;
+
+        if (st.coreTotal > 0) {
+          progressGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1';
+          coreBox.classList.remove('hidden');
+          document.getElementById('sagaCorePct').textContent = `${st.corePct}%`;
+          document.getElementById('sagaCoreBar').style.width = `${st.corePct}%`;
+          document.getElementById('sagaCoreCounts').textContent = `${st.coreRead} de ${st.coreTotal} essenciais lidas`;
+        } else {
+          progressGrid.className = 'grid grid-cols-1 gap-3 pt-1';
+          coreBox.classList.add('hidden');
+          if (state.ui.tierFilter !== 'all') state.ui.tierFilter = 'all';
+        }
+
+        document.getElementById('tierFilterWrap').classList.toggle('hidden', st.coreTotal === 0);
+
+        document.querySelectorAll('.status-filter-btn').forEach(btn => {
+          const active = btn.dataset.statusFilter === state.ui.statusFilter;
+          btn.className = `status-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+            active
+              ? 'bg-white dark:bg-slate-800 text-slate-950 dark:text-white shadow-sm'
+              : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+          }`;
+        });
+
+        document.querySelectorAll('.tier-filter-btn').forEach(btn => {
+          const active = btn.dataset.tierFilter === state.ui.tierFilter;
+          btn.className = `tier-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+            active
+              ? 'bg-white dark:bg-slate-800 text-slate-950 dark:text-white shadow-sm'
+              : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+          }`;
+        });
+
+        const collapsedMap = saga.collapsedSections || {};
+        const allCollapsed = saga.sections.length > 0 && saga.sections.every(s => collapsedMap[s.id]);
+        document.getElementById('toggleAllSectionsBtn').textContent = allCollapsed ? 'Expandir Blocos' : 'Recolher Blocos';
+
+        renderSections(saga);
+      }
+
+      function renderSections(saga) {
+        const container = document.getElementById('sectionsContainer');
+        const readSet = new Set(saga.readIds || []);
+        const notesMap = saga.issueNotes || {};
+        const collapsedMap = saga.collapsedSections || {};
+        const q = state.ui.search.trim().toLowerCase();
+
+        const frag = document.createDocumentFragment();
+        let totalVisibleIssues = 0;
+
+        saga.sections.forEach(sec => {
+          const secIssues = sec.items.filter(it => it.type === 'issue');
+          const secRead = secIssues.filter(it => readSet.has(it.id)).length;
+          const secDone = secIssues.length > 0 && secRead === secIssues.length;
+
+          const visibleItems = sec.items.filter(it => {
+            if (it.type === 'callout') {
+              if (state.ui.statusFilter !== 'all' || state.ui.tierFilter !== 'all') return false;
+              if (q && !it.text.toLowerCase().includes(q) && !sec.title.toLowerCase().includes(q)) return false;
+              return true;
+            }
+
+            const isRead = readSet.has(it.id);
+            if (state.ui.statusFilter === 'read' && !isRead) return false;
+            if (state.ui.statusFilter === 'unread' && isRead) return false;
+            if (state.ui.tierFilter === 'core' && !it.essential) return false;
+            if (state.ui.tierFilter === 'tiein' && it.essential) return false;
+
+            if (q) {
+              const hay = [it.title, it.note, sec.title, notesMap[it.id] || '', `#${it.order}`].join(' ').toLowerCase();
+              if (!hay.includes(q)) return false;
+            }
+            return true;
+          });
+
+          const visibleIssueCount = visibleItems.filter(it => it.type === 'issue').length;
+          if (visibleItems.length === 0) return;
+          totalVisibleIssues += visibleIssueCount;
+
+          const isCollapsed = Boolean(collapsedMap[sec.id]) && !q;
+
+          const secEl = document.createElement('section');
+          secEl.className = 'rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm';
+
+          const headEl = document.createElement('div');
+          headEl.className = 'px-4 py-3.5 flex flex-wrap items-center justify-between gap-2 bg-slate-50/80 dark:bg-slate-900 border-b border-slate-200/80 dark:border-slate-800 cursor-pointer select-none hover:bg-slate-100/80 dark:hover:bg-slate-800/60 transition';
+          headEl.innerHTML = `
+            <div class="flex items-center gap-2.5 min-w-0">
+              <svg class="w-4 h-4 text-slate-400 shrink-0 transition-transform ${isCollapsed ? '-rotate-90' : ''}" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+              </svg>
+              <h3 class="font-extrabold text-sm sm:text-[15px] tracking-tight truncate">${escapeHtml(sec.title)}</h3>
+              <span class="px-2 py-0.5 rounded-lg text-[11px] font-bold tabular-nums ${
+                secDone
+                  ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                  : 'bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+              }">${secRead}/${secIssues.length}</span>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-sec-action="mark" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 transition">
+                Marcar bloco
+              </button>
+              <button type="button" data-sec-action="clear" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-200/70 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">
+                Limpar
+              </button>
+            </div>
+          `;
+
+          headEl.addEventListener('click', (e) => {
+            const actionBtn = e.target.closest('[data-sec-action]');
+            if (actionBtn) {
+              e.stopPropagation();
+              const action = actionBtn.dataset.secAction;
+              bulkUpdateSection(saga, sec, action === 'mark');
+              return;
+            }
+            saga.collapsedSections = saga.collapsedSections || {};
+            saga.collapsedSections[sec.id] = !saga.collapsedSections[sec.id];
+            saveState();
+            renderWorkspace();
+          });
+
+          secEl.appendChild(headEl);
+
+          if (!isCollapsed) {
+            const listWrap = document.createElement('div');
+            listWrap.className = 'p-3 space-y-2';
+
+            visibleItems.forEach(item => {
+              if (item.type === 'callout') {
+                const box = document.createElement('div');
+                box.className = 'flex items-start gap-2.5 px-3.5 py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-800 dark:text-amber-200 leading-relaxed';
+                box.innerHTML = `
+                  <svg class="w-4 h-4 shrink-0 mt-0.5 text-amber-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
+                  </svg>
+                  <span>${escapeHtml(item.text)}</span>
+                `;
+                listWrap.appendChild(box);
+                return;
+              }
+
+              const isRead = readSet.has(item.id);
+              const userNote = notesMap[item.id] || '';
+              const isNoteOpen = state.ui.openNoteIds.has(item.id);
+
+              const rowWrap = document.createElement('div');
+              rowWrap.dataset.issueId = item.id;
+              rowWrap.className = `group rounded-xl border transition ${
+                isRead
+                  ? 'bg-slate-50/90 dark:bg-slate-950/50 border-slate-200/70 dark:border-slate-800/80'
+                  : item.essential
+                  ? 'bg-white dark:bg-slate-900 border-amber-500/35 hover:border-amber-500/70 shadow-2xs'
+                  : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-indigo-500/50'
+              }`;
+
+              const rowMain = document.createElement('div');
+              rowMain.className = 'flex items-start gap-3 p-3 cursor-pointer select-none';
+              rowMain.innerHTML = `
+                <div class="w-6 h-6 mt-0.5 rounded-lg border-2 flex items-center justify-center shrink-0 transition ${
+                  isRead
+                    ? 'bg-emerald-500 border-emerald-500 text-white'
+                    : item.essential
+                    ? 'border-amber-400 dark:border-amber-500/80 group-hover:border-amber-500'
+                    : 'border-slate-300 dark:border-slate-600 group-hover:border-indigo-500'
+                }">
+                  ${isRead ? `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>` : ''}
+                </div>
+
+                <div class="flex-1 min-w-0">
+                  <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <span class="text-[11px] font-mono text-slate-400 dark:text-slate-500 tabular-nums">#${item.order}</span>
+                    ${item.essential ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">★ Núcleo</span>` : ''}
+                    <span class="text-sm font-semibold leading-snug break-words ${isRead ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-slate-100'}">
+                      ${escapeHtml(item.title)}
+                    </span>
+                  </div>
+                  ${item.note ? `<p class="mt-1 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">${escapeHtml(item.note)}</p>` : ''}
+                  ${userNote && !isNoteOpen ? `<p class="mt-1 text-[11px] text-indigo-600 dark:text-indigo-400 font-medium">📝 ${escapeHtml(userNote)}</p>` : ''}
+                </div>
+
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" data-row-action="note" title="Anotação pessoal nesta edição" class="p-2 rounded-lg transition ${
+                    userNote || isNoteOpen
+                      ? 'text-indigo-600 dark:text-indigo-400 bg-indigo-500/10'
+                      : 'text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100'
+                  }">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487z" />
+                    </svg>
+                  </button>
+                  <button type="button" data-row-action="upto" title="Marcar todas as edições até esta como lidas" class="p-2 rounded-lg text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-500/10 transition sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l4 4 8-8.5M10.5 16.75l4 4 8-8.5" />
+                    </svg>
+                  </button>
+                </div>
+              `;
+
+              rowMain.addEventListener('click', (e) => {
+                const act = e.target.closest('[data-row-action]');
+                if (act) {
+                  e.stopPropagation();
+                  const kind = act.dataset.rowAction;
+                  if (kind === 'note') {
+                    if (state.ui.openNoteIds.has(item.id)) state.ui.openNoteIds.delete(item.id);
+                    else state.ui.openNoteIds.add(item.id);
+                    renderSections(saga);
+                  } else if (kind === 'upto') {
+                    markUpToIssue(saga, item);
+                  }
+                  return;
+                }
+                toggleIssueRead(saga, item.id);
+              });
+
+              rowWrap.appendChild(rowMain);
+
+              if (isNoteOpen) {
+                const noteBox = document.createElement('div');
+                noteBox.className = 'px-3 pb-3 pt-1 border-t border-slate-100 dark:border-slate-800/80';
+                noteBox.innerHTML = `
+                  <input type="text" value="${escapeHtml(userNote)}" placeholder="Escreva sua anotação rápida para esta edição (salva automaticamente)..."
+                    class="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                `;
+                noteBox.querySelector('input').addEventListener('input', (ev) => {
+                  saga.issueNotes = saga.issueNotes || {};
+                  const val = ev.target.value;
+                  if (val.trim()) saga.issueNotes[item.id] = val;
+                  else delete saga.issueNotes[item.id];
+                  saveState(500);
+                });
+                rowWrap.appendChild(noteBox);
+              }
+
+              listWrap.appendChild(rowWrap);
+            });
+
+            secEl.appendChild(listWrap);
+          }
+
+          frag.appendChild(secEl);
+        });
+
+        container.innerHTML = '';
+        if (totalVisibleIssues === 0) {
+          container.innerHTML = `
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-10 text-center space-y-2">
+              <p class="font-bold text-sm">Nenhuma edição encontrada</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Ajuste a busca ou volte os filtros para "Todas".</p>
+            </div>
+          `;
+        } else {
+          container.appendChild(frag);
+        }
+      }
+
+      function renderAll() {
+        renderSidebar();
+        renderWorkspace();
+      }
+
+      /* =====================================================================
+         AÇÕES NAS EDIÇÕES E BLOCOS (COM DESFAZER)
+      ===================================================================== */
+      function toggleIssueRead(saga, issueId) {
+        const readSet = new Set(saga.readIds || []);
+        if (readSet.has(issueId)) readSet.delete(issueId);
+        else readSet.add(issueId);
+        saga.readIds = Array.from(readSet);
+        saga.updatedAt = new Date().toISOString();
+        saveState();
+        renderAll();
+      }
+
+      function markUpToIssue(saga, targetItem) {
+        const allIssues = getAllSagaIssues(saga);
+        const idx = allIssues.findIndex(x => x.it.id === targetItem.id);
+        if (idx < 0) return;
+
+        const prevReadIds = [...(saga.readIds || [])];
+        const readSet = new Set(prevReadIds);
+        let added = 0;
+
+        for (let i = 0; i <= idx; i++) {
+          const id = allIssues[i].it.id;
+          if (!readSet.has(id)) {
+            readSet.add(id);
+            added++;
+          }
+        }
+
+        if (added === 0) {
+          showToast('Todas as edições até esta já estão marcadas!', 'info');
+          return;
+        }
+
+        saga.readIds = Array.from(readSet);
+        saga.updatedAt = new Date().toISOString();
+        saveState();
+        renderAll();
+
+        showToast(`${added} edição(ões) marcada(s) até #${targetItem.order}.`, 'success', () => {
+          saga.readIds = prevReadIds;
+          saveState();
+          renderAll();
+          showToast('Marcação desfeita.', 'info');
+        });
+      }
+
+      function bulkUpdateSection(saga, sec, markAsRead) {
+        const secIssueIds = sec.items.filter(it => it.type === 'issue').map(it => it.id);
+        const prevReadIds = [...(saga.readIds || [])];
+        const readSet = new Set(prevReadIds);
+        let changed = 0;
+
+        secIssueIds.forEach(id => {
+          if (markAsRead && !readSet.has(id)) {
+            readSet.add(id);
+            changed++;
+          } else if (!markAsRead && readSet.has(id)) {
+            readSet.delete(id);
+            changed++;
+          }
+        });
+
+        if (changed === 0) {
+          showToast(markAsRead ? 'Este bloco já está todo concluído!' : 'Este bloco já está limpo.', 'info');
+          return;
+        }
+
+        saga.readIds = Array.from(readSet);
+        saga.updatedAt = new Date().toISOString();
+        saveState();
+        renderAll();
+
+        showToast(
+          markAsRead ? `Bloco "${sec.title}" concluído (${changed} ed.).` : `Bloco "${sec.title}" limpo (${changed} ed.).`,
+          markAsRead ? 'success' : 'info',
+          () => {
+            saga.readIds = prevReadIds;
+            saveState();
+            renderAll();
+            showToast('Alteração desfeita.', 'info');
+          }
+        );
+      }
+
+      function jumpToWhereLeftOff() {
+        const saga = getActiveSaga();
+        if (!saga) return;
+
+        const readSet = new Set(saga.readIds || []);
+        const allIssues = getAllSagaIssues(saga);
+        const preferCore = state.ui.tierFilter === 'core';
+
+        const nextEntry = allIssues.find(({ it }) => {
+          if (readSet.has(it.id)) return false;
+          if (preferCore && !it.essential) return false;
+          return true;
+        });
+
+        if (!nextEntry) {
+          showToast(preferCore ? 'Todas as edições essenciais foram lidas!' : 'Parabéns! Você concluiu esta saga!', 'success');
+          return;
+        }
+
+        saga.collapsedSections = saga.collapsedSections || {};
+        saga.collapsedSections[nextEntry.sec.id] = false;
+        state.ui.search = '';
+        document.getElementById('issueSearchInput').value = '';
+        document.getElementById('clearIssueSearchBtn').classList.add('hidden');
+        if (state.ui.statusFilter === 'read') state.ui.statusFilter = 'all';
+
+        saveLocalOnly();
+        renderWorkspace();
+
+        requestAnimationFrame(() => {
+          const el = document.getElementById('sectionsContainer').querySelector(`[data-issue-id="${CSS.escape(nextEntry.it.id)}"]`);
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            el.classList.add('jump-highlight');
+            setTimeout(() => el.classList.remove('jump-highlight'), 3200);
+          }
+        });
+      }
+
+      /* =====================================================================
+         MODAL DE NOVA SAGA / EDIÇÃO DE .TXT + LIVE PREVIEW
+      ===================================================================== */
+      function updateLivePreview() {
+        const raw = document.getElementById('sagaRawTextarea').value;
+        const parsed = parseSatelliteTxt(raw, state.modalFileName);
+        const statsBadge = document.getElementById('previewStatsBadge');
+        const previewEl = document.getElementById('previewContent');
+        const saveBtn = document.getElementById('saveSagaModalBtn');
+
+        if (parsed.stats.totalIssues === 0) {
+          statsBadge.textContent = 'Nenhuma edição detectada';
+          previewEl.innerHTML = `<span class="text-slate-400">Cole sua lista ou carregue um .TXT com pelo menos uma edição para habilitar o salvamento.</span>`;
+          saveBtn.disabled = true;
+          return;
+        }
+
+        saveBtn.disabled = false;
+        const theme = getPublisherTheme(parsed.meta.publisher);
+        statsBadge.textContent = `${parsed.stats.sectionsCount} bloco(s) · ${parsed.stats.totalIssues} ed.${parsed.stats.totalEssentials > 0 ? ` (${parsed.stats.totalEssentials} ★)` : ''}`;
+
+        const sampleIssues = [];
+        for (const sec of parsed.sections) {
+          for (const it of sec.items) {
+            if (it.type === 'issue') sampleIssues.push({ secTitle: sec.title, it });
+            if (sampleIssues.length >= 4) break;
+          }
+          if (sampleIssues.length >= 4) break;
+        }
+
+        previewEl.innerHTML = `
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="font-bold text-slate-900 dark:text-white">${escapeHtml(parsed.meta.title)}</span>
+              ${parsed.meta.publisher ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold border ${theme.badge}">${escapeHtml(parsed.meta.publisher)}</span>` : ''}
+              ${parsed.meta.sync ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300">⚡ ${escapeHtml(parsed.meta.sync)}</span>` : ''}
+            </div>
+            <div class="space-y-1 pl-2 border-l-2 border-indigo-500/40">
+              ${sampleIssues.map(({ secTitle, it }) => `
+                <div class="text-[11px] truncate">
+                  <span class="text-slate-400">[${escapeHtml(secTitle)}]</span>
+                  ${it.essential ? `<span class="text-amber-500 font-bold">★</span>` : ''}
+                  <span class="text-slate-700 dark:text-slate-200 font-medium">${escapeHtml(it.title)}</span>
+                  ${it.note ? `<span class="text-slate-400"> — ${escapeHtml(it.note)}</span>` : ''}
+                </div>
+              `).join('')}
+              ${parsed.stats.totalIssues > 4 ? `<div class="text-[11px] text-slate-400 italic">... e mais ${parsed.stats.totalIssues - 4} edição(ões).</div>` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      function openCreateSagaModal(prefillText = '', fileName = '') {
+        state.modalMode = 'create';
+        state.modalFileName = fileName;
+        document.getElementById('sagaModalTitle').textContent = 'Nova Saga Satélite';
+        document.getElementById('sagaModalSub').textContent = 'Importe um arquivo .TXT ou cole a lista de edições no padrão das 4 regras';
+        document.getElementById('saveSagaModalBtn').textContent = 'Criar Saga';
+        document.getElementById('sagaRawTextarea').value = prefillText;
+
+        const fileBadge = document.getElementById('modalFileBadge');
+        if (fileName) {
+          fileBadge.textContent = `Arquivo: ${fileName}`;
+          fileBadge.classList.remove('hidden');
+        } else {
+          fileBadge.classList.add('hidden');
+        }
+
+        updateLivePreview();
+        openModal('sagaModal');
+      }
+
+      function openEditSagaModal() {
+        const saga = getActiveSaga();
+        if (!saga) return;
+        state.modalMode = 'edit';
+        state.modalFileName = '';
+        document.getElementById('sagaModalTitle').textContent = `Editar .TXT — ${saga.meta.title}`;
+        document.getElementById('sagaModalSub').textContent = 'Ajuste linhas, adicione blocos ou reimporte um .TXT (seu progresso já marcado será preservado)';
+        document.getElementById('saveSagaModalBtn').textContent = 'Atualizar Saga';
+        document.getElementById('sagaRawTextarea').value = saga.rawTxt || '';
+        document.getElementById('modalFileBadge').classList.add('hidden');
+
+        updateLivePreview();
+        openModal('sagaModal');
+      }
+
+      function commitSagaModal() {
+        const raw = document.getElementById('sagaRawTextarea').value;
+        const parsed = parseSatelliteTxt(raw, state.modalFileName);
+        if (parsed.stats.totalIssues === 0) return;
+
+        if (state.modalMode === 'edit') {
+          const saga = getActiveSaga();
+          if (!saga) return;
+
+          const validIds = new Set();
+          parsed.sections.forEach(s => s.items.forEach(it => {
+            if (it.type === 'issue') validIds.add(it.id);
+          }));
+
+          const preserved = (saga.readIds || []).filter(id => validIds.has(id));
+          saga.meta = parsed.meta;
+          saga.sections = parsed.sections;
+          saga.rawTxt = raw;
+          saga.readIds = preserved;
+          saga.updatedAt = new Date().toISOString();
+
+          saveState();
+          renderAll();
+          closeModal('sagaModal');
+          showToast(`Saga atualizada e sincronizada! ${preserved.length} edição(ões) lida(s) preservada(s).`, 'success');
+        } else {
+          const newSaga = {
+            id: 'sat_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+            archived: false,
+            meta: parsed.meta,
+            sections: parsed.sections,
+            rawTxt: raw,
+            readIds: [],
+            issueNotes: {},
+            collapsedSections: {},
+          };
+
+          state.sagas.unshift(newSaga);
+          state.activeSagaId = newSaga.id;
+          state.ui.search = '';
+          state.ui.statusFilter = 'all';
+          state.ui.tierFilter = 'all';
+          document.getElementById('issueSearchInput').value = '';
+          document.getElementById('clearIssueSearchBtn').classList.add('hidden');
+
+          saveState();
+          renderAll();
+          closeModal('sagaModal');
+          showToast(`"${newSaga.meta.title}" criada com ${parsed.stats.totalIssues} edições!`, 'success');
+        }
+      }
+
+      /* =====================================================================
+         IMPORTAÇÃO / EXPORTAÇÃO JSON & TXT
+      ===================================================================== */
+      function exportBackupJson() {
+        const payload = {
+          app: 'Sagas Satélite — Checklist de Crossovers',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          activeSagaId: state.activeSagaId,
+          sagas: state.sagas,
+        };
+        downloadTextFile(
+          `sagas-satelite-backup-${new Date().toISOString().slice(0, 10)}.json`,
+          JSON.stringify(payload, null, 2),
+          'application/json'
+        );
+        showToast('Backup JSON baixado com sucesso!', 'success');
+      }
+
+      function importBackupJson(rawText) {
+        try {
+          const data = JSON.parse(rawText);
+          if (!data || !Array.isArray(data.sagas)) {
+            throw new Error('Formato inválido');
+          }
+          state.sagas = data.sagas;
+          state.activeSagaId = data.activeSagaId && state.sagas.some(s => s.id === data.activeSagaId)
+            ? data.activeSagaId
+            : (state.sagas[0]?.id || null);
+          saveState();
+          renderAll();
+          showToast(`Backup restaurado e sincronizado: ${state.sagas.length} saga(s) carregada(s)!`, 'success');
+        } catch (err) {
+          console.error(err);
+          showToast('Arquivo de backup JSON inválido.', 'error');
+        }
+      }
+
+      function readTxtFileIntoModal(file, openIfClosed = true) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const text = String(reader.result || '');
+          const modalOpen = !document.getElementById('sagaModal').classList.contains('hidden');
+          if (modalOpen) {
+            state.modalFileName = file.name;
+            document.getElementById('sagaRawTextarea').value = text;
+            const badge = document.getElementById('modalFileBadge');
+            badge.textContent = `Arquivo: ${file.name}`;
+            badge.classList.remove('hidden');
+            updateLivePreview();
+          } else if (openIfClosed) {
+            openCreateSagaModal(text, file.name);
+          }
+        };
+        reader.onerror = () => showToast('Erro ao ler o arquivo .txt.', 'error');
+        reader.readAsText(file, 'UTF-8');
+      }
+
+      /* =====================================================================
+         EVENTOS GLOBAIS
+      ===================================================================== */
+      function bindEvents() {
+        document.getElementById('rulesExamplePre').textContent = TEMPLATE_TXT;
+
+        document.getElementById('openSidebarBtn').addEventListener('click', openMobileSidebar);
+        document.getElementById('closeSidebarBtn').addEventListener('click', closeMobileSidebar);
+        document.getElementById('mobileBackdrop').addEventListener('click', closeMobileSidebar);
+
+        document.getElementById('btnNewSaga').addEventListener('click', () => { closeMobileSidebar(); openCreateSagaModal(); });
+        document.getElementById('btnNewSagaMobile').addEventListener('click', () => openCreateSagaModal());
+        document.getElementById('emptyPasteBtn').addEventListener('click', () => openCreateSagaModal());
+
+        const downloadModel = () => {
+          downloadTextFile('modelo_saga_satelite.txt', TEMPLATE_TXT);
+          showToast('Modelo "modelo_saga_satelite.txt" baixado!', 'success');
+        };
+        document.getElementById('btnDownloadTemplate').addEventListener('click', downloadModel);
+        document.getElementById('emptyTemplateBtn').addEventListener('click', downloadModel);
+        document.getElementById('rulesDownloadBtn').addEventListener('click', downloadModel);
+
+        document.getElementById('btnShowRules').addEventListener('click', () => { closeMobileSidebar(); openModal('rulesModal'); });
+        document.getElementById('copyExampleBtn').addEventListener('click', () => {
+          if (copyToClipboard(TEMPLATE_TXT)) showToast('Exemplo copiado para a área de transferência!', 'success');
+        });
+
+        document.getElementById('emptySampleBtn').addEventListener('click', () => {
+          openCreateSagaModal(SAMPLE_SECRET_WARS_TXT, 'Secret_Wars_2015_Amostra.txt');
+        });
+
+        const dropzone = document.getElementById('emptyDropzone');
+        dropzone.addEventListener('click', () => document.getElementById('txtFileInput').click());
+        ['dragenter', 'dragover'].forEach(ev => {
+          dropzone.addEventListener(ev, (e) => {
+            e.preventDefault();
+            dropzone.classList.add('border-indigo-500', 'bg-indigo-500/5');
+          });
+        });
+        ['dragleave', 'drop'].forEach(ev => {
+          dropzone.addEventListener(ev, (e) => {
+            e.preventDefault();
+            dropzone.classList.remove('border-indigo-500', 'bg-indigo-500/5');
+          });
+        });
+        dropzone.addEventListener('drop', (e) => {
+          const file = e.dataTransfer?.files?.[0];
+          if (!file) return;
+          if (file.name.toLowerCase().endsWith('.json')) {
+            const reader = new FileReader();
+            reader.onload = () => importBackupJson(String(reader.result || ''));
+            reader.readAsText(file, 'UTF-8');
+          } else {
+            readTxtFileIntoModal(file, true);
+          }
+        });
+
+        document.getElementById('modalPickTxtBtn').addEventListener('click', () => document.getElementById('txtFileInput').click());
+        document.getElementById('txtFileInput').addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (file) readTxtFileIntoModal(file, true);
+          e.target.value = '';
+        });
+
+        document.getElementById('btnExportBackup').addEventListener('click', exportBackupJson);
+        document.getElementById('btnImportBackup').addEventListener('click', () => document.getElementById('jsonFileInput').click());
+        document.getElementById('jsonFileInput').addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => importBackupJson(String(reader.result || ''));
+          reader.readAsText(file, 'UTF-8');
+          e.target.value = '';
+        });
+
+        document.getElementById('sagaRawTextarea').addEventListener('input', updateLivePreview);
+        document.getElementById('modalInsertTemplateBtn').addEventListener('click', () => {
+          document.getElementById('sagaRawTextarea').value = TEMPLATE_TXT;
+          updateLivePreview();
+        });
+        document.getElementById('saveSagaModalBtn').addEventListener('click', commitSagaModal);
+
+        document.getElementById('toggleArchivedBtn').addEventListener('click', () => {
+          state.showArchived = !state.showArchived;
+          saveLocalOnly();
+          renderSidebar();
+        });
+
+        document.getElementById('btnThemeToggle').addEventListener('click', () => {
+          const isDark = document.documentElement.classList.contains('dark');
+          applyTheme(isDark ? 'light' : 'dark');
+        });
+
+        document.getElementById('btnWhereLeftOff').addEventListener('click', jumpToWhereLeftOff);
+        document.getElementById('btnEditSagaTxt').addEventListener('click', openEditSagaModal);
+
+        document.getElementById('btnExportSagaTxt').addEventListener('click', () => {
+          const saga = getActiveSaga();
+          if (!saga) return;
+          const safeName = normalizeKey(saga.meta.title).replace(/\s+/g, '_') || 'saga';
+          downloadTextFile(`${safeName}.txt`, saga.rawTxt || '');
+          showToast(`Arquivo "${safeName}.txt" baixado!`, 'success');
+        });
+
+        document.getElementById('btnArchiveSaga').addEventListener('click', () => {
+          const saga = getActiveSaga();
+          if (!saga) return;
+          saga.archived = !saga.archived;
+          if (saga.archived) state.showArchived = true;
+          saveState();
+          renderAll();
+          showToast(saga.archived ? `"${saga.meta.title}" arquivada.` : `"${saga.meta.title}" reativada!`, 'info');
+        });
+
+        document.getElementById('btnDeleteSaga').addEventListener('click', () => {
+          const saga = getActiveSaga();
+          if (!saga) return;
+          openConfirm(
+            'Excluir saga?',
+            `Deseja remover "${saga.meta.title}" e todo o checklist salvo para ela em todos os dispositivos?`,
+            'Sim, excluir',
+            () => {
+              state.sagas = state.sagas.filter(s => s.id !== saga.id);
+              const next = state.sagas.find(s => !s.archived) || state.sagas[0] || null;
+              state.activeSagaId = next ? next.id : null;
+              saveState();
+              renderAll();
+              showToast('Saga excluída em todos os dispositivos.', 'info');
+            },
+            true
+          );
+        });
+
+        const searchInput = document.getElementById('issueSearchInput');
+        const clearSearchBtn = document.getElementById('clearIssueSearchBtn');
+        searchInput.addEventListener('input', (e) => {
+          state.ui.search = e.target.value;
+          clearSearchBtn.classList.toggle('hidden', !e.target.value);
+          const saga = getActiveSaga();
+          if (saga) renderSections(saga);
+        });
+        clearSearchBtn.addEventListener('click', () => {
+          state.ui.search = '';
+          searchInput.value = '';
+          clearSearchBtn.classList.add('hidden');
+          const saga = getActiveSaga();
+          if (saga) renderSections(saga);
+        });
+
+        document.querySelectorAll('[data-status-filter]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.ui.statusFilter = btn.dataset.statusFilter;
+            renderWorkspace();
+          });
+        });
+
+        document.querySelectorAll('[data-tier-filter]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.ui.tierFilter = btn.dataset.tierFilter;
+            renderWorkspace();
+          });
+        });
+
+        document.getElementById('toggleAllSectionsBtn').addEventListener('click', () => {
+          const saga = getActiveSaga();
+          if (!saga) return;
+          saga.collapsedSections = saga.collapsedSections || {};
+          const allCollapsed = saga.sections.every(s => saga.collapsedSections[s.id]);
+          saga.sections.forEach(s => { saga.collapsedSections[s.id] = !allCollapsed; });
+          saveState();
+          renderWorkspace();
+        });
+
+        document.querySelectorAll('[data-close-modal]').forEach(btn => {
+          btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+        });
+        ['sagaModal', 'rulesModal'].forEach(id => {
+          document.getElementById(id).addEventListener('click', (e) => {
+            if (e.target.id === id) closeModal(id);
+          });
+        });
+
+        document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirm);
+        document.getElementById('confirmModal').addEventListener('click', (e) => {
+          if (e.target.id === 'confirmModal') closeConfirm();
+        });
+        document.getElementById('confirmOkBtn').addEventListener('click', () => {
+          const cb = confirmCb;
+          closeConfirm();
+          if (typeof cb === 'function') cb();
+        });
+      }
+
+      /* =====================================================================
+         INICIALIZAÇÃO
+      ===================================================================== */
+      initTheme();
+      loadState();
+      bindEvents();
+      renderAll();
+      initFirebaseSync();
+    })();
+  </script>
+</body>
+</html>
